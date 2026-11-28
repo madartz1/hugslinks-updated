@@ -151,7 +151,9 @@ export default makeBirthdayAdminHandler({
   getStore,
   authorize: adminAuthorized,
   mail: (...args) => {
-    const delivery = dependencies();
+    const from = (process.env.HUGS_CARDS_EMAIL_FROM || "").trim();
+    if (!from) throw new Error("The HUGSLinks Cards sender is not configured.");
+    const delivery = dependencies({ ...process.env, HUGS_CARDS_EMAIL_FROM: from });
     if (!delivery.configured) throw new Error("Card delivery is not configured.");
     return delivery.send(...args);
   }
