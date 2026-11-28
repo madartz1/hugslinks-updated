@@ -10,8 +10,8 @@ const grantTime = 30 * 60 * 1000;
 function allowedOrigin(value) {
   return value === origin || value === cardAppOrigin;
 }
-function testGrant(email, secret, now = Date.now()) {
-  const payload = Buffer.from(JSON.stringify({ email, exp: now + grantTime })).toString("base64url");
+function testGrant(email, senderEmail, secret, now = Date.now()) {
+  const payload = Buffer.from(JSON.stringify({ email, senderEmail, exp: now + grantTime })).toString("base64url");
   const signature = createHmac("sha256", secret).update("owner-card-test:" + payload).digest("base64url");
   return payload + "." + signature;
 }
@@ -99,7 +99,13 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       if (email.length > 254 || !emailPattern.test(email) || /[\r\n]/.test(email)) {
         return respond(400, { error: "Enter a valid recipient email." });
       }
-      if (requestingGrant) return respond(200, { ok: true, token: testGrant(email, secret()) });
+      if (requestingGrant) {
+        const senderEmail = clean(body.senderEmail, 255).toLowerCase() || email;
+        if (senderEmail.length > 254 || !emailPattern.test(senderEmail) || /[\r\n]/.test(senderEmail)) {
+          return respond(400, { error: "Enter a valid sender test email." });
+        }
+        return respond(200, { ok: true, token: testGrant(email, senderEmail, secret()) });
+      }
       if (grant && grant.email !== email) return respond(403, { error: "Use the test inbox selected in Owner Workspace." });
       const { id, card, color, collection = "birthday" } = body;
       if (typeof id !== "string" || !uuid.test(id) || !Number.isInteger(card) || !getDesign(collection, card) || !colors.includes(color)) {
@@ -108,17 +114,30 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       const payload = { card, color, collection, recipient: clean(body.recipient, 80), sender: clean(body.sender, 80), message: clean(body.message, 600) };
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const key = "send/" + id;
-      await store.setJSON(key, { email, payload, token: randomUUID() }, { onlyIfNew: true });
+      const senderEmail = grant?.senderEmail || email;
+      const confirmation = collection === "anytime-hugs" ? { senderEmail } : {};
+      await store.setJSON(key, { email, payload, token: randomUUID(), ...confirmation }, { onlyIfNew: true });
       const saved = await store.get(key, { type: "json" });
-      if (saved.email !== email || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
+      if (saved.email !== email || (confirmation.senderEmail && saved.senderEmail !== senderEmail) || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
         return respond(409, { error: "This send has different card details. Edit the form before retrying." });
       }
-      const page = collection === "all-infinity" ? "all-infinity" : "birthday-hugs";
+      const page = collection === "anytime-hugs" ? "anytime-hugs" :
+        collection === "all-infinity" ? "all-infinity" : "birthday-hugs";
       const link = origin + "/app/" + page + ".html#complimentary=" + saved.token;
       if (!saved.sent) {
         await store.setJSON("card/" + saved.token, saved.payload, { onlyIfNew: true });
         await mail(email, messageFor(saved.payload, link), "birthday-admin/" + id);
         await store.setJSON(key, { ...saved, sent: true });
+      }
+      const confirmationKey = key + "/confirmation";
+      if (collection === "anytime-hugs" && !(await store.get(confirmationKey, { type: "json" }))) {
+        const title = escape(getDesign(collection, card).title);
+        await mail(senderEmail, {
+          subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,
+          html: "<p>Your no-payment test for <strong>" + title +
+            "</strong> was sent.</p><p><a href=\"" + link + "\">Open the delivered HUG</a></p>"
+        }, "birthday-admin/" + id + "/confirmation");
+        await store.setJSON(confirmationKey, { sent: true }, { onlyIfNew: true });
       }
       return respond(200, { ok: true, link });
     } catch (error) {

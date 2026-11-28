@@ -1,3 +1,4 @@
+import { cards as anytimeCards } from "../../app/anytime-hugs-cards.mjs";
 import { cards as infinityCards } from "../../app/all-infinity-cards.mjs";
 import { cards as truthCards } from "../../app/thanksgiving-truth-cards.mjs";
 import { cards as birthdayCards } from "../../app/birthday-hugs-cards.mjs";
@@ -18,7 +19,16 @@ const infinity = { id: "all-infinity", title: "All Infinity", cards: infinityCar
   return { ...card, cover: assets + "card-" + suffix, inside: assets + "inside-" + suffix };
 }) };
 
-export const collections = [birthday, thanksgivingTruth, infinity, ...[
+const anytime = { id: "anytime-hugs", title: "Anytime Hugs", cards: anytimeCards.map((card, index) => {
+  const number = String(index + 1).padStart(2, "0");
+  return {
+    ...card,
+    cover: "/assets/anytime-hugs/card-" + number + ".webp",
+    inside: "/assets/anytime-hugs/inside-" + number + ".webp"
+  };
+}) };
+
+export const collections = [birthday, anytime, thanksgivingTruth, infinity, ...[
   {
     "id": "gen-z-holiday-hugs",
     "title": "Gen Z Holiday Hugs",

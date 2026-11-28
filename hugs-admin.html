@@ -1073,6 +1073,7 @@
         <p>Choose a test inbox, then pick and personalize a card in Ready to Send.</p>
         <form id="launchCardTest">
           <div class="field"><label for="ownerCardTestEmail">Test recipient email</label><input id="ownerCardTestEmail" type="email" maxlength="254" value="hugslinkscards@gmail.com" required></div>
+          <div class="field"><label for="ownerCardTestSenderEmail">Anytime Hugs sender confirmation email (optional)</label><input id="ownerCardTestSenderEmail" type="email" maxlength="254"></div>
           <button class="primary-button" type="submit">Open Ready to Send in test mode</button>
           <p id="ownerCardTestStatus" role="status"></p>
         </form>
@@ -4743,7 +4744,7 @@ g("launchCardTest").addEventListener("submit", async event => {
   try {
     const email = g("ownerCardTestEmail").value;
     const { token } = await adminFetch("/.netlify/functions/admin-send-birthday-hug?grant=1", {
-      method: "POST", body: JSON.stringify({ email })
+      method: "POST", body: JSON.stringify({ email, senderEmail: g("ownerCardTestSenderEmail").value })
     });
     location.assign("/app/#" + new URLSearchParams({ "owner-test": token, show: "collection" }));
   } catch (error) {
