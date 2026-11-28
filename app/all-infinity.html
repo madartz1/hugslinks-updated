@@ -89,6 +89,7 @@
 .selected-cover { overflow: hidden; border: 1px solid #537fa5; border-radius: 12px; }
     .story-cover { max-width: 360px; margin-inline: auto; }
     .cover img, .selected-cover img, #preview-cover > img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
+  .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
@@ -150,7 +151,7 @@
           </button>
           <div class="story-card" id="story" hidden>
             <article class="story-page story-cover">
-              <h3 id="front" tabindex="-1"></h3>
+              <h3 class="card-cover-heading" id="front" tabindex="-1"></h3>
               <div id="preview-cover"></div>
             </article>
             <article class="story-page story-wish" hidden>

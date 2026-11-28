@@ -86,6 +86,7 @@
     .selected-cover { overflow: hidden; }
     .selected-cover, .story-cover img { background: #061735; }
     #wish-art { width: min(100%, 360px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 66%; }
+  .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
@@ -134,7 +135,7 @@
           </button>
           <div class="story-card" id="story" hidden>
             <article class="story-page story-cover">
-              <h3 id="front" tabindex="-1"></h3>
+              <h3 class="card-cover-heading" id="front" tabindex="-1"></h3>
               <img id="preview-cover" alt="" width="720" height="960">
             </article>
             <article class="story-page story-wish" hidden>
@@ -312,8 +313,7 @@
       byId("front").textContent = card.title;
       byId("preview-cover").src = artworkPath(index);
       const wishArt = byId("wish-art");
-      wishArt.src = artworkPath(index);
-      wishArt.hidden = false;
+      wishArt.hidden = true;
       byId("wish").textContent = card.wish;
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();

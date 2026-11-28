@@ -113,6 +113,7 @@
     #wish-video { width: 100%; max-width: 360px; border-radius: 8px; }
     #preview-cover > img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
     #wish-art { width: min(100%, 360px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 66%; }
+  .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
@@ -175,7 +176,7 @@
           </button>
           <div class="story-card" id="story" hidden>
             <article class="story-page story-cover">
-              <h3 id="front" tabindex="-1"></h3>
+              <h3 class="card-cover-heading" id="front" tabindex="-1"></h3>
               <div id="preview-cover"></div>
             </article>
             <article class="story-page story-wish" hidden>

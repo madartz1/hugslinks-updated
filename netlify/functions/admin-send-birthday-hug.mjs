@@ -42,12 +42,13 @@ function messageFor(card, link) {
   const design = getDesign(card.collection || "birthday", card.card);
   const title = escape(design.title);
   const artwork = escape(new URL(design.cover, origin).href);
-  const sender = escape(card.sender || "HUGSLinks");
+  const sender = escape(card.sender.trim());
+  const introduction = sender && !/^hugslinks(?: cards)?$/i.test(sender) ? "<p>From " + sender + "</p>" : "";
   return {
     subject: "HUGSLinks card delivery test · " + design.title,
     html: '<div style="max-width:520px;margin:auto;background:#0b1c42;color:#eff8ff;text-align:center;padding:24px;font-family:Arial,sans-serif">' +
-      '<p>HUGSLinks Cards</p><h1>' + title + '</h1><p>' + sender + ' sent you a HUGS Card.</p>' +
-      '<a href="' + link + '"><img alt="Open your HUG" src="' + artwork + '" width="320" style="width:100%;max-width:320px;height:auto"></a>' +
+      '<p>HUGSLinks Cards</p><h1>You received a HUG</h1>' + introduction +
+      '<a href="' + link + '"><img alt="' + title + '" src="' + artwork + '" width="320" style="width:100%;max-width:320px;height:auto"></a>' +
       '<p><a href="' + link + '" style="display:inline-block;background:#8cd9ff;color:#102347;padding:14px 24px;border-radius:22px;text-decoration:none">Open Your HUG</a></p></div>'
   };
 }
