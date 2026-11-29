@@ -32,6 +32,12 @@ export function readSession(value,secret,now=Date.now()) {
  try{const pieces=value.split('.');if(pieces.length!==2)return null;const [data,sig]=pieces;if(!equal(sig,createHmac('sha256',secret).update(data).digest('hex')))return null;const s=JSON.parse(Buffer.from(data,'base64url'));return s.exp>now?email(s.email):null;}catch{return null;}
 }
 export function mailContent(row,link) {
+ if(row.card.language==='es'){
+  const greeting=row.recipient_name?`Hola, ${row.recipient_name}:`:'¡Te llegó un HUG!';
+  const note=row.note||(row.card.fields.from||'Alguien que te aprecia')+' creó esta tarjeta para ti.';
+  const library='Inicia sesión en Mis tarjetas con este correo para volver a abrirla.';
+  return {subject:'Tu tarjeta HUGSLinks te espera',text:`${greeting}\n\n${note}\n\nAbre tu HUG: ${link}\n\n${library} Mantén este enlace privado.`,html:`<div lang="es" style="background:#091f38;color:#fff5e4;padding:32px;font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #d9b96f;border-radius:16px"><h1 style="color:#efd08a">Tarjeta HUGSLinks</h1><h2>${escape(greeting)}</h2><p style="white-space:pre-wrap">${escape(note)}</p><p style="margin:28px 0"><a href="${escape(link)}" style="background:#efd08a;color:#091f38;padding:14px 20px;border-radius:12px;text-decoration:none;font-weight:bold">Abre tu HUG</a></p><p>${library} Mantén este enlace privado.</p></div>`};
+ }
  const who=row.card.fields.from||'Someone who cares';
  const greeting=row.recipient_name?`Hi ${row.recipient_name},`:'A HUG has arrived!';
  const note=row.note||`${who} made this HUGS Card for you.`;
