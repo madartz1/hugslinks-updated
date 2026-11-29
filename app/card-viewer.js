@@ -1,5 +1,10 @@
 'use strict';
 (() => {
+ const anniversary=/^#ANNIVERSARY-\d{4}-[A-F0-9]{12}\.[a-f0-9]{64}$/;
+ if(anniversary.test(location.hash)){
+  location.replace("/app/open-hug.html"+location.hash);
+  return;
+ }
  const get=id=>document.getElementById(id);
  const accountMatch=location.hash.match(/^#(owner|received)\.([a-f0-9]{32})$/);
  const match=location.hash.match(/^#([a-f0-9]{32})\.([a-f0-9]{64})$/);
