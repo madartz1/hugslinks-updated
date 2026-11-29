@@ -85,7 +85,7 @@
   
     .selected-cover { overflow: hidden; }
     .selected-cover, .story-cover img { background: #061735; }
-    #wish-art { width: min(100%, 360px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 66%; }
+    #wish-art { width: min(100%, 360px); height: auto; object-fit: contain; }
   .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
@@ -294,6 +294,10 @@
     const artworkRoot = "/assets/gen-z-holiday-hugs/";
     let category = "all";
 
+    function insideArtworkPath(index) {
+      return artworkRoot + "inside-" + String(index + 1).padStart(2, "0") + ".webp";
+    }
+
     function artworkPath(index) {
       return artworkRoot + "card-" + String(index + 1).padStart(2, "0") + ".webp";
     }
@@ -314,7 +318,9 @@
       byId("front").textContent = card.title;
       byId("preview-cover").src = artworkPath(index);
       const wishArt = byId("wish-art");
-      wishArt.hidden = true;
+      wishArt.src = insideArtworkPath(index);
+      wishArt.alt = "Inside illustration for " + card.title;
+      wishArt.hidden = false;
       byId("wish").textContent = card.wish;
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();
