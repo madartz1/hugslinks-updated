@@ -1,0 +1,17 @@
+/* Shared approved navy-and-gold card presentation */
+#story .story-wish:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:14px;background:#faf5e9;color:#102b47;aspect-ratio:auto;min-height:0;padding:14px}
+#story .story-wish .approved-letter{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;border:1px solid #d9c59e;border-radius:8px;min-height:210px;padding:20px;background:#f9efdc;text-align:center}
+.approved-letter::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--inside-art,none);background-position:center;background-size:cover;opacity:.48}
+.approved-letter::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fff8ebf0,#fff5e145)}
+#story .approved-letter #wish{font-family:"Snell Roundhand","Apple Chancery","Segoe Script",cursive;font-size:clamp(26px,6vw,40px);line-height:1.28;color:#102b47;margin:0}
+#story .story-wish #wish-art:not([hidden]),#story .story-wish #wish-video:not([hidden]){display:block;width:100%;max-width:none;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:8px}
+#story .approved-personal{color:#102b47;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:18px/1.45 Georgia,serif}
+#story .approved-personal p{margin:8px 0;color:inherit}
+#story .approved-personal [hidden],#story .story-page[hidden]{display:none!important}
+#story .story-message.approved-closing:not([hidden]){position:relative;isolation:isolate;display:block;overflow:hidden;padding:0;aspect-ratio:3/4;background:#071a37 url(https://hugslinks-card-app.netlify.app/assets/hugs-card-back.webp) center/100% 100% no-repeat;border:1px solid #d9ba77;border-radius:12px;min-height:0}
+.approved-closing .approved-hearts{position:absolute;inset:0;pointer-events:none}
+.approved-hearts span{position:absolute;left:55%;top:40%;color:#92dfff;font:700 24px Georgia,serif;opacity:0;animation:approved-heart 2.4s var(--delay) ease-out both}
+@keyframes approved-heart{0%{opacity:0;transform:translate(0,0) scale(.35)}20%{opacity:1}100%{opacity:0;transform:translate(var(--drift),-115px) scale(1.1)}}
+#final-mission:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:12px}
+#final-mission .approved-send{display:block;box-sizing:border-box;width:100%;max-width:320px;padding:13px 18px;border:1px solid #eac77c;border-radius:14px;background:#efca7e;color:#112b46;font-weight:750;text-decoration:none;text-align:center}
+@media(prefers-reduced-motion:reduce){.approved-hearts span{animation:none}}
