@@ -1,6 +1,6 @@
 "use strict";
 // Preview-only server-side reservation. No public handler or provider submission.
-const { neon } = require("@neondatabase/serverless");
+import { neon } from "@neondatabase/serverless";
 function database() {
   if (process.env.CONTEXT !== "deploy-preview" || !process.env.CARD_MOTION_TEST_DATABASE_URL) throw new Error("Isolated preview database unavailable");
   return neon(process.env.CARD_MOTION_TEST_DATABASE_URL);
@@ -12,4 +12,4 @@ async function reserve({batchId,jobId,model,cents}) {
   if(rows[0]?.allowed!==true) throw new Error("Budget reservation denied");
   return {jobId,reservedCents:cents};
 }
-module.exports={reserve};
+export {reserve};

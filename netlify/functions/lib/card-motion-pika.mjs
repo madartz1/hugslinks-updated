@@ -1,7 +1,7 @@
 "use strict";
 const MODEL="pika/pika-h3-flex/image-to-video";
-const {reserve}=require("./card-motion-reservation.cjs");
-const {neon}=require("@neondatabase/serverless");
+import { reserve } from "./card-motion-reservation.mjs";
+import { neon } from "@neondatabase/serverless";
 function configuration(){
  const key=Boolean(process.env.CARD_MOTION_PIKA_API_KEY?.trim());
  let image=false;try{const u=new URL(process.env.CARD_MOTION_PIKA_PAGE2_URL);image=u.protocol==="https:"&&!u.username&&!u.password;}catch{}
@@ -23,4 +23,4 @@ async function submit(script,language){
  return {jobId,requestId:data.id,reservedCents:c.reservationCents};
  }catch(e){await sql`UPDATE card_motion_preview_jobs SET state='unknown' WHERE job_id=${jobId} AND state='reserved'`;throw Error("Reconcile before retry");}
 }
-module.exports={configuration,submit};
+export {configuration,submit};

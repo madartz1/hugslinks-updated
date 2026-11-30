@@ -1,10 +1,9 @@
 import crypto from "node:crypto";
 import fal from "./lib/card-fal-provider.cjs";
-import motion from "./lib/card-motion-submit.cjs";
-import pika from "./lib/card-motion-pika.cjs";
+import { submit } from "./lib/card-motion-submit.mjs";
+import * as pika from "./lib/card-motion-pika.mjs";
 import creative from "./lib/card-motion-test-creative.cjs";
 const {configuration}=fal;
-const {submit}=motion;
 const reply=(statusCode,data)=>new Response(JSON.stringify(data),{status:statusCode,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
 export default async function handler(request, context){
  if(context.deploy.context!=="deploy-preview")return reply(404,{error:"Unavailable"});

@@ -1,7 +1,8 @@
 "use strict";
-const {reserve}=require("./card-motion-reservation.cjs");
-const {neon}=require("@neondatabase/serverless");
-const {prompt}=require("./card-motion-test-creative.cjs");
+import { reserve } from "./card-motion-reservation.mjs";
+import { neon } from "@neondatabase/serverless";
+import creative from "./card-motion-test-creative.cjs";
+const { prompt } = creative;
 const image="https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/4e83673647e945b9a8ab3f21b79b8d48.jpg";
 const specs=Object.freeze({
  kling:{model:"fal-ai/kling-video/v3/pro/image-to-video",cents:84,input:{start_image_url:image,prompt,duration:"5",generate_audio:true}},
@@ -22,4 +23,4 @@ async function submit(which){
  return {jobId,requestId:data.request_id,reservedCents:s.cents};
  }catch(e){await sql`UPDATE card_motion_preview_jobs SET state='unknown' WHERE job_id=${jobId} AND state='reserved'`;throw Error("Submission requires reconciliation; do not retry");}
 }
-module.exports={submit};
+export {submit};
