@@ -54,6 +54,9 @@
   try{
    await restoreLinks();
    if(!session||stamp!==version)return;
+   const customInvite=read("hugs-pending-custom");
+   let customError;
+   if(customInvite){try{await request("claim",{id:customInvite.id,body:{viewToken:customInvite.viewToken}});sessionStorage.removeItem("hugs-pending-custom");}catch(e){customError=e.message;}}
    const motionInvite=sessionStorage.getItem("hugs-pending-motion");
    let motionError;
    if(motionInvite){try{await animationRequest("claim",{token:motionInvite});sessionStorage.removeItem("hugs-pending-motion");}catch(e){motionError=e.message;}}
@@ -80,7 +83,8 @@
    }
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
    loaded=true;render();
-   if(motionError)get('libraryStatus').textContent=motionError;
+   if(customError)get('libraryStatus').textContent=customError;
+   else if(motionError)get('libraryStatus').textContent=motionError;
    else if(pendingError)get('libraryStatus').textContent=pendingError;
    else if(custom.status==='rejected'||motion.status==='rejected')get('libraryStatus').textContent=t('Some cards could not load. Use Refresh to try again.','No se pudieron cargar algunas tarjetas. Pulsa Actualizar para reintentar.');
   }
@@ -124,7 +128,7 @@
    }
    if(ready){
     if(card.viewToken){
-     const copy=document.createElement('button');copy.textContent=t('Copy link','Copiar enlace');copy.onclick=async()=>{try{await navigator.clipboard.writeText(card.viewUrl);get('libraryStatus').textContent=t('Private link copied. Anyone with the link can open the card.','Enlace privado copiado. Quien tenga el enlace podrá abrir la tarjeta.');}catch{window.prompt(t('Copy your private card link:','Copia tu enlace privado:'),card.viewUrl);}};actions.append(copy);
+     const copy=document.createElement('button');copy.textContent=t('Copy link','Copiar enlace');copy.onclick=async()=>{try{await navigator.clipboard.writeText(card.viewUrl);get('libraryStatus').textContent=t('Private link copied. The recipient must sign in to claim the card.','Enlace privado copiado. El destinatario debe iniciar sesión para reclamar la tarjeta.');}catch{window.prompt(t('Copy your private card link:','Copia tu enlace privado:'),card.viewUrl);}};actions.append(copy);
      if(card.recipientPhone){
       const text=document.createElement('a');text.textContent=t('Text card','Enviar por SMS');
       text.href=window.hugsCardTextUrl(card.recipientPhone,card.viewUrl);actions.append(text);
