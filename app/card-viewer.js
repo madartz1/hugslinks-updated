@@ -39,6 +39,7 @@
   if(busy)return;busy=true;get('retryCard').hidden=true;
   try{
    if(motionMatch){await openMotion();return;}
+   if(match){sessionStorage.setItem('hugs-pending-custom',JSON.stringify({id:match[1],viewToken:match[2]}));location.replace('/app/#account');return;}
    if(!match&&!accountMatch)throw Error('This card link is incomplete. Open the full link from your email, including the part after #.');
    if(accountMatch){document.body.classList.add('owner-viewer');get('viewerBack').hidden=false;}
    get('viewStatus').textContent='Loading your private card…';get('viewProgress').value=0;
