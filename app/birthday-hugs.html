@@ -125,6 +125,7 @@
       <p id="delivery-status" role="status"></p>
       <button id="retry-delivery" type="button" hidden>Retry delivery</button>
       <a id="delivered-card" hidden>View your sent HUG</a>
+      <a id="text-delivered-card" hidden>Text HUG to recipient</a>
     </section>
     <div id="gallery">
       <p class="muted">HUGSLinks Cards</p>
@@ -160,7 +161,8 @@
         </select></label>
         <form id="send-hug" hidden>
           <label>Your email <input id="sender-email" type="email" autocomplete="email" maxlength="254" required></label>
-          <label>Recipient email <input id="recipient-email" type="email" autocomplete="off" maxlength="254" required></label>
+          <label>Recipient email <input id="recipient-email" type="email" autocomplete="off" maxlength="254"></label>
+<label>Recipient phone (optional) <input id="recipient-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+1 555 123 4567"></label><p>Enter an email, phone number, or both. After payment, use Text HUG to send the private card from your messaging app.</p>
           <button type="submit">Send This HUG · $2.99</button>
           <p id="checkout-status" role="status">Your recipient gets the card by email. Your receipt goes to your email.</p>
         </form>
@@ -430,11 +432,14 @@
         retry.hidden = true;
         status.textContent = "Verifying payment and sending your emails…";
         try {
-          const { link } = await request({ action: "finish", session, buyer: hash.get("buyer") });
+          const { link, recipientPhone, recipientEmailed } = await request({ action: "finish", session, buyer: hash.get("buyer") });
           const cardLink = byId("delivered-card");
           cardLink.href = link;
           cardLink.hidden = false;
-          status.textContent = "Your HUG and receipt were sent.";
+          status.textContent = recipientEmailed ? "Your HUG and receipt were sent." : "Your receipt was sent. Your HUG is ready to text.";
+          const textLink = byId("text-delivered-card");
+          textLink.hidden = !recipientPhone;
+          if(recipientPhone) textLink.href = window.hugsCardTextUrl(recipientPhone, link);
           history.replaceState(null, "", location.pathname);
         } catch (error) {
           status.textContent = error.message;
@@ -496,6 +501,7 @@
               card: selected,
               email: byId("sender-email").value,
               recipientEmail: byId("recipient-email").value,
+              recipientPhone: byId("recipient-phone").value,
               color: byId("color").value,
               sender: byId("sender").value,
               recipient: byId("recipient").value,
@@ -521,5 +527,6 @@
 </script>
   <script src="/app/owner-card-test.js" defer></script>
 <script type="module" src="/app/approved-card-layout.js"></script>
+<script src="/app/card-text.js"></script>
 </body>
 </html>
