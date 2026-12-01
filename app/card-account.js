@@ -5,11 +5,11 @@
  const anniversaryApi='https://hugslinks-card-app.netlify.app/.netlify/functions/anniversary-live';
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const read=(key,storage=sessionStorage)=>{try{return JSON.parse(storage.getItem(key));}catch{return null;}};
- let session=read('hugs-card-sender'),challenge=null,cards=[],anniversaries=[],animations=[],traditional=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
+ let session=read('hugs-card-sender'),challenge=null,cards=[],anniversaries=[],animations=[],traditional=[],complimentary=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
  const invitation=new URLSearchParams(location.search).get("claimMotion");
  if(invitation&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invitation)){sessionStorage.setItem("hugs-pending-motion",invitation);history.replaceState(null,"",location.pathname+(session?"#saved":"#account"));}
  const say=text=>get('accountStatus').textContent=text;
- function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];traditional=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
+ function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
   const signed=!!session;get('accountLogin').hidden=signed;get('accountSignedIn').hidden=!signed;get('librarySignedOut').hidden=signed;get('cardLibrary').hidden=!signed;
   get('accountIdentity').textContent=signed?session.email:'';get('libraryIdentity').textContent=signed?session.email:'';
@@ -67,6 +67,15 @@
    const customInvite=read("hugs-pending-custom");
    let customError;
    if(customInvite){try{await request("claim",{id:customInvite.id,body:{viewToken:customInvite.viewToken}});sessionStorage.removeItem("hugs-pending-custom");}catch(e){customError=e.message;}}
+   let complimentaryError;
+   const pendingGift=read("hugs-pending-complimentary");
+   const giftApi="/.netlify/functions/admin-send-birthday-hug";
+   const giftRequest=async query=>{
+    const res=await fetch(giftApi+"?"+query,{headers:{Authorization:"Bearer "+session.session},cache:"no-store",referrerPolicy:"no-referrer"});
+    const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load complimentary HUGs.");return data;
+   };
+   if(pendingGift){try{await giftRequest("hug="+encodeURIComponent(pendingGift.token));sessionStorage.removeItem("hugs-pending-complimentary");}catch(e){complimentaryError=e.message;}}
+   if(!more){try{const gifts=await giftRequest("library=1");if(stamp!==version)return;complimentary=gifts.cards||[];}catch(e){complimentaryError=complimentaryError||e.message;}}
    const traditionalInvite=read("hugs-pending-traditional");let traditionalError;
    if(traditionalInvite){try{await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);sessionStorage.removeItem("hugs-pending-traditional");}catch(e){traditionalError=e.message;}}
    if(!more){
@@ -102,6 +111,7 @@
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
    loaded=true;render();
    if(customError)get('libraryStatus').textContent=customError;
+   else if(complimentaryError)get('libraryStatus').textContent=complimentaryError;
    else if(traditionalError)get('libraryStatus').textContent=traditionalError;
    else if(motionError)get('libraryStatus').textContent=motionError;
    else if(pendingError)get('libraryStatus').textContent=pendingError;
@@ -119,6 +129,7 @@
   const filter=get('libraryFilter').value;
   const entries=[
    ...cards,
+   ...complimentary.map(a=>({...a,collection:({birthday:"birthday-hugs"}[a.collection]||a.collection),state:"ready",received:true,complimentary:true})),
    ...traditional.map(a=>({...a,title:"HUG — "+a.collection.replace(/-/g," "),createdAt:a.paid_at,state:"ready",received:true,traditional:true})),
    ...animations.map(a=>({...a,title:"Animated HUG — "+a.collection.replace(/-/g," "),createdAt:a.created_at,state:"ready",received:true,animated:true})),
    ...anniversaries.map(card=>({...card,state:'ready',received:card.direction==='received',anniversary:true}))
@@ -136,9 +147,9 @@
    const actions=document.createElement('div');actions.className='card-actions';
    if(ready){
     const open=document.createElement('a');open.className='button navy';
-    open.href=card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
+    open.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
     open.textContent=t('View card','Ver tarjeta');actions.append(open);
-    const again=document.createElement('a');again.href=card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
+    const again=document.createElement('a');again.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
     again.textContent=card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
     actions.append(again);
    }
