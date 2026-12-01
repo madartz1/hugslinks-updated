@@ -422,7 +422,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body)
-        } : {});
+        } : {headers: {Authorization: "Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "This step could not be completed.");
         return result;
@@ -452,6 +452,7 @@
       }
 
       async function openDeliveredCard(token, complimentary = false) {
+        if(!complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"thanksgiving-truth",token}));location.replace("/app/#account");return;}
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
