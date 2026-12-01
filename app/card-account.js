@@ -5,11 +5,11 @@
  const anniversaryApi='https://hugslinks-card-app.netlify.app/.netlify/functions/anniversary-live';
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const read=(key,storage=sessionStorage)=>{try{return JSON.parse(storage.getItem(key));}catch{return null;}};
- let session=read('hugs-card-sender'),challenge=null,cards=[],anniversaries=[],animations=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
+ let session=read('hugs-card-sender'),challenge=null,cards=[],anniversaries=[],animations=[],traditional=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
  const invitation=new URLSearchParams(location.search).get("claimMotion");
  if(invitation&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invitation)){sessionStorage.setItem("hugs-pending-motion",invitation);history.replaceState(null,"",location.pathname+(session?"#saved":"#account"));}
  const say=text=>get('accountStatus').textContent=text;
- function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
+ function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];traditional=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
   const signed=!!session;get('accountLogin').hidden=signed;get('accountSignedIn').hidden=!signed;get('librarySignedOut').hidden=signed;get('cardLibrary').hidden=!signed;
   get('accountIdentity').textContent=signed?session.email:'';get('libraryIdentity').textContent=signed?session.email:'';
@@ -45,6 +45,16 @@
   if(!r.ok)throw Error(result.error||t('Unable to load Anniversary Cards.','No se pudieron cargar las tarjetas de aniversario.'));
   return result;
  }
+ const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving"];
+ const traditionalPage=c=>({christmas:"christmas-2026",thanksgiving:"thanksgiving-2026"}[c]||c);
+ async function traditionalRequest(collection,token){
+  if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
+  const url=new URL("https://hugslinks-card-app.netlify.app/.netlify/functions/"+collection+"-live");
+  const headers={Authorization:"Bearer "+session.session};
+  if(!token)url.searchParams.set("library","1");else headers["Content-Type"]="application/json";
+  const res=await fetch(url,{method:token?"POST":"GET",headers,body:token?JSON.stringify({action:"claim",token}):undefined,cache:"no-store"});
+  const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load this collection.");return data;
+ }
  async function animationRequest(action,body={}){
  const r=await fetch(motionApi,{method:"POST",headers:{Authorization:"Bearer "+session.session,"Content-Type":"application/json"},body:JSON.stringify({...body,action}),cache:"no-store",referrerPolicy:"no-referrer"});
  const result=await r.json();if(!r.ok)throw Error(result.error||"Unable to load animated HUGs");return result;
@@ -57,6 +67,14 @@
    const customInvite=read("hugs-pending-custom");
    let customError;
    if(customInvite){try{await request("claim",{id:customInvite.id,body:{viewToken:customInvite.viewToken}});sessionStorage.removeItem("hugs-pending-custom");}catch(e){customError=e.message;}}
+   const traditionalInvite=read("hugs-pending-traditional");let traditionalError;
+   if(traditionalInvite){try{await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);sessionStorage.removeItem("hugs-pending-traditional");}catch(e){traditionalError=e.message;}}
+   if(!more){
+    const results=await Promise.allSettled(traditionalCollections.map(collection=>traditionalRequest(collection).then(data=>(data.cards||[]).map(card=>({...card,collection})))));
+    if(stamp!==version)return;
+    traditional=results.flatMap((result,i)=>result.status==="fulfilled"?result.value:traditional.filter(card=>card.collection===traditionalCollections[i]));
+    if(results.some(result=>result.status==="rejected")&&!traditionalError)traditionalError="Some traditional cards could not load. Refresh to retry.";
+   }
    const motionInvite=sessionStorage.getItem("hugs-pending-motion");
    let motionError;
    if(motionInvite){try{await animationRequest("claim",{token:motionInvite});sessionStorage.removeItem("hugs-pending-motion");}catch(e){motionError=e.message;}}
@@ -84,6 +102,7 @@
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
    loaded=true;render();
    if(customError)get('libraryStatus').textContent=customError;
+   else if(traditionalError)get('libraryStatus').textContent=traditionalError;
    else if(motionError)get('libraryStatus').textContent=motionError;
    else if(pendingError)get('libraryStatus').textContent=pendingError;
    else if(custom.status==='rejected'||motion.status==='rejected')get('libraryStatus').textContent=t('Some cards could not load. Use Refresh to try again.','No se pudieron cargar algunas tarjetas. Pulsa Actualizar para reintentar.');
@@ -100,6 +119,7 @@
   const filter=get('libraryFilter').value;
   const entries=[
    ...cards,
+   ...traditional.map(a=>({...a,title:"HUG — "+a.collection.replace(/-/g," "),createdAt:a.paid_at,state:"ready",received:true,traditional:true})),
    ...animations.map(a=>({...a,title:"Animated HUG — "+a.collection.replace(/-/g," "),createdAt:a.created_at,state:"ready",received:true,animated:true})),
    ...anniversaries.map(card=>({...card,state:'ready',received:card.direction==='received',anniversary:true}))
   ].filter(card=>filter==='all'||card.received===(filter==='received')).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
@@ -116,9 +136,9 @@
    const actions=document.createElement('div');actions.className='card-actions';
    if(ready){
     const open=document.createElement('a');open.className='button navy';
-    open.href=card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
+    open.href=card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
     open.textContent=t('View card','Ver tarjeta');actions.append(open);
-    const again=document.createElement('a');again.href=card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
+    const again=document.createElement('a');again.href=card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
     again.textContent=card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
     actions.append(again);
    }
