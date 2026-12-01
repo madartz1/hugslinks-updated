@@ -1,9 +1,9 @@
 /* Shared approved navy-and-gold card presentation */
 #story .story-wish:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:14px;background:#faf5e9;color:#102b47;aspect-ratio:auto;min-height:0;padding:14px}
 #story .story-wish .approved-letter{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;border:1px solid #d9c59e;border-radius:8px;min-height:210px;padding:20px;background:#f9efdc;text-align:center}
-.approved-letter::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--inside-art,none);background-position:center;background-size:cover;opacity:.48}
-.approved-letter::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fff8ebf0,#fff5e145)}
-#story .approved-letter #wish{font-family:"Snell Roundhand","Apple Chancery","Segoe Script",cursive;font-size:clamp(26px,6vw,40px);line-height:1.28;color:#102b47;margin:0}
+.approved-letter::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--inside-art,none);background-position:center;background-size:cover;opacity:.32}
+.approved-letter::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fff8ebf5,#fff5e19c)}
+#story .approved-letter #wish{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(24px,5.8vw,38px);line-height:1.35;color:#0b2444;margin:0;overflow-wrap:anywhere}
 #story .story-wish #wish-art:not([hidden]),#story .story-wish #wish-video:not([hidden]){display:block;width:100%;max-width:none;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:8px}
 #story .approved-personal{color:#102b47;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:18px/1.45 Georgia,serif}
 #story .approved-personal p{margin:8px 0;color:inherit}
