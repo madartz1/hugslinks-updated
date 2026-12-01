@@ -6,6 +6,8 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const read=(key,storage=sessionStorage)=>{try{return JSON.parse(storage.getItem(key));}catch{return null;}};
  let session=read('hugs-card-sender'),challenge=null,cards=[],anniversaries=[],animations=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
+ const invitation=new URLSearchParams(location.search).get("claimMotion");
+ if(invitation&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(invitation)){sessionStorage.setItem("hugs-pending-motion",invitation);history.replaceState(null,"",location.pathname+(session?"#saved":"#account"));}
  const say=text=>get('accountStatus').textContent=text;
  function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
@@ -52,6 +54,9 @@
   try{
    await restoreLinks();
    if(!session||stamp!==version)return;
+   const motionInvite=sessionStorage.getItem("hugs-pending-motion");
+   let motionError;
+   if(motionInvite){try{await animationRequest("claim",{token:motionInvite});sessionStorage.removeItem("hugs-pending-motion");}catch(e){motionError=e.message;}}
    const pending=read('hugs-pending-anniversary');
    let pendingError;
    if(pending){
@@ -75,7 +80,8 @@
    }
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
    loaded=true;render();
-   if(pendingError)get('libraryStatus').textContent=pendingError;
+   if(motionError)get('libraryStatus').textContent=motionError;
+   else if(pendingError)get('libraryStatus').textContent=pendingError;
    else if(custom.status==='rejected'||motion.status==='rejected')get('libraryStatus').textContent=t('Some cards could not load. Use Refresh to try again.','No se pudieron cargar algunas tarjetas. Pulsa Actualizar para reintentar.');
   }
   catch(e){get('libraryStatus').textContent=e.message;}
