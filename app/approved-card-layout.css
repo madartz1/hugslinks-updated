@@ -15,3 +15,5 @@
 #final-mission:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:12px}
 #final-mission .approved-send{display:block;box-sizing:border-box;width:100%;max-width:320px;padding:13px 18px;border:1px solid #eac77c;border-radius:14px;background:#efca7e;color:#112b46;font-weight:750;text-decoration:none;text-align:center}
 @media(prefers-reduced-motion:reduce){.approved-hearts span{animation:none}}
+
+#story .approved-animate{display:block;text-align:center;background:#102c50;color:#fff5df;border:1px solid #d9b96f;border-radius:12px;padding:13px 16px;font-weight:750;text-decoration:none} #story .approved-motion-hint{display:block;text-align:center;color:#153559;font:14px/1.4 system-ui,sans-serif}
