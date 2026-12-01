@@ -45,7 +45,7 @@
   if(!r.ok)throw Error(result.error||t('Unable to load Anniversary Cards.','No se pudieron cargar las tarjetas de aniversario.'));
   return result;
  }
- const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving"];
+ const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving","gen-z-holiday-hugs"];
  const traditionalPage=c=>({christmas:"christmas-2026",thanksgiving:"thanksgiving-2026"}[c]||c);
  async function traditionalRequest(collection,token){
   if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
