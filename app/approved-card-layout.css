@@ -8,7 +8,7 @@
 #story .approved-personal{color:#102b47;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:18px/1.45 Georgia,serif}
 #story .approved-personal p{margin:8px 0;color:inherit}
 #story .approved-personal [hidden],#story .story-page[hidden]{display:none!important}
-#story .story-message.approved-closing:not([hidden]){position:relative;isolation:isolate;display:block;overflow:hidden;padding:0;aspect-ratio:3/4;background:#071a37 url(https://hugslinks-card-app.netlify.app/assets/hugs-card-back.webp) center/100% 100% no-repeat;border:1px solid #d9ba77;border-radius:12px;min-height:0}
+#story .story-message.approved-closing:not([hidden]){position:relative;isolation:isolate;display:block;overflow:hidden;padding:0;aspect-ratio:3/4;background:#071a37 url(/assets/hugs-card-back.webp) center/100% 100% no-repeat;border:1px solid #d9ba77;border-radius:12px;min-height:0}
 .approved-closing .approved-hearts{position:absolute;inset:0;pointer-events:none}
 .approved-hearts span{position:absolute;left:55%;top:40%;color:#92dfff;font:700 24px Georgia,serif;opacity:0;animation:approved-heart 2.4s var(--delay) ease-out both}
 @keyframes approved-heart{0%{opacity:0;transform:translate(0,0) scale(.35)}20%{opacity:1}100%{opacity:0;transform:translate(var(--drift),-115px) scale(1.1)}}
