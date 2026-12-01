@@ -57,17 +57,47 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
   return async request => {
     const url = new URL(request.url);
     const token = url.searchParams.get("hug");
+    const authSecret=process.env.HUGS_CARDS_AUTH_SECRET||process.env.HL_STUDIO_AUTH_SECRET;
+    const identity=authSecret?readSession((request.headers.get("authorization")||"").replace(/^Bearer /,""),authSecret):null;
+    if(request.method==="GET" && url.searchParams.has("library")){
+      if(!identity)return reply(401,{error:"Sign in to view your HUGs."});
+      const store=getStore({name:"birthday-admin-sends",consistency:"strong"});
+      const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
+      const {blobs}=await store.list({prefix});
+      const cards=[];
+      for(const item of blobs.slice(0,100)){
+        const entry=await store.get(item.key,{type:"json"});
+        if(entry?.token)cards.push(entry);
+      }
+      return reply(200,{cards});
+    }
     if (request.method === "GET" && token !== null) {
       if (!uuid.test(token)) return reply(404, { error: "This HUG could not be found." });
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const card = await store.get("card/" + token, { type: "json" });
-      const identity=readSession((request.headers.get("authorization")||"").replace(/^Bearer /,""),process.env.HUGS_CARDS_AUTH_SECRET||process.env.HL_STUDIO_AUTH_SECRET||"");
+
       if(!identity)return reply(401,{error:"Sign in to HUGS Cards to open your invitation."});
-      const recipient=await store.get("recipient/"+token,{type:"json"});
+      let recipient=await store.get("recipient/"+token,{type:"json"});
+      if(!recipient?.email){
+        // Recover legacy ownership only from an original send record, never from a claimant's assertion.
+        const {blobs}=await store.list({prefix:"send/"});
+        for(const item of blobs.slice(0,500)){
+          if(item.key.split("/").length!==2)continue;
+          const original=await store.get(item.key,{type:"json"});
+          if(original?.token===token && original.sent && emailPattern.test(original.email||"")){
+            recipient={email:original.email.toLowerCase(),collection:original.payload?.collection||"birthday"};
+            await store.setJSON("recipient/"+token,recipient,{onlyIfNew:true});
+            break;
+          }
+        }
+      }
       if(!recipient?.email)return reply(409,{error:"This older invitation needs recipient verification. Ask the sender to contact HUGSLinks support."});
       if(recipient.email!==identity)return reply(404,{error:"This HUG is unavailable for your account."});
       const design = card && getDesign(card.collection || "birthday", card.card);
-      return design ? reply(200, { card, design }) : reply(404, { error: "This HUG could not be found." });
+      if(!design)return reply(404,{error:"This HUG could not be found."});
+      const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
+      await store.setJSON(prefix+token,{token,collection:card.collection||"birthday",title:design.title,createdAt:new Date().toISOString()},{onlyIfNew:true});
+      return reply(200,{card,design});
     }
     const requestOrigin = request.headers.get("origin");
     const crossOrigin = requestOrigin === cardAppOrigin;
