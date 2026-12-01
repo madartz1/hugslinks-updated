@@ -66,6 +66,7 @@ export function makeStore(sql) {
     END IF;
    END $$`;
    await sql`CREATE INDEX IF NOT EXISTS hugs_private_cards_received ON hugs_private_cards (recipient_email,created_at DESC,id DESC) WHERE deleted_at IS NULL AND purged_at IS NULL AND state='ready' AND email_state='sent'`;
+   await sql`ALTER TABLE hugs_private_cards ADD COLUMN IF NOT EXISTS claimed_email TEXT`;
    await sql`ALTER TABLE hugs_private_cards ADD COLUMN IF NOT EXISTS view_token TEXT`;
    await sql`ALTER TABLE hugs_private_cards ADD COLUMN IF NOT EXISTS recipient_phone TEXT NOT NULL DEFAULT ''`;
    await sql`CREATE TABLE IF NOT EXISTS hugs_card_contacts (id TEXT PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, UNIQUE(owner,email,phone))`;
@@ -79,7 +80,8 @@ export function makeStore(sql) {
   async contacts(owner){return sql`SELECT id,name,email,phone FROM hugs_card_contacts WHERE owner=${owner} ORDER BY lower(name),id`;},
   async saveContact(owner,contact){await sql`INSERT INTO hugs_card_contacts(id,owner,name,email,phone) VALUES(${contact.id},${owner},${contact.name},${contact.email},${contact.phone}) ON CONFLICT(owner,email,phone) DO UPDATE SET name=EXCLUDED.name`;},
   async removeContact(owner,id){await sql`DELETE FROM hugs_card_contacts WHERE owner=${owner} AND id=${id}`;},
-  async list(owner,offset=0){return await sql`SELECT id,card->'fields'->>'title' AS title,recipient_name,recipient_email,recipient_phone,created_at,state,email_state,owner<>${owner} AS received,CASE WHEN owner=${owner} THEN view_token END AS view_token FROM hugs_private_cards WHERE deleted_at IS NULL AND purged_at IS NULL AND (owner=${owner} OR (recipient_email=${owner} AND state='ready' AND email_state='sent')) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ${offset}`;},
+  async list(owner,offset=0){return await sql`SELECT id,card->'fields'->>'title' AS title,recipient_name,recipient_email,recipient_phone,created_at,state,email_state,owner<>${owner} AS received,CASE WHEN owner=${owner} THEN view_token END AS view_token FROM hugs_private_cards WHERE deleted_at IS NULL AND purged_at IS NULL AND (owner=${owner} OR ((claimed_email=${owner} OR (recipient_email=${owner} AND email_state='sent')) AND state='ready')) ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET ${offset}`;},
+  async claim(id,hash,owner){return (await sql`UPDATE hugs_private_cards SET claimed_email=${owner} WHERE id=${id} AND view_hash=${hash} AND state='ready' AND deleted_at IS NULL AND purged_at IS NULL AND (claimed_email IS NULL OR claimed_email=${owner}) AND (recipient_email='' OR recipient_email=${owner}) AND owner<>${owner} RETURNING id`).length>0;},
   async rememberLink(id,value){await sql`UPDATE hugs_private_cards SET view_token=${value} WHERE id=${id} AND deleted_at IS NULL`;},
   async get(id){return (await sql`SELECT * FROM hugs_private_cards WHERE id=${id}`)[0];},
   async create(c){return (await sql`INSERT INTO hugs_private_cards(id,owner,request_key,view_hash,card,recipient_email,recipient_name,recipient_phone,note,expires_at,view_token) VALUES(${c.id},${c.owner},${c.request_key},${c.view_hash},${JSON.stringify(c.card)}::jsonb,${c.recipient_email},${c.recipient_name},${c.recipient_phone},${c.note},${c.expires_at},${c.view_token||null}) ON CONFLICT(owner,request_key) DO UPDATE SET request_key=EXCLUDED.request_key RETURNING *`)[0];},
@@ -164,12 +166,7 @@ export function makeHandler(deps) {
    }
    const bearer=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';
    const id=url.searchParams.get('id');
-   if(action==='view'||action==='part'){
-    if(!validID(id)||!validToken(bearer))throw failure(404,'This HUG link is invalid.');
-    const row=active(await store.get(id));if(!equal(row.view_hash,digest(bearer))||row.state!=='ready')throw failure(404,'This HUG is unavailable, removed, or expired.');
-    if(action==='view')return json(200,{card:row.card,expiresAt:row.expires_at});
-    const {slot,part}=partFor(row,url);return new Response(await storage.get(id,slot,part),{headers:{...headers,'Content-Type':'application/octet-stream'}});
-   }
+   if(action==='view'||action==='part')throw failure(401,'Sign in to claim this HUG.');
    const owner=readSession(bearer,secret);if(!owner)throw failure(401,'Verify your email to continue.');
    if(action==='library-identity')return json(200,{email:owner});
    if(action==='contacts')return json(200,{contacts:await store.contacts(owner)});
@@ -203,9 +200,10 @@ export function makeHandler(deps) {
     return json(200,{id:row.id,ready:row.state==='ready',expiresAt:row.expires_at});
    }
    if(!validID(id))throw failure(400,'Invalid card.');
+   if(action==='claim'){const b=await body(req);if(!validToken(b.viewToken)||!await store.claim(id,digest(b.viewToken),owner))throw failure(404,'Invitation unavailable for this account.');return json(200,{claimed:true});}
    const row=await store.get(id);
    if(action==='received-view'||action==='received-part'){
-    if(!row||row.recipient_email!==owner||row.email_state!=='sent'||row.state!=='ready')throw failure(404,'Card not found.');
+    if(!row||!(row.claimed_email===owner||(row.recipient_email===owner&&row.email_state==='sent'))||row.state!=='ready')throw failure(404,'Card not found.');
     active(row);
     if(action==='received-view')return json(200,{card:row.card,expiresAt:null});
     const {slot,part}=partFor(row,url);return new Response(await storage.get(id,slot,part),{headers:{...headers,'Content-Type':'application/octet-stream'}});
