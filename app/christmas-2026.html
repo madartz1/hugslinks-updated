@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Christmas 2026 · HUGSLinks Cards</title>
+  <link rel="stylesheet" href="https://hugslinks-card-app.netlify.app/hug-finale.css">
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #eef8ff; background: #061735; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at top, #12559b, #061735 64%); }
+    [hidden] { display: none !important; }
+    header, main { max-width: 1200px; margin: auto; padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .logo { font-weight: 850; font-size: 1.4rem; }
+    .logo span, a { color: #73e2ff; }
+    h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: .2em 0; line-height: 1.05; }
+    h2 { margin: 0 0 12px; }
+    p { line-height: 1.5; }
+    .muted { color: #c3d9f1; }
+    .browse-cards { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: #65daff; color: #061735; font-weight: 750; text-decoration: none; }
+    #filters { scroll-margin-top: 16px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+    button, select, input, textarea { font: inherit; }
+    button { cursor: pointer; border: 1px solid #54c9f5; border-radius: 12px; color: #fff; background: #123d75; }
+    .filters button { min-height: 44px; padding: 8px 12px; }
+    .filters button[aria-pressed="true"] { font-weight: 750; color: #061735; background: #65daff; }
+    :focus-visible { outline: 3px solid #a6e8ff; outline-offset: 3px; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 950px; }
+    .cover { display: block; width: 100%; padding: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 4; }
+    .cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .panel { max-width: 545px; margin: 0 auto; background: #102d55; border: 1px solid #3377b3; border-radius: 18px; padding: 16px; }
+    .selected-cover { display: block; width: min(100%, 252px); height: auto; aspect-ratio: 3 / 4; object-fit: contain; margin: 0 auto 18px; border: 1px solid #537fa5; border-radius: 12px; }
+    #preview-heading { text-align: center; }
+    .preview { text-align: center; overflow-wrap: anywhere; scroll-margin-top: 16px; }
+    .preview-intro { text-align: center; margin: 0 auto 18px; }
+    .gift-open:focus-visible { outline-offset: 4px; }
+    .gift-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; }
+    .envelope-art { position: relative; display: block; aspect-ratio: 1.9; overflow: hidden; margin-bottom: 12px; background: #071f3b; border: 1px solid #537fa5; border-radius: 16px; }
+    .envelope-art img { position: absolute; width: 100%; inset: 0 0 auto; }
+    .envelope-art .envelope-sealed { transform: translateY(-19%); }
+    .envelope-art .envelope-open { height: 100%; object-fit: cover; object-position: center 51%; animation: envelope-open .38s ease-out both; }
+    .envelope-art[data-color="mist"] img { filter: grayscale(.65) brightness(1.25); }
+    .envelope-art[data-color="electric"] img { filter: saturate(1.45) brightness(1.12); }
+    .gift-open-label, .page-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 24px; font-weight: 750; }
+    .gift-open-label { color: #061735; background: #65daff; }
+    #to { display: block; margin: 6px 0 10px; }
+    .story-card { perspective: 1000px; }
+    .story-page { position: relative; display: grid; align-content: center; justify-items: center; gap: 10px; width: 100%; min-height: clamp(285px, 71vw, 400px); padding: 26px 22px; border: 1px solid #537fa5; border-radius: 16px; background: #071c3d; color: #f4ead9; font-family: Georgia, serif; box-shadow: 0 12px 26px #00112b50; transform-origin: left center; animation: page-turn .38s ease-out both; }
+    .story-card[data-direction="back"] .story-page { transform-origin: right center; animation-name: page-turn-back; }
+    .story-page::before { content: ""; position: absolute; inset: 9px; border: 1px solid #65a7cf; border-radius: 9px; pointer-events: none; }
+    .story-page h3, .story-page p { margin: 0; max-width: 100%; }
+    .story-page h3 { font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.15; }
+    .story-cover { display: block; min-height: 0; padding: 0; overflow: hidden; background: #061735; }
+    .story-cover::before { content: none; }
+    .story-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; }
+    .story-cover h3, .story-wish h3 { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; }
+    .story-wish { aspect-ratio: 3 / 4; gap: 14px; background: radial-gradient(ellipse at 50% 32%, #164279, #071c3d 72%); color: #fff4de; }
+    .story-wish img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; border: 1px solid #65a7cf; border-radius: 8px; }
+    #wish { font-size: clamp(1.16rem, 3vw, 1.5rem); line-height: 1.35; text-wrap: balance; }
+    .story-message { background: radial-gradient(ellipse at 50% 32%, #354d65, #233951 78%); }
+    .story-rule { width: 72px; height: 1px; background: #65a7cf; }
+    #inside { white-space: pre-wrap; }
+    #signature, #message-recipient { font-style: italic; }
+    .page-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    #page-count { font-size: .88rem; }
+    @keyframes envelope-open { from { opacity: .4; scale: .98; } }
+    @keyframes page-turn { from { opacity: .75; transform: rotateY(-16deg); } }
+    @keyframes page-turn-back { from { opacity: .75; transform: rotateY(16deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .story-page, .story-card[data-direction="back"] .story-page, .envelope-art .envelope-open { animation: none; }
+    }
+    label { display: block; margin: 12px 0; font-size: .95rem; }
+    input, textarea, select { width: 100%; min-height: 44px; padding: 9px; margin-top: 5px; border-radius: 9px; border: 1px solid #7896b6; background: #192f49; color: #eef8ff; }
+    input::placeholder, textarea::placeholder { color: #adbed0; opacity: 1; }
+    textarea { min-height: 90px; resize: vertical; }
+    .notice { font-size: .92rem; color: #c3d9f1; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px) {
+      header, main { padding: 16px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  
+    /* The sender's emotional moment immediately before secure checkout. */
+    .send-magic-button{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#0758a5,#1686d7,#0758a5);color:#fff;font-weight:800;box-shadow:0 0 18px #3dc7ff66;animation:send-magic-glow 2.5s ease-in-out infinite}
+    .send-magic-button::after{content:"";position:absolute;inset:-80% auto -80% -45%;width:32%;background:linear-gradient(90deg,transparent,#ffffff88,transparent);transform:rotate(22deg);animation:send-magic-shimmer 2.6s linear infinite;pointer-events:none}
+    @keyframes send-magic-shimmer{to{left:140%}}
+    @keyframes send-magic-glow{50%{box-shadow:0 0 32px #57dcffbb,0 0 55px #137de766}}
+    @media(prefers-reduced-motion:reduce){.send-magic-button,.send-magic-button::after{animation:none}}
+    /* Celebration on Send a HUG; visual only, checkout remains unchanged. */
+    .send-heart-burst{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
+    .send-heart-burst span{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);color:#8ee7ff;text-shadow:0 0 12px #4abfff,0 0 24px #ffffff99;animation:send-heart-rise 1.25s ease-out forwards;opacity:0}
+    @keyframes send-heart-rise{0%{opacity:0;transform:translate(-50%,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--drift)),var(--rise)) rotate(var(--turn)) scale(1.25)}}
+    @media(prefers-reduced-motion:reduce){.send-heart-burst{display:none}}
+  .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #preview-cover { width: min(100%, 360px); height: auto; }
+  </style>
+</head>
+<body>
+  <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
+  <main>
+    <div id="gallery">
+      <p class="muted">Christmas 2026</p>
+      <h1>Christmas HUGs</h1>
+      <p>Tap a card cover to choose it. Then tap Preview Full Card to see all three pages.</p>
+      <a class="browse-cards" href="#cards">Browse cards</a>
+      <p><a href="https://hugslinks-card-app.netlify.app/how-your-card-helps.html">Explore the HUGSLinks mission</a></p>
+      <section id="delivery-result" hidden>
+        <p id="delivery-status" role="status"></p>
+        <button id="retry-delivery" type="button" hidden>Retry delivery</button>
+        <a id="delivered-card" target="_blank" rel="noopener" hidden>View your sent HUG</a>
+      </section>
+      <nav class="filters" id="filters" aria-label="Card categories" tabindex="-1"></nav>
+      <section class="cards" id="cards" aria-label="Christmas card covers" tabindex="-1"></section>
+    </div>
+    <section class="panel" id="card-editor" aria-labelledby="preview-heading" hidden>
+        <button type="button" class="back" id="back-to-cards">← Back to cards</button>
+        <h1 id="preview-heading" tabindex="-1">Your selected card</h1>
+        <div class="preview-intro" id="preview-intro">
+          <button type="button" class="browse-cards" id="preview-full-card">Preview Full Card</button>
+        </div>
+        <img class="selected-cover" id="selected-cover" alt="" width="720" height="960">
+        <div id="personalize">
+        <label>Inside greeting <textarea id="message" maxlength="600"></textarea></label>
+        <label>Recipient name <input id="recipient" maxlength="80" placeholder="Optional"></label>
+        <label>Your name <input id="sender" maxlength="80" placeholder="Optional"></label>
+        <label>Envelope color <select id="color">
+          <option value="navy">Midnight Navy</option>
+          <option value="mist">Blue Mist</option>
+          <option value="electric">Electric Blue</option>
+        </select></label>
+        <form id="send-hug" hidden>
+          <label>Your email <input id="sender-email" type="email" required autocomplete="email"></label>
+          <label>Recipient email <input id="recipient-email" type="email" required autocomplete="off"></label><button type="submit" class="send-magic-button">♥ Send This HUG · $2.99</button>
+          <p id="checkout-status" role="status">Your recipient receives the HUG; your receipt goes to your email.</p>
+        </form>
+        </div>
+        <section class="preview" id="recipient-preview" aria-label="Recipient preview">
+          <button type="button" class="back" id="back-to-personalize" hidden>Back to Personalize</button>
+          <p id="preview-instructions" class="notice">Open the envelope, then use the buttons below the card to read all three pages.</p>
+          <button id="open-envelope" class="gift-open" type="button">
+            <span id="envelope" class="envelope-art" data-color="navy">
+              <img class="envelope-sealed" id="envelope-sealed" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+              <img class="envelope-open" id="envelope-open" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="" hidden>
+            </span>
+            <span class="gift-open-label" id="envelope-heading">Open Your HUG</span>
+            <span id="to">A HUG for you</span>
+          </button>
+          <div class="story-card" id="story" hidden>
+            <article class="story-page story-cover">
+              <h3 class="card-cover-heading" id="front" tabindex="-1"></h3>
+              <img id="preview-cover" alt="" width="720" height="960">
+            </article>
+            <article class="story-page story-wish" hidden>
+              <h3 id="wish-heading" tabindex="-1">The inside of your card</h3>
+              <img id="wish-art" alt="" width="720" height="480" hidden>
+              <video id="penguin-greeting" controls playsinline preload="none" poster="https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-01.webp" aria-label="Play the penguins’ Happy Holidays greeting" hidden style="width:100%;height:auto;border-radius:14px"></video>
+              <span class="story-rule" aria-hidden="true"></span>
+              <p id="wish"></p>
+              <p id="penguin-personal-note" hidden dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+            </article>
+            <article class="story-page story-message hug-finale" hidden>
+              <div class="message-hearts" aria-hidden="true"><span>♥</span><span>♡</span><span>♡</span><span>♥</span><span>♡</span></div>
+              <span class="message-brand"><img src="https://hugslinks.com/assets/HUGS_Header_Logo_Transparent.png" alt="HUGSLinks house and heart" width="44" height="44"></span>
+              <h3 id="message-heading" tabindex="-1">A note for you</h3>
+              <p id="message-recipient" hidden></p>
+              <span class="story-rule" aria-hidden="true"></span>
+              <p id="inside"></p>
+              <p id="signature" hidden></p>
+            </article>
+          </div>
+          <nav id="page-controls" class="page-controls" aria-label="Christmas card pages" hidden>
+            <button id="previous-page" type="button" hidden>Back</button>
+            <span id="page-count" role="status"></span>
+            <button id="next-page" type="button">Turn the Page</button>
+          </nav>
+          <p id="final-mission" hidden style="text-align:center;margin:12px auto 0"><a href="https://hugslinks-card-app.netlify.app/how-your-card-helps.html">Explore the HUGSLinks Mission</a></p>
+        </section>
+    </section>
+  </main>
+  <script>
+    const cards = [
+      ["Deck the Halls. Not Your Relatives.", "Humor", "Happy Holidays! Sending you a warm hug this holiday season.", "Here’s to laughter, good food, and room for love.", "Two penguins sharing cookies and cocoa by the fireplace"],
+      ["A Peaceful Christmas", "Peace", "Wishing you a peaceful Christmas.", "May you find quiet moments to breathe and feel cared for.", "A snowy village at Christmas"],
+      ["Generosity, Gratitude, and Good Company", "Gratitude", "Thank you for the kindness you share.", "May we share what we have and make room for one more at the table.", "A family gathered for a Christmas meal"],
+      ["Faith, Hope & Blessings", "Faith", "May faith and hope carry you through the season.", "Wishing you peace, renewed hope, and Christmas blessings.", "A nativity under a bright star"],
+      ["The Greatest Gifts", "Love", "The love we give each other is the greatest gift.", "May the people who show up for you bring warmth to your Christmas.", "Two teddy bears sharing a fireside embrace"],
+      ["Christmas Filled With Love and Kindness", "Love", "May your Christmas be filled with love and kindness.", "I hope you give and receive kindness in the little moments this season.", "Two woodland friends sharing a gift"],
+      ["Crazy Family. Beautiful Christmas.", "Humor", "Wishing you laughter and love.", "Here’s to making room for each other and laughing a little along the way.", "Woodland animals gather around a Christmas tree"],
+      ["Missing You Beneath the Christmas Lights.", "Remembrance", "Holding you close in my thoughts.", "The lights bring back memories of you. I’m carrying those memories with me this Christmas.", "A cardinal and lantern beside a snowy bench"],
+      ["May Christmas Bring Your Heart Healing.", "Healing", "Wishing you comfort and healing.", "Take this season at your own pace. I hope a quiet moment brings you some comfort.", "A teddy bear resting next to a lantern"],
+      ["It’s Okay Not to Be Merry Every Moment.", "Healing", "Be gentle with yourself this Christmas.", "However today feels, you have room to feel it. I’m thinking of you.", "A penguin wrapped in a blanket with a warm mug"],
+      ["Look How Far You’ve Come.", "Hope", "I’m celebrating how far you’ve come.", "Every small step counts. I hope you get a moment to see what you’ve made it through.", "A teddy bear looking out over snowy mountains"],
+      ["Different Branches. One Christmas Tree.", "Family", "There is room for all of us.", "May the traditions we make together leave room for every branch of the family.", "Woodland animals decorate a tree together"],
+      ["The Gift of Family", "Family", "Being together is a gift I’ll always treasure.", "Whether we gather in one room or across the miles, I’m grateful for our family.", "A family sharing a warm embrace"],
+      ["The True Gift of Christmas", "Faith", "May the peace of Christ fill your heart and home.", "Wishing you the hope, joy, and love of the Christmas story.", "Mary and Joseph watch over the baby Jesus"],
+      ["Wishing You Peace, Healing & Light", "Healing", "May peace and gentle light find you this Christmas.", "I’m wishing you time to rest and someone to lean on when you need it.", "A lantern lighting a snowy village lane"],
+      ["Family Is Where Love Lives.", "Family", "Thank you for making room for me.", "Family is also the people who show up. I’m grateful you’re one of mine.", "Two teddy bears sit together by the fire"],
+      ["Merry Christmas!", "Joy", "Wishing you a warm and beautiful Christmas.", "May family, friends, and the people you love bring happiness to your day.", "Family and friends share a Christmas hug"],
+      ["Create Your Own Christmas HUG.", "Personalize", "", "May the care you put into this HUG make someone’s Christmas a little brighter.", "Navy holiday stationery with gold and blue hearts"]
+    ];
+    const categories = ["All", ...new Set(cards.map(card => card[1]))];
+    const byId = id => document.getElementById(id);
+    const drafts = new Map();
+    const gallery = byId("gallery");
+    const editor = byId("card-editor");
+    const selectedCover = byId("selected-cover");
+    const story = byId("story");
+    const pages = Array.from(story.children);
+    const openEnvelope = byId("open-envelope");
+    const nextPage = byId("next-page");
+    const previousPage = byId("previous-page");
+    byId("penguin-greeting").addEventListener("error", () => {
+      if (selected !== 0) return;
+      byId("wish-art").hidden = false;
+      byId("penguin-greeting").hidden = true;
+    });
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const nextLabels = ["Turn the Page", "Read Your Message", "Replay"];
+    let category = "All";
+    let selected;
+    let page = 0;
+    let openingTimer;
+
+    function artworkPath(index, type = "card") {
+      return "https://hugslinks-card-app.netlify.app/assets/christmas-2026/" + type + "-" + String(index + 1).padStart(2, "0") + ".webp";
+    }
+
+    function showSelectedCard(index) {
+      selected = index;
+      const [title, , greeting, wish, artDescription] = cards[index];
+      selectedCover.src = artworkPath(index);
+      selectedCover.alt = title + " card cover";
+      byId("front").textContent = title;
+      const cover = byId("preview-cover");
+      cover.src = artworkPath(index);
+      const wishArt = byId("wish-art");
+      const penguin = index === 0;
+      const greetingVideo = byId("penguin-greeting");
+      greetingVideo.pause();
+      if (penguin) greetingVideo.src = "https://hugslinks-card-app.netlify.app/assets/christmas-2026/penguin-happy-holidays.mp4";
+      else if (greetingVideo.hasAttribute("src")) {
+        greetingVideo.removeAttribute("src");
+        greetingVideo.load();
+      }
+      greetingVideo.hidden = !penguin;
+      byId("envelope-heading").textContent = penguin ? "You got a hug" : "Open Your HUG";
+      wishArt.hidden = penguin;
+      wishArt.alt = artDescription;
+      wishArt.src = artworkPath(index, "inside");
+      byId("wish").textContent = wish;
+      byId("message").value = drafts.get(index) ?? greeting;
+      updatePreview();
+      resetStory();
+      gallery.hidden = true;
+      editor.hidden = false;
+      byId("preview-heading").focus({ preventScroll: true });
+      editor.scrollIntoView({ block: "start" });
+    }
+
+    function renderCards() {
+      byId("cards").replaceChildren(...cards.flatMap(([title, group], index) => {
+        if (category !== "All" && category !== group) return [];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "cover";
+        button.dataset.card = index;
+        button.setAttribute("aria-label", "Select " + title);
+        const cover = document.createElement("img");
+        cover.src = artworkPath(index);
+        cover.alt = "";
+        cover.loading = "lazy";
+        button.append(cover);
+        button.addEventListener("click", () => showSelectedCard(index));
+        return [button];
+      }));
+    }
+
+    function updatePreview() {
+      const message = byId("message").value;
+      const penguinNote = byId("penguin-personal-note");
+      const personal = selected === 0 && message.trim() && message.trim() !== cards[0][2] ? message.trim() : "";
+      penguinNote.textContent = personal;
+      penguinNote.hidden = !personal;
+      byId("inside").textContent = personal ? cards[0][2] : message;
+      const sender = byId("sender").value.trim();
+      const signature = byId("signature");
+      signature.textContent = sender ? "With care, " + sender : "";
+      signature.hidden = !sender;
+      const recipient = byId("recipient").value.trim();
+      byId("to").textContent = recipient ? "To " + recipient : "A HUG for you";
+      const messageRecipient = byId("message-recipient");
+      messageRecipient.textContent = recipient ? "For " + recipient : "";
+      messageRecipient.hidden = !recipient;
+      byId("envelope").dataset.color = byId("color").value;
+    }
+
+    function showPage(index) {
+      story.dataset.direction = index < page ? "back" : "forward";
+      page = index;
+      if (page !== 1) byId("penguin-greeting").pause();
+      pages.forEach((item, i) => { item.hidden = i !== page; });
+      previousPage.hidden = page === 0;
+      byId("page-count").textContent = (page + 1) + " of " + pages.length;
+      nextPage.textContent = nextLabels[page];
+      byId("final-mission").hidden = page !== pages.length - 1;
+      pages[page].querySelector("h3").focus();
+    }
+
+    function resetStory() {
+      clearTimeout(openingTimer);
+      byId("penguin-greeting").pause();
+      byId("final-mission").hidden = true;
+      story.hidden = byId("page-controls").hidden = true;
+      selectedCover.hidden = !byId("back-to-personalize").hidden;
+      byId("envelope-sealed").hidden = false;
+      byId("envelope-open").hidden = true;
+      openEnvelope.disabled = openEnvelope.hidden = false;
+      byId("preview-instructions").hidden = byId("back-to-cards").hidden;
+      page = 0;
+    }
+
+    function revealStory() {
+      openEnvelope.hidden = true;
+      byId("preview-instructions").hidden = true;
+      selectedCover.hidden = true;
+      story.hidden = byId("page-controls").hidden = false;
+      showPage(0);
+    }
+
+    function setPreviewMode(active) {
+      byId("preview-intro").hidden = active;
+      byId("personalize").hidden = active;
+      byId("back-to-personalize").hidden = !active;
+      selectedCover.hidden = active;
+    }
+
+    byId("preview-full-card").addEventListener("click", () => {
+      setPreviewMode(true);
+      byId("recipient-preview").scrollIntoView({ block: "start" });
+      openEnvelope.focus({ preventScroll: true });
+    });
+    byId("back-to-personalize").addEventListener("click", () => {
+      setPreviewMode(false);
+      resetStory();
+      byId("preview-heading").focus({ preventScroll: true });
+      editor.scrollIntoView({ block: "start" });
+    });
+    openEnvelope.addEventListener("click", () => {
+      if (!byId("preview-intro").hidden) setPreviewMode(true);
+      const unfolded = byId("envelope-open");
+      if (reducedMotion.matches || !unfolded.complete || !unfolded.naturalWidth) {
+        revealStory();
+        return;
+      }
+      openEnvelope.disabled = true;
+      byId("envelope-sealed").hidden = true;
+      unfolded.hidden = false;
+      openingTimer = setTimeout(revealStory, 380);
+    });
+    nextPage.addEventListener("click", () => {
+      if (page < pages.length - 1) {
+        showPage(page + 1);
+        return;
+      }
+      resetStory();
+      openEnvelope.focus();
+    });
+    previousPage.addEventListener("click", () => showPage(page - 1));
+    byId("back-to-cards").addEventListener("click", () => {
+      setPreviewMode(false);
+      resetStory();
+      editor.hidden = true;
+      gallery.hidden = false;
+      byId("cards").querySelector('[data-card="' + selected + '"]').focus();
+    });
+    byId("wish-art").addEventListener("error", event => { event.currentTarget.hidden = true; });
+
+    for (const name of categories) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name;
+      button.setAttribute("aria-pressed", String(name === category));
+      button.addEventListener("click", () => {
+        category = name;
+        for (const filter of byId("filters").children) {
+          filter.setAttribute("aria-pressed", String(filter === button));
+        }
+        renderCards();
+      });
+      byId("filters").append(button);
+    }
+    byId("message").addEventListener("input", () => {
+      drafts.set(selected, byId("message").value);
+      updatePreview();
+    });
+    for (const id of ["recipient", "sender", "color"]) byId(id).addEventListener("input", updatePreview);
+    renderCards();
+
+    const liveCheckout = location.origin === "https://hugslinks-card-app.netlify.app";
+    const endpoint = "https://hugslinks-card-app.netlify.app/.netlify/functions/christmas-live";
+    const sendForm = byId("send-hug");
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const session = new URLSearchParams(location.search).get("session_id");
+
+    async function checkoutRequest(body, query = "") {
+      const response = await fetch(endpoint + query, body ? {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      } : {headers:{Authorization:"Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      return result;
+    }
+
+    async function finishDelivery() {
+      const retry = byId("retry-delivery");
+      retry.hidden = true;
+      byId("delivery-status").textContent = "Verifying payment and sending your emails…";
+      try {
+        const { link } = await checkoutRequest({ action: "finish", session, buyer: hash.get("buyer") });
+        history.replaceState(null, "", location.pathname);
+        byId("delivery-status").textContent = "Your Christmas HUG and sender receipt were sent.";
+        byId("delivered-card").href = link;
+        byId("delivered-card").hidden = false;
+      } catch (error) {
+        byId("delivery-status").textContent = error.message;
+        retry.hidden = false;
+      }
+    }
+
+    async function openDeliveredCard(token) {
+      if(!JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"christmas",token}));location.replace("/app/#account");return;}
+      byId("delivery-result").hidden = false;
+      byId("delivery-status").textContent = "Opening your HUG…";
+      try {
+        const { card } = await checkoutRequest(null, "?hug=" + encodeURIComponent(token));
+        byId("recipient").value = card.recipient;
+        byId("sender").value = card.sender;
+        byId("color").value = card.color;
+        drafts.set(card.card, card.message);
+        showSelectedCard(card.card);
+        byId("personalize").hidden = true;
+        byId("back-to-cards").hidden = true;
+        byId("preview-intro").hidden = true;
+        byId("preview-instructions").hidden = true;
+      } catch (error) {
+        byId("delivery-status").textContent = error.message;
+      }
+    }
+
+    // Celebrate the user's send action without changing the existing $2.99 payment or email workflow.
+    function celebrateSend(button) {
+      if (!reducedMotion.matches) {
+        const rect = button.getBoundingClientRect();
+        const layer = document.createElement("div");
+        layer.className = "send-heart-burst";
+        layer.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 46; i++) {
+          const heart = document.createElement("span");
+          heart.textContent = i % 4 === 0 ? "♥" : "♡";
+          heart.style.setProperty("--x", (rect.left + rect.width * (.2 + Math.random() * .6)) + "px");
+          heart.style.setProperty("--y", (rect.top + rect.height / 2) + "px");
+          heart.style.setProperty("--size", (15 + Math.random() * 17) + "px");
+          heart.style.setProperty("--drift", ((Math.random() - .5) * 430) + "px");
+          heart.style.setProperty("--rise", (-140 - Math.random() * 390) + "px");
+          heart.style.setProperty("--turn", ((Math.random() - .5) * 85) + "deg");
+          layer.append(heart);
+        }
+        document.body.append(layer);
+        setTimeout(() => layer.remove(), 1450);
+      }
+      try {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        const ctx = new Context();
+        if (ctx.state === "suspended") ctx.resume();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((frequency, i) => {
+          const oscillator = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(frequency, now + i * .095);
+          gain.gain.setValueAtTime(.0001, now + i * .095);
+          gain.gain.exponentialRampToValueAtTime(.075, now + i * .095 + .025);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + i * .095 + .38);
+          oscillator.connect(gain).connect(ctx.destination);
+          oscillator.start(now + i * .095);
+          oscillator.stop(now + i * .095 + .4);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 1100);
+      } catch (_) { /* Audio unavailable: checkout still works. */ }
+    }
+    sendForm.hidden = !liveCheckout;
+    sendForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = event.submitter;
+      celebrateSend(submit);
+      submit.disabled = true;
+      byId("checkout-status").textContent = "Opening secure Stripe checkout…";
+      try {
+        const { url } = await checkoutRequest({
+          card: selected, email: byId("sender-email").value, recipientEmail: byId("recipient-email").value, color: byId("color").value,
+          sender: byId("sender").value, recipient: byId("recipient").value, message: byId("message").value
+        });
+        // Give the sender time to experience the heart-flow before Stripe opens.
+        await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 1250));
+        location.assign(url);
+      } catch (error) {
+        byId("checkout-status").textContent = error.message;
+        submit.disabled = false;
+      }
+    });
+    if (new URLSearchParams(location.search).get("delivery-preview") === "family") {
+      drafts.set(15, "Wishing you a warm and peaceful Christmas. This is a HUGSLinks email delivery test.");
+      byId("recipient").value = "HUGSLinks Test Inbox";
+      byId("sender").value = "HUGSLinks";
+      showSelectedCard(15);
+      byId("personalize").hidden = true;
+      byId("preview-intro").hidden = true;
+      byId("preview-heading").textContent = "Email delivery test";
+    } else if (hash.has("hug")) {
+      openDeliveredCard(hash.get("hug"));
+    } else if (liveCheckout && session && hash.has("buyer")) {
+      byId("delivery-result").hidden = false;
+      byId("retry-delivery").addEventListener("click", finishDelivery);
+      finishDelivery();
+    }
+      window.addEventListener("DOMContentLoaded", () => {
+      window.HugsCardOwnerTest?.mount({ collection: "christmas", selected: () => selected });
+    });
+</script>
+  
+</body>
+</html>
+
