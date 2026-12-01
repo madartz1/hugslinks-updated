@@ -124,6 +124,13 @@
           <option value="electric">Electric Blue</option>
         </select></label>
         </div>
+        <form id="genz-checkout" hidden>
+          <label>Your email <input name="email" type="email" required autocomplete="email"></label>
+          <label>Recipient email <input name="recipientEmail" type="email"></label>
+          <label>Recipient phone (optional) <input name="recipientPhone" type="tel"></label>
+          <p>Enter a recipient email or phone. Phone invitations are shared manually after payment.</p>
+          <button type="submit" class="browse-cards">Send This HUG · $2.99</button>
+        </form>
         <section class="preview" id="recipient-preview" aria-label="Recipient preview">
           <button type="button" class="back" id="back-to-personalize" hidden>Back to Personalize</button>
           <p id="preview-instructions" class="notice">Open the envelope, then use the buttons below the card to read all three pages.</p>
@@ -453,6 +460,62 @@
       });
     }
     renderCards();
+    const checkoutForm=byId("genz-checkout");
+    const checkoutNotice=document.createElement("div");
+    checkoutNotice.setAttribute("role","status");
+    gallery.before(checkoutNotice);
+    const endpoint="https://hugslinks-card-app.netlify.app/.netlify/functions/gen-z-holiday-hugs-live";
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const sessionId=new URLSearchParams(location.search).get("session_id");
+    const invite=hash.get("hug");
+    const readAccount=()=>{try{return JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")}catch{return null}};
+    async function request(body,token){
+      const url=new URL(endpoint);
+      const headers={};
+      if(body)headers["Content-Type"]="application/json";
+      if(token){url.searchParams.set("hug",token);headers.Authorization="Bearer "+(readAccount()?.session||"");}
+      const response=await fetch(url,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+      const result=await response.json();if(!response.ok)throw Error(result.error||"Unable to complete this step.");return result;
+    }
+    if(location.origin==="https://hugslinks.com"){
+      checkoutForm.hidden=!!invite;
+      checkoutForm.onsubmit=async event=>{
+        event.preventDefault();const button=checkoutForm.querySelector("button");button.disabled=true;
+        checkoutNotice.textContent="Opening secure checkout…";
+        try{
+          const details=Object.fromEntries(new FormData(checkoutForm));
+          const {url}=await request({...details,card:selected,recipient:byId("recipient").value,sender:byId("sender").value,message:byId("message").value,color:byId("color").value});
+          const destination=new URL(url);if(destination.origin!=="https://checkout.stripe.com")throw Error("Invalid checkout destination.");
+          location.assign(destination.href);
+        }catch(error){checkoutNotice.textContent=error.message;button.disabled=false;}
+      };
+      if(invite){
+        gallery.hidden=true;
+        if(!readAccount()?.session){
+          sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"gen-z-holiday-hugs",token:invite}));
+          location.replace("/app/#account");
+        }else{
+          request(null,invite).then(({card})=>{
+            if(!Number.isInteger(card?.card)||!cards[card.card])throw Error("Card unavailable.");
+            byId("recipient").value=card.recipient;byId("sender").value=card.sender;byId("color").value=card.color;
+            drafts.set(card.card,card.message);showSelectedCard(card.card);setPreviewMode(true);
+            byId("back-to-cards").hidden=true;byId("back-to-personalize").hidden=true;checkoutForm.hidden=true;
+          }).catch(error=>checkoutNotice.textContent=error.message);
+        }
+      }else if(sessionId&&hash.has("buyer")){
+        gallery.hidden=true;checkoutNotice.textContent="Verifying payment…";
+        const finish=async()=>{
+          try{
+            const result=await request({action:"finish",session:sessionId,buyer:hash.get("buyer")});
+            checkoutNotice.textContent="Payment confirmed. Share this invitation with your recipient.";
+            const link=document.createElement("a");link.href=result.link;link.textContent=" Open invitation";checkoutNotice.append(link);
+            const copy=document.createElement("button");copy.type="button";copy.textContent="Copy invitation";copy.onclick=()=>navigator.clipboard.writeText(result.link).catch(()=>window.prompt("Copy invitation",result.link));checkoutNotice.append(copy);
+            if(result.recipientPhone){const sms=document.createElement("a");sms.href="sms:"+encodeURIComponent(result.recipientPhone)+( /iPhone|iPad|iPod/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent("You received a HUG! "+result.link);sms.textContent=" Text this HUG";checkoutNotice.append(sms);}
+            history.replaceState(null,"",location.pathname);
+          }catch(error){checkoutNotice.textContent=error.message;const retry=document.createElement("button");retry.textContent="Retry delivery";retry.onclick=finish;checkoutNotice.append(retry);}
+        };finish();
+      }
+    }
 
       window.addEventListener("DOMContentLoaded", () => {
       window.HugsCardOwnerTest?.mount({ collection: "gen-z-holiday-hugs", selected: () => selected });
