@@ -110,6 +110,16 @@
    }
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
    loaded=true;render();
+   const savedAnniversary=read("hugs-pending-saved-anniversary");
+   if(savedAnniversary && /^ANNIVERSARY-\d{4}-[A-F0-9]{12}$/.test(savedAnniversary.order_id||"") && ["sent","received"].includes(savedAnniversary.direction)){
+    try{
+     await anniversaryRequest("library-open",{order_id:savedAnniversary.order_id,direction:savedAnniversary.direction});
+     if(!session||stamp!==version)return;
+     sessionStorage.removeItem("hugs-pending-saved-anniversary");
+     location.replace("/app/open-hug.html#saved."+savedAnniversary.direction+"."+savedAnniversary.order_id);
+     return;
+    }catch(e){pendingError=e.message;}
+   }
    if(customError)get('libraryStatus').textContent=customError;
    else if(complimentaryError)get('libraryStatus').textContent=complimentaryError;
    else if(traditionalError)get('libraryStatus').textContent=traditionalError;
