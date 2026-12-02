@@ -37,3 +37,10 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}.journey{display:flex;flex-w
 .stage .book .inside-media img,.stage .book .inside-media video{width:100%;height:100%;object-fit:contain;object-position:center}
 .stage .book .cover-art,.stage .book:not(.custom-cover) .cover-art,.stage .book .back-page,.stage .book .signature-art{background-size:contain;background-repeat:no-repeat;background-position:center}
 .stage .book .cover-content,.stage .book:not(.custom-cover) .cover-content,.stage .book.custom-cover .cover-content{min-height:0;height:100%}
+
+/* Keep playback controls outside the physical card. */
+.external-playback{width:min(100%,360px);margin:0 auto 12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.external-playback[hidden],.external-playback [hidden]{display:none!important}
+.external-playback .hug-video-launch{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:44px;padding:10px 16px;background:#102c50;border:1px solid #d9b96f;border-radius:10px;color:#fff5df}
+.external-playback .hug-video-launch :is(img,.hug-video-emblem,.hug-video-brand,strong){display:none}
+.external-playback .hug-video-launch .hug-video-action{position:static;display:inline;font:inherit;margin:0;padding:0}
