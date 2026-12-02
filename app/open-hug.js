@@ -40,6 +40,20 @@ async function openGift(reference, direction) {
   statusLabel.textContent = "Finding your HUG…";
   try {
     const isAnniversary = reference.order_id.startsWith("ANNIVERSARY-");
+    if(isAnniversary&&!direction){
+      const session=sessionToken();
+      sessionStorage.setItem("hugs-pending-anniversary",JSON.stringify(reference));
+      if(!session){location.replace("/app/#account");return;}
+      const claim=await fetch(anniversaryApi,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session},body:JSON.stringify({...reference,action:"library-claim"}),cache:"no-store"});
+      if(!claim.ok){
+        if(claim.status===401){location.replace("/app/#account");return;}
+        throw Error("This invitation cannot be claimed by your account.");
+      }
+      sessionStorage.removeItem("hugs-pending-anniversary");
+      history.replaceState(null,"",recipientPath+"#saved.received."+reference.order_id);
+      direction="received";
+      reference={order_id:reference.order_id};
+    }
     const endpoint = isAnniversary ? anniversaryApi : "/.netlify/functions/motion-hug-access";
     const headers = { "Content-Type": "application/json" };
     if (direction) {
