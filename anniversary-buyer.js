@@ -147,22 +147,9 @@ async function openPurchasedCard() {
 }
 
 async function viewSentCard() {
-  show("sender-card");
-  status.textContent = "Opening your card…";
-  try {
-    const { slug: cardType, personalization } = await post(cardApp, {
-      action: "open", mode: "sender", order_id: senderLink[1], access_key: senderLink[2]
-    });
-    if (cardType !== slug || !personalization) throw new Error("This card link is unavailable.");
-    mountAnniversaryStory(get("sender-story"), {
-      sender: personalization.sender_name,
-      recipient: personalization.recipient_name,
-      message: personalization.message
-    });
-    status.textContent = "";
-  } catch (error) {
-    status.textContent = error.message;
-  }
+  // Existing receipt links remain valid entry points, but only the signed-in
+  // purchasing account may open the saved sender copy.
+  location.replace("/app/open-hug.html#saved.sent."+encodeURIComponent(senderLink[1]));
 }
 
 async function copyCard() {
