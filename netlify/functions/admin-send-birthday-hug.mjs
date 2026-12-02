@@ -2,7 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import { getDesign } from "../function-libs/ready-made-card-catalog.mjs";
 import { adminAuthorized } from "../function-libs/_motion-hugs.mjs";
-import { dependencies } from "./_shared/hugs-card-links.mjs";
+import { dependencies, readSession } from "./_shared/hugs-card-links.mjs";
 
 const origin = "https://hugslinks.com";
 const cardAppOrigin = "https://hugslinks-card-app.netlify.app";
@@ -57,12 +57,47 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
   return async request => {
     const url = new URL(request.url);
     const token = url.searchParams.get("hug");
+    const authSecret=process.env.HUGS_CARDS_AUTH_SECRET||process.env.HL_STUDIO_AUTH_SECRET;
+    const identity=authSecret?readSession((request.headers.get("authorization")||"").replace(/^Bearer /,""),authSecret):null;
+    if(request.method==="GET" && url.searchParams.has("library")){
+      if(!identity)return reply(401,{error:"Sign in to view your HUGs."});
+      const store=getStore({name:"birthday-admin-sends",consistency:"strong"});
+      const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
+      const {blobs}=await store.list({prefix});
+      const cards=[];
+      for(const item of blobs.slice(0,100)){
+        const entry=await store.get(item.key,{type:"json"});
+        if(entry?.token)cards.push(entry);
+      }
+      return reply(200,{cards});
+    }
     if (request.method === "GET" && token !== null) {
       if (!uuid.test(token)) return reply(404, { error: "This HUG could not be found." });
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const card = await store.get("card/" + token, { type: "json" });
+
+      if(!identity)return reply(401,{error:"Sign in to HUGS Cards to open your invitation."});
+      let recipient=await store.get("recipient/"+token,{type:"json"});
+      if(!recipient?.email){
+        // Recover legacy ownership only from an original send record, never from a claimant's assertion.
+        const {blobs}=await store.list({prefix:"send/"});
+        for(const item of blobs.slice(0,500)){
+          if(item.key.split("/").length!==2)continue;
+          const original=await store.get(item.key,{type:"json"});
+          if(original?.token===token && original.sent && emailPattern.test(original.email||"")){
+            recipient={email:original.email.toLowerCase(),collection:original.payload?.collection||"birthday"};
+            await store.setJSON("recipient/"+token,recipient,{onlyIfNew:true});
+            break;
+          }
+        }
+      }
+      if(!recipient?.email)return reply(409,{error:"This older invitation needs recipient verification. Ask the sender to contact HUGSLinks support."});
+      if(recipient.email!==identity)return reply(404,{error:"This HUG is unavailable for your account."});
       const design = card && getDesign(card.collection || "birthday", card.card);
-      return design ? reply(200, { card, design }) : reply(404, { error: "This HUG could not be found." });
+      if(!design)return reply(404,{error:"This HUG could not be found."});
+      const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
+      await store.setJSON(prefix+token,{token,collection:card.collection||"birthday",title:design.title,createdAt:new Date().toISOString()},{onlyIfNew:true});
+      return reply(200,{card,design});
     }
     const requestOrigin = request.headers.get("origin");
     const crossOrigin = requestOrigin === cardAppOrigin;
@@ -125,6 +160,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       const page = collection === "anytime-hugs" ? "anytime-hugs" :
         collection === "all-infinity" ? "all-infinity" : "birthday-hugs";
       const link = origin + "/app/" + page + ".html#complimentary=" + saved.token;
+      await store.setJSON("recipient/"+saved.token,{email:saved.email,collection:saved.payload.collection||"birthday"},{onlyIfNew:true});
       if (!saved.sent) {
         await store.setJSON("card/" + saved.token, saved.payload, { onlyIfNew: true });
         await mail(email, messageFor(saved.payload, link), "birthday-admin/" + id);

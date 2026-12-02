@@ -9,6 +9,26 @@
  const accountMatch=location.hash.match(/^#(owner|received)\.([a-f0-9]{32})$/);
  const match=location.hash.match(/^#([a-f0-9]{32})\.([a-f0-9]{64})$/);
  const api='/.netlify/functions/hugs-card-links';
+ const motionMatch=location.hash.match(/^#motion-live\.([a-f0-9-]{36})$/i);
+ async function openMotion(){
+ const origin="https://hugslinks-card-app.netlify.app",token=motionMatch[1];
+ let s;try{s=JSON.parse(sessionStorage.getItem("hugs-card-sender"))}catch{}
+ if(!s?.session){get("viewerSignIn").hidden=false;throw Error("Sign in to My Cards to open your HUG.");}
+ const auth={Authorization:"Bearer "+s.session};
+ get("viewerBack").hidden=false;
+ const r=await fetch(origin+"/.netlify/functions/card-motion-live-view",{method:"POST",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify({token}),cache:"no-store"});
+ if(!r.ok){if(r.status===401)get("viewerSignIn").hidden=false;throw Error("This HUG is unavailable for your account.");}
+ const d=await r.json(),u=new URL(d.videoUrl);
+ if(u.origin!==origin||u.pathname!=="/.netlify/functions/card-motion-live-video")throw Error("Invalid animation location.");
+ const chunks=[];let offset=0,total;
+ do{const p=await fetch(u.href,{headers:{...auth,Range:"bytes="+offset+"-"+(offset+3145727)},cache:"no-store"});const m=/^bytes (\d+)-(\d+)\/(\d+)$/.exec(p.headers.get("Content-Range")||"");if(p.status!==206||!m||Number(m[1])!==offset||Number(m[3])>52428800)throw Error("Unable to load animation.");const b=await p.arrayBuffer();if(b.byteLength!==Number(m[2])-offset+1)throw Error("Incomplete animation.");chunks.push(b);offset=Number(m[2])+1;total=Number(m[3]);get("viewProgress").value=Math.round(100*offset/total);}while(offset<total);
+ const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(new Blob(chunks,{type:"video/mp4"}));});
+ const media={video:{data}};for(const [slot,value] of [["cover",d.coverUrl],["inside",d.insideArtworkUrl]]){if(value){const a=new URL(value);if(!["https://hugslinks.com",origin].includes(a.origin))throw Error("Invalid artwork location.");media[slot]={data:a.href};}}
+ const card={language:"en",motion:true,canSendAgain:true,fields:{theme:"navy",title:d.title,message:d.wish||"",insideMessageStyle:d.insideMessageStyle,personalMessage:d.personalMessage},media,musicEnabled:false};
+ const html=(await cardHTML(card)).replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: https://hugslinks.com '+origin+'; media-src data:; base-uri \'none\'; form-action \'none\'">');
+ const frame=get("recipientFrame");frame.srcdoc=html;frame.hidden=false;get("cardLoading").hidden=true;
+ window.addEventListener("message",e=>{if(e.source===frame.contentWindow&&e.origin==="null"&&e.data==="hugslinks-send-this-card")location.assign("/app/#ready");},{once:false});
+ }
  let busy=false;
  async function request(action,extra=''){
   let bearer=match?.[2];if(accountMatch){try{bearer=JSON.parse(sessionStorage.getItem('hugs-card-sender'))?.session;}catch{}if(!bearer){get('viewerSignIn').hidden=false;throw Error('Sign in to HUGS Cards to open your saved card.');}}
@@ -18,6 +38,8 @@
  async function open(){
   if(busy)return;busy=true;get('retryCard').hidden=true;
   try{
+   if(motionMatch){await openMotion();return;}
+   if(match){sessionStorage.setItem('hugs-pending-custom',JSON.stringify({id:match[1],viewToken:match[2]}));location.replace('/app/#account');return;}
    if(!match&&!accountMatch)throw Error('This card link is incomplete. Open the full link from your email, including the part after #.');
    if(accountMatch){document.body.classList.add('owner-viewer');get('viewerBack').hidden=false;}
    get('viewStatus').textContent='Loading your private card…';get('viewProgress').value=0;
@@ -43,7 +65,7 @@
    const policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'";
    html=html.replace('<head>','<head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="'+policy+'">');
    const frame=get('recipientFrame');frame.srcdoc=html;frame.hidden=false;get('cardLoading').hidden=true;
-  }catch(e){get('viewStatus').textContent=e.message;get('retryCard').hidden=!(match||accountMatch);}
+  }catch(e){get('viewStatus').textContent=e.message;get('retryCard').hidden=!(match||accountMatch||motionMatch);}
   finally{busy=false;}
  }
  get('retryCard').onclick=open;
