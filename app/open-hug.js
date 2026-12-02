@@ -58,7 +58,10 @@ async function openGift(reference, direction) {
     const headers = { "Content-Type": "application/json" };
     if (direction) {
       const session = sessionToken();
-      if (!session) throw new Error("Sign in to My Cards to open your saved card.");
+      if (!session) {
+        sessionStorage.setItem("hugs-pending-saved-anniversary",JSON.stringify({order_id:reference.order_id,direction}));
+        location.replace("/app/#account");return;
+      }
       headers.Authorization = "Bearer " + session;
     }
     const response = await fetch(endpoint, {
