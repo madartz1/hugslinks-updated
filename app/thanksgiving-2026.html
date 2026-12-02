@@ -98,6 +98,16 @@
   .card-cover-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
+<style id="consistent-card-viewport">
+#story.story-card{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
+#story .story-page:not([hidden]){box-sizing:border-box;width:100%;max-width:100%;min-height:0;height:auto;aspect-ratio:3/4;overflow:auto;overscroll-behavior:contain;justify-content:safe center}
+#story .story-cover:not([hidden]){overflow:hidden;padding:0}
+#story .story-cover img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;aspect-ratio:auto}
+#story .story-wish img,#story .story-wish video{width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center;aspect-ratio:3/2}
+#story .story-page>*{max-width:100%;flex-shrink:0}
+#selected-cover,#cards .cover img{object-fit:contain;object-position:center;aspect-ratio:3/4}
+#page-controls,#final-mission{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
+</style>
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
