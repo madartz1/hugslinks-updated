@@ -92,11 +92,25 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
         }
       }
       if(!recipient?.email)return reply(409,{error:"This older invitation needs recipient verification. Ask the sender to contact HUGSLinks support."});
-      if(recipient.email!==identity)return reply(404,{error:"This HUG is unavailable for your account."});
+      let sender = await store.get("sender/"+token,{type:"json"});
+      if(!sender?.email && recipient.email!==identity){
+        // Recover only an authenticated original send's recorded sender, never a claimed address.
+        const {blobs}=await store.list({prefix:"send/"});
+        for(const item of blobs.slice(0,500)){
+          if(item.key.split("/").length!==2)continue;
+          const original=await store.get(item.key,{type:"json"});
+          if(original?.token===token && original.sent && emailPattern.test(original.senderEmail||"")){
+            sender={email:original.senderEmail.toLowerCase()};
+            await store.setJSON("sender/"+token,sender,{onlyIfNew:true});
+            break;
+          }
+        }
+      }
+      if(recipient.email!==identity && sender?.email!==identity)return reply(404,{error:"This HUG is unavailable for your account. Sign in with the sender or recipient email used for this card."});
       const design = card && getDesign(card.collection || "birthday", card.card);
       if(!design)return reply(404,{error:"This HUG could not be found."});
       const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
-      await store.setJSON(prefix+token,{token,collection:card.collection||"birthday",title:design.title,createdAt:new Date().toISOString()},{onlyIfNew:true});
+      await store.setJSON(prefix+token,{token,collection:card.collection||"birthday",title:design.title,received:recipient.email===identity,direction:recipient.email===identity?"received":"sent",createdAt:new Date().toISOString()});
       return reply(200,{card,design});
     }
     const requestOrigin = request.headers.get("origin");
@@ -166,6 +180,15 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
         await store.setJSON("card/" + saved.token, saved.payload, { onlyIfNew: true });
         await mail(email, messageFor(saved.payload, link), "birthday-admin/" + id);
         await store.setJSON(key, { ...saved, sent: true });
+      }
+      if(confirmSender && saved.senderEmail){
+        await store.setJSON("sender/"+saved.token,{email:saved.senderEmail},{onlyIfNew:true});
+        if(authSecret){
+          for(const [address,direction] of [[saved.senderEmail,"sent"],[saved.email,"received"]]){
+            const prefix="library/"+createHmac("sha256",authSecret).update(address).digest("hex")+"/";
+            await store.setJSON(prefix+saved.token,{token:saved.token,collection,title:getDesign(collection,card).title,received:direction==="received",direction,createdAt:new Date().toISOString()},{onlyIfNew:true});
+          }
+        }
       }
       const confirmationKey = key + "/confirmation";
       if (confirmSender && !(await store.get(confirmationKey, { type: "json" }))) {
