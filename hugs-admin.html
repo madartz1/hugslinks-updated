@@ -1073,9 +1073,16 @@
         <p>Choose a test inbox, then pick and personalize a card in Ready to Send.</p>
         <form id="launchCardTest">
           <div class="field"><label for="ownerCardTestEmail">Test recipient email</label><input id="ownerCardTestEmail" type="email" maxlength="254" value="hugslinkscards@gmail.com" required></div>
-          <div class="field"><label for="ownerCardTestSenderEmail">Anytime Hugs sender confirmation email (optional)</label><input id="ownerCardTestSenderEmail" type="email" maxlength="254"></div>
+          <div class="field"><label for="ownerCardTestSenderEmail">Sender confirmation email (optional)</label><input id="ownerCardTestSenderEmail" type="email" maxlength="254"></div>
           <button class="primary-button" type="submit">Open Ready to Send in test mode</button>
           <p id="ownerCardTestStatus" role="status"></p>
+          <div class="field"><label for="signatureTestRecipient">Recipient name (optional)</label><input id="signatureTestRecipient" maxlength="80"></div>
+          <div class="field"><label for="signatureTestSender">Sender name</label><input id="signatureTestSender" maxlength="80" value="HUGSLinks"></div>
+          <div class="field"><label for="signatureTestNote">Personal message (optional)</label><textarea id="signatureTestNote" maxlength="600"></textarea></div>
+          <button class="primary-button" type="button" id="signatureTestSend">Test Signature Animated Card — No Payment</button>
+          <p id="signatureTestStatus" role="status"></p>
+          <a id="signatureTestLink" hidden target="_blank" rel="noopener">Open delivered card</a>
+          <button class="secondary-button" type="button" id="signatureTestShare" hidden>Share card link by phone</button>
         </form>
       </div>
     </section>
@@ -4753,6 +4760,27 @@ g("launchCardTest").addEventListener("submit", async event => {
   }
 });
 
+let signatureTestId, signatureTestFingerprint;
+g("signatureTestSend").addEventListener("click", async () => {
+  const button = g("signatureTestSend"), status = g("signatureTestStatus"), link = g("signatureTestLink"), share = g("signatureTestShare");
+  const email = g("ownerCardTestEmail"), senderEmail = g("ownerCardTestSenderEmail");
+  if (!email.reportValidity() || !senderEmail.reportValidity()) return;
+  const payload = {email:email.value.trim(),collection:"birthday",card:18,color:"navy",recipient:g("signatureTestRecipient").value,sender:g("signatureTestSender").value,message:g("signatureTestNote").value};
+  const fingerprint = JSON.stringify([payload,senderEmail.value]);
+  if (fingerprint !== signatureTestFingerprint) { signatureTestFingerprint=fingerprint; signatureTestId=crypto.randomUUID(); }
+  button.disabled=true; link.hidden=true; share.hidden=true; status.textContent="Sending both test emails — no payment…";
+  try {
+    const {token}=await adminFetch("/.netlify/functions/admin-send-birthday-hug?grant=1",{method:"POST",body:JSON.stringify({email:payload.email,senderEmail:senderEmail.value})});
+    const response=await fetch("/.netlify/functions/admin-send-birthday-hug",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({...payload,id:signatureTestId}),cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.ok||!result.link)throw new Error(result.error||"Delivery not confirmed.");
+    const url=new URL(result.link,location.origin);
+    if(url.origin!==location.origin)throw new Error("Unexpected delivery link.");
+    link.href=url.href; link.hidden=false; share.hidden=false;
+    share.onclick=()=>{location.href="sms:?&body="+encodeURIComponent("You received a HUG! "+url.href);};
+    status.textContent="Recipient and sender emails accepted for sending. No payment taken. Check both inboxes.";
+  } catch(error){status.textContent=error.message;} finally{button.disabled=false;}
+});
 let ownerProjects=[],ownerStoreProducts=[],ownerReviewBusinesses=[];
 const ownerText=(tag,text,className="")=>{const node=document.createElement(tag);if(className)node.className=className;node.textContent=text;return node};
 
