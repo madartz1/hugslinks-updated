@@ -106,5 +106,14 @@ export const cards = [
     "title": "Cake Can Be Quiet, Too.",
     "wish": "Some birthdays call for a crowd. Some call for a bench, a slice, and a friend who can sit awhile.",
     "greeting": "Happy birthday. If a low-key day sounds good, I’m up for it."
-  }
+  },
+  {
+  "categories": "gentle",
+  "title": "Two Celebrations. One Special You.",
+  "wish": "Happy Birthday, Merry Christmas, and a warm hug just for you.",
+  "greeting": "",
+  "cover": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/0f29cd36ce9e4a2f80a52c8340199fe0.png",
+  "inside": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/0f29cd36ce9e4a2f80a52c8340199fe0.png",
+  "video": "https://cdn.pika.art/v2/media/f0a8e87f-da77-4282-803c-b093c5f1fb7b/output.mp4"
+}
 ];
