@@ -7,17 +7,7 @@ const mission=get('final-mission');if(mission){const send=document.createElement
 const back=document.createElement('a');back.textContent='Back to Collection';back.href=location.pathname;mission.append(back);}
 const params=new URLSearchParams(location.search);if(params.has('card')&&!location.hash){const index=params.get('card');if(/^\d+$/.test(index)){const b=[...document.querySelectorAll('#cards [data-card]')].find(b=>b.dataset.card===index);b?.click();}}
 
-// Link to the gated customer motion checkout; backend controls availability.
-const hash=new URLSearchParams(location.hash.slice(1));
-if ((location.hostname==="hugslinks.com" || /^[a-z0-9-]+--hugslinks-web-build\.netlify\.app$/.test(location.hostname)) &&
-    !location.hash && !params.has('session_id') && !params.has('hug') && !params.has('token') && !params.has('claim') && !params.has('order') && !params.has('buyer')) {
-const animate=document.createElement('a');animate.className='approved-animate';animate.textContent='Animate This Hug';animate.href='#';const senderActions=document.createElement('div');senderActions.className='approved-sender-actions';senderActions.hidden=true;story.after(senderActions);senderActions.append(animate);
-const availability=document.createElement('small');availability.className='approved-motion-hint';availability.textContent='15 seconds · $6.99 total';senderActions.append(availability);const syncSenderActions=()=>{senderActions.hidden=inside.hidden||story.hidden||Boolean(location.hash);};new MutationObserver(syncSenderActions).observe(inside,{attributes:true,attributeFilter:['hidden']});new MutationObserver(syncSenderActions).observe(story,{attributes:true,attributeFilter:['hidden']});window.addEventListener('hashchange',syncSenderActions);syncSenderActions();
-animate.addEventListener('click',event=>{event.preventDefault();const collection=location.pathname.split('/').pop().replace(/\.html$/,'');const cover=get('selected-cover');const selected=(cover?.matches('img')?cover:cover?.querySelector('img'))?.getAttribute('src');const buttons=[...document.querySelectorAll('#cards [data-card]')];const button=buttons.find(b=>b.querySelector('img')?.getAttribute('src')===selected);if(!button){availability.textContent='Choose a standard card from the collection first.';return;}const index=Number(button.dataset.card);if(!Number.isInteger(index)||index<0||index>=18)return;const url=new URL('https://hugslinks-card-app.netlify.app/app/motion-checkout-live.html');url.searchParams.set('collection',collection);url.searchParams.set('card',String(index+1));url.searchParams.set('duration','15');
-const personalNote=get('message')?.value;
-if(personalNote)url.hash=new URLSearchParams({note:personalNote.slice(0,600)}).toString();
-location.assign(url.href);});
-}
+// Customer-generated animation purchases paused for holiday launch. Existing card playback remains available.
 
 let animation=0,full='';function background(){if(art?.src)letter.style.setProperty('--inside-art','url('+JSON.stringify(art.src)+')');}
 function render(){cancelAnimationFrame(animation);background();const value=wish.textContent;if(value&&value!==full)full=value;if(inside.hidden||story.hidden)return;const note=get('inside');if(note)note.hidden=note.textContent.trim()===full.trim()||!note.textContent.trim();if(!full||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const chars=Array.from(full);wish.setAttribute('aria-label',full);wish.textContent='';const start=performance.now(),duration=Math.min(2600,chars.length*45);function tick(now){const count=Math.min(chars.length,Math.floor((now-start)*chars.length/duration));wish.textContent=chars.slice(0,count).join('');if(count<chars.length)animation=requestAnimationFrame(tick);}animation=requestAnimationFrame(tick);}
