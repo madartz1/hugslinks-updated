@@ -5,7 +5,7 @@ import { cards as birthdayCards } from "../../app/birthday-hugs-cards.mjs";
 
 const birthday = { id: "birthday", title: "Birthday Hugs", cards: birthdayCards.map((card, index) => {
   const cover = "/assets/birthday-hugs/card-" + String(index + 1).padStart(2, "0") + ".webp";
-  return { ...card, cover, inside: cover, titleOnCover: true };
+  return { ...card, cover: card.cover || cover, inside: card.inside || cover, titleOnCover: !card.video };
 }) };
 
 const thanksgivingTruth = { id: "thanksgiving-truth", title: "Thanksgiving Truth & Healing", cards: truthCards.map((card, index) => {

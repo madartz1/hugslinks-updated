@@ -151,7 +151,8 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const key = "send/" + id;
       const senderEmail = grant?.senderEmail || email;
-      const confirmation = collection === "anytime-hugs" ? { senderEmail } : {};
+      const confirmSender = collection === "anytime-hugs" || (collection === "birthday" && card === 18);
+      const confirmation = confirmSender ? { senderEmail } : {};
       await store.setJSON(key, { email, payload, token: randomUUID(), ...confirmation }, { onlyIfNew: true });
       const saved = await store.get(key, { type: "json" });
       if (saved.email !== email || (confirmation.senderEmail && saved.senderEmail !== senderEmail) || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
@@ -167,7 +168,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
         await store.setJSON(key, { ...saved, sent: true });
       }
       const confirmationKey = key + "/confirmation";
-      if (collection === "anytime-hugs" && !(await store.get(confirmationKey, { type: "json" }))) {
+      if (confirmSender && !(await store.get(confirmationKey, { type: "json" }))) {
         const title = escape(getDesign(collection, card).title);
         await mail(senderEmail, {
           subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,

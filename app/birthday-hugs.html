@@ -245,7 +245,7 @@
       const image = document.createElement("img");
       image.alt = "";
       image.loading = "lazy";
-      image.src = complimentaryDesign?.cover || artworkPath(index);
+      image.src = complimentaryDesign?.cover || cards[index]?.cover || artworkPath(index);
       if (complimentaryDesign && !complimentaryDesign.titleOnCover) return image;
       const face = document.createElement("span");
       face.className = "birthday-face";
@@ -264,16 +264,23 @@
       byId("preview-cover").replaceChildren(cardFace(index));
       const wishArt = byId("wish-art");
       const video = byId("wish-video");
-      if (complimentaryDesign?.video) {
-        video.src = complimentaryDesign.video;
+      video.pause();
+      if (card.video) {
+        video.src = card.video;
+        wishArt.src = card.inside || card.cover;
         video.hidden = false;
         wishArt.hidden = true;
       } else {
+        video.hidden = true;
+        video.removeAttribute("src");
+        video.load();
         wishArt.src = complimentaryDesign?.inside || insideArtworkPath(index);
         wishArt.alt = "Inside illustration for " + card.title;
         wishArt.hidden = false;
       }
       byId("wish").textContent = card.wish;
+      const price = card.video && index === 18 ? (Date.now() < Date.parse("2026-12-26T05:00:00Z") ? "$3.99" : "$4.99") : "$2.99";
+      byId("send-hug").querySelector("button[type=submit]").textContent = "Send This HUG · " + price;
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();
       resetStory();
@@ -292,6 +299,7 @@
         button.dataset.card = index;
         button.setAttribute("aria-label", "Select " + card.title);
         button.append(cardFace(index));
+        if (card.video) { const tag = document.createElement("span"); tag.textContent = "Signature animated · 60 seconds"; button.append(tag); }
         button.addEventListener("click", () => showSelectedCard(index));
         return button;
       }));
