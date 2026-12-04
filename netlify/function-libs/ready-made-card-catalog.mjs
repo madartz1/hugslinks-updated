@@ -1,3 +1,4 @@
+import { winterDesign } from "../../app/winter-hug-design.mjs";
 import { cards as anytimeCards } from "../../app/anytime-hugs-cards.mjs";
 import { cards as infinityCards } from "../../app/all-infinity-cards.mjs";
 import { cards as truthCards } from "../../app/thanksgiving-truth-cards.mjs";
@@ -28,7 +29,7 @@ const anytime = { id: "anytime-hugs", title: "Anytime Hugs", cards: anytimeCards
   };
 }) };
 
-export const collections = [birthday, anytime, thanksgivingTruth, infinity, ...[
+export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, ...[
   {
     "id": "gen-z-holiday-hugs",
     "title": "Gen Z Holiday Hugs",
