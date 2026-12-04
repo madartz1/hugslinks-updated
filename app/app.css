@@ -42,7 +42,7 @@
  #e5f3fc;
  box-shadow:0 0 0 1px #91d4ff,inset 0 0 0 1px #91d4ff;
 }
-.card-cover .catalog-hug-frame img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:0!important;object-fit:contain!important;object-position:center!important;background:#0b1c42;box-sizing:border-box}
+.card-cover .catalog-hug-frame img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:0!important;object-fit:cover!important;object-position:center!important;background:#0b1c42;box-sizing:border-box}
 #animated-hugs .signature-hug-premium .catalog-hug-frame{box-shadow:0 0 0 1px #91d4ff,0 0 12px #38bfff99}
 #cards #animated-hugs .card-grid .card,#cards #card-grid .card{display:flex;flex-direction:column}
 #cards .card-grid .card-body{flex:1}
