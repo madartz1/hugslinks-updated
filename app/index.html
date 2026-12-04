@@ -19,6 +19,34 @@ a.button.hugslinks-animated-cta{display:flex!important;align-items:center;justif
 a.button.hugslinks-animated-cta .animated-cta-icon{display:grid;place-items:center;flex:none;color:#f7d28a}
 a.button.hugslinks-animated-cta:focus-visible{outline:3px solid #f7d28a;outline-offset:3px}
 a.button.hugslinks-animated-cta:hover{border-color:#f7d28a;box-shadow:0 4px 18px #40b9ff40}
+</style><style>
+/* HUGSLinks signature circuit: action buttons only, never card surfaces. */
+@property --hugs-circuit-angle { syntax:"<angle>"; inherits:false; initial-value:0deg; }
+#cards .hero-copy a.button,#cards .card-body a.button{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid #8bdcff!important;
+ box-shadow:0 0 0 1px #38bfff38,0 0 14px #22aaff42,inset 0 1px 0 #ffffff24!important;
+}
+#cards .hero-copy a.button::before,#cards .card-body a.button::before{
+ content:"";position:absolute;inset:1px;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--hugs-circuit-angle),#77d6ff25 0deg,#77d6ff25 245deg,#00aaff 275deg,#a6f7ff 295deg,#fff4c2 305deg,#62daff 315deg,#77d6ff25 340deg);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+ animation:hugs-circuit-travel 4.8s linear infinite;
+}
+#cards .hero-copy a.button::after,#cards .card-body a.button::after{
+ content:"";position:absolute;inset:-65% auto -65% -55%;width:26%;pointer-events:none;z-index:2;
+ background:linear-gradient(90deg,transparent,#fff5cf48,transparent);
+ transform:rotate(22deg);animation:hugs-button-shimmer 5.8s ease-in-out infinite;
+}
+#cards .hero-copy a.button.cream{background:linear-gradient(115deg,#f7e4b9,#fff9ed 60%,#e9c781)!important;color:#0b2444!important}
+#cards .hero-copy a.hugslinks-animated-cta,#cards .card-body a.button.navy{background:linear-gradient(115deg,#0b294c,#164b76 55%,#0a2544)!important;color:#f6fbff!important}
+#cards .hero-copy a.button:focus-visible,#cards .card-body a.button:focus-visible{outline:3px solid #ffd58c;outline-offset:4px}
+#cards .hero-copy a.button:hover,#cards .card-body a.button:hover{box-shadow:0 0 0 1px #9beaff,0 0 20px #2fc8ff70!important}
+@keyframes hugs-circuit-travel{to{--hugs-circuit-angle:360deg}}
+@keyframes hugs-button-shimmer{0%,32%{left:-55%}65%,100%{left:140%}}
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){#cards .hero-copy a.button::before,#cards .card-body a.button::before{display:none}}
+@media(prefers-reduced-motion:reduce){#cards .hero-copy a.button::before,#cards .card-body a.button::before{animation:none}#cards .hero-copy a.button::after,#cards .card-body a.button::after{animation:none;display:none}}
 </style></head>
 <body><a class="skip" href="#main" data-en="Skip to content" data-es="Saltar al contenido">Skip to content</a>
 <header class="header"><a class="brand" href="/app/#cards" aria-label="HUGS Cards home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="42" height="42" alt="HUGSLinks house-and-heart logo" style="object-fit:contain"><span>HUGS Cards<small data-en="HUGS Cards App" data-es="App de HUGS Cards">HUGS Cards App</small></span></a><div class="head-actions"><a class="member-entry" href="#account" id="memberEntry" data-en="Sign in" data-es="Entrar">Sign in</a><button id="language" type="button" aria-label="Cambiar a español">Español</button><button class="install-trigger" type="button" data-en="Add app" data-es="Añadir app">Add app</button></div></header>
