@@ -40,3 +40,73 @@
 .approved-sender-actions[hidden]{display:none!important}
 .approved-sender-actions .approved-animate{display:block;text-align:center;background:#102c50;color:#fff5df;border:1px solid #d9b96f;border-radius:12px;padding:13px 16px;font-weight:750;text-decoration:none}
 .approved-sender-actions .approved-motion-hint{display:block;margin-top:5px;font:14px/1.4 system-ui,sans-serif}
+
+
+/* HUGSLinks universal physical greeting-card frame — same on cover, inside and closing. */
+:root{--hugs-frame-navy:#0b2f59;--hugs-frame-blue:#91d4ff;--hugs-frame-paper:#fff;--hugs-frame-width:6px;--hugs-frame-radius:12px}
+#story .story-page:not([hidden]){
+ border:var(--hugs-frame-width) solid var(--hugs-frame-navy)!important;
+ border-radius:var(--hugs-frame-radius)!important;
+ box-shadow:0 0 0 1px #0b2f5933,0 6px 18px #0b2f5920,inset 0 0 0 2px var(--hugs-frame-blue)!important;
+ position:relative;isolation:isolate;
+}
+/* Repeating official house-and-heart monogram on all four edges. */
+#story .story-page:not([hidden])::after{
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border:1px solid var(--hugs-frame-blue);border-radius:5px;
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left bottom/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-y,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right top/16px 16px repeat-y;
+ opacity:.85;
+}
+
+#story .story-cover:not([hidden]){padding:19px!important;background:var(--hugs-frame-paper)!important}
+#story .story-wish:not([hidden]){padding:19px!important;background:#f8fcff!important;color:var(--hugs-frame-navy)!important}
+#story .story-wish .approved-letter{border:1px solid #b8d9ef;background:#f1f8fd}
+#story .approved-letter::after{background:radial-gradient(ellipse,#f8fcfff5,#e9f4fc9c)}
+#story .story-message.approved-closing:not([hidden]){background-size:contain!important;background-color:#071a37!important}
+#selected-cover{border:var(--hugs-frame-width) solid var(--hugs-frame-navy)!important;border-radius:var(--hugs-frame-radius)!important;box-shadow:inset 0 0 0 2px var(--hugs-frame-blue),0 5px 14px #0b2f5920!important;padding:5px!important;background:#fff}
+#cards .cover{border:var(--hugs-frame-width) solid var(--hugs-frame-navy);border-radius:var(--hugs-frame-radius);box-shadow:inset 0 0 0 2px var(--hugs-frame-blue);padding:5px;background:#fff}
+#cards .cover.signature-hug-premium,#selected-cover.signature-hug-premium{border:var(--hugs-frame-width) solid var(--hugs-frame-navy)!important;box-shadow:0 0 0 2px var(--hugs-frame-blue),0 0 18px #48caff66,inset 0 0 0 2px var(--hugs-frame-blue)!important}
+
+#story .story-page:not([hidden])::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:17px solid #e5f3fc;border-radius:5px;box-sizing:border-box}
+#story .story-message.approved-closing:not([hidden]){background-origin:content-box!important;padding:19px!important}
+#story .story-wish:not([hidden])::before,#story .story-wish:not([hidden])::after{display:none}
+#story .story-wish:not([hidden]){
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left bottom/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-y,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right top/16px 16px repeat-y,
+ #f8fcff!important;
+ background-attachment:scroll;
+}
+
+/* The same house-and-heart monogram trims classic and Signature cards.
+   Keep decoration outside artwork and controls; only Signature hearts glow. */
+#selected-cover,#cards .cover{
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") center top/14px 14px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") center bottom/14px 14px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left center/14px 14px no-repeat space,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right center/14px 14px no-repeat space,
+ #f8fcff!important;
+ padding:16px!important;box-sizing:border-box;
+}
+#story.signature-story .approved-hearts span{
+ color:#a5f3ff;text-shadow:0 0 3px #fff,0 0 8px #00c8ff,0 0 16px #008dff,0 0 24px #006aff;
+}
+#story.signature-story .story-page:not([hidden]){
+ box-shadow:0 0 0 1px #79dfff,0 0 16px #008dff55,inset 0 0 0 2px var(--hugs-frame-blue)!important;
+}
+
+/* Fit artwork tightly to the monogram trim; no second fixed portrait box inside it. */
+#cards .cover,#selected-cover{display:block;aspect-ratio:auto!important;height:auto!important;padding:16px!important;line-height:0}
+#cards .cover > img,#selected-cover > img,#cards .cover .birthday-face,#selected-cover .birthday-face{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;margin:0!important}
+#cards .cover .birthday-face img,#selected-cover .birthday-face img{display:block;width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important}
+#cards .cover .signature-hug-label{line-height:1.3}
+#story .story-cover:not([hidden]){aspect-ratio:auto!important;height:auto!important;padding:19px!important}
+#story .story-cover #preview-cover,#story .story-cover #preview-cover img,#story .story-cover > img{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;margin:0!important}
+#story .story-cover #preview-cover{line-height:0}
+#story .story-cover #preview-cover strong{line-height:1.25}

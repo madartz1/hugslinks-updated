@@ -23,3 +23,28 @@
 
 .card-grid .card-cover>a{display:block;width:100%;height:100%;min-width:0}
 .card-grid .card-cover>a:focus-visible{outline:3px solid #1766ad;outline-offset:-3px}
+
+/* Ready-to-Send catalog: one navy preview window and signature physical card trim. */
+#cards #animated-hugs .card-grid,#cards #card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#cards #animated-hugs .card-grid .card,#cards #card-grid .card{min-width:0}
+#cards .card-grid .card-cover,#saved-grid .card-cover{
+ aspect-ratio:1.15!important;background:#0b1c42!important;display:flex;align-items:center;justify-content:center;
+ padding:0!important;box-sizing:border-box;overflow:hidden;
+}
+#cards .card-grid .card-cover>a,#saved-grid .card-cover>a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0}
+.catalog-hug-frame{display:flex;align-items:center;justify-content:center;position:relative;box-sizing:border-box;width:auto;height:calc(100% - 16px);max-width:calc(100% - 16px);aspect-ratio:3/4;flex:none;overflow:hidden;
+ border:3px solid #0b2f59;border-radius:8px;padding:12px;
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") center top/10px 10px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") center bottom/10px 10px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left center/10px 10px no-repeat space,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right center/10px 10px no-repeat space,
+ #e5f3fc;
+ box-shadow:0 0 0 1px #91d4ff,inset 0 0 0 1px #91d4ff;
+}
+.card-cover .catalog-hug-frame img{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:0!important;object-fit:cover!important;object-position:center!important;background:#0b1c42;box-sizing:border-box}
+#animated-hugs .signature-hug-premium .catalog-hug-frame{box-shadow:0 0 0 1px #91d4ff,0 0 12px #38bfff99}
+#cards #animated-hugs .card-grid .card,#cards #card-grid .card{display:flex;flex-direction:column}
+#cards .card-grid .card-body{flex:1}
+@media(max-width:850px){#cards #animated-hugs .card-grid,#cards #card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#cards #animated-hugs .card-grid,#cards #card-grid{grid-template-columns:1fr}}
