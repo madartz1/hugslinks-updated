@@ -1,7 +1,14 @@
 (()=>{const get=id=>document.getElementById(id);const story=get('story');if(!story)return;const inside=story.querySelector('.story-wish'),closing=story.querySelector('.story-message'),wish=get('wish'),art=get('wish-art');if(!inside||!closing||!wish)return;
 const letter=document.createElement('div');letter.className='approved-letter';inside.insertBefore(letter,art||wish);letter.append(wish);
 const personal=document.createElement('div');personal.className='approved-personal';for(const id of ['message-recipient','inside','signature']){const node=get(id);if(node)personal.append(node);}inside.append(personal);
-const heading=get('message-heading');closing.replaceChildren();closing.classList.add('approved-closing');if(heading){heading.textContent='HUGS Cards';heading.className='visually-hidden';closing.append(heading);}
+const heading=get('message-heading');closing.replaceChildren();closing.classList.add('approved-closing');if(heading){heading.textContent='Card back';heading.hidden=true;closing.append(heading);}
+const brand=document.createElement('div');brand.className='approved-back-brand';
+const watermark=document.createElement('span');watermark.className='approved-back-watermark';watermark.setAttribute('aria-hidden','true');
+const seal=document.createElement('img');seal.className='approved-back-seal';seal.src='/assets/HUGS_Header_Logo_Transparent.png';seal.alt='HUGSLinks house and heart';
+const name=document.createElement('p');name.className='approved-back-name';name.textContent='HUGS Cards';
+const slogan=document.createElement('p');slogan.className='approved-back-slogan';slogan.textContent='Give a Hug. Get a Hug.';
+const site=document.createElement('p');site.className='approved-back-site';site.textContent='HUGSLinks.com';
+brand.append(watermark,seal,name,slogan,site);closing.append(brand);
 const hearts=document.createElement('div');hearts.className='approved-hearts';hearts.setAttribute('aria-hidden','true');[-50,-24,8,35,56].forEach((drift,i)=>{const h=document.createElement('span');h.textContent='♥';h.style.setProperty('--drift',drift+'px');h.style.setProperty('--delay',i*.25+'s');hearts.append(h);});closing.append(hearts);
 const mission=get('final-mission');if(mission){const send=document.createElement('a');send.className='approved-send';send.textContent='Send This Card';send.href=location.pathname;send.addEventListener('click',()=>{try{const cover=get('selected-cover');const selected=(cover?.matches('img')?cover:cover?.querySelector('img'))?.getAttribute('src');const button=[...document.querySelectorAll('#cards [data-card]')].find(b=>b.querySelector('img')?.getAttribute('src')===selected);if(button)send.href=location.pathname+'?card='+encodeURIComponent(button.dataset.card);}catch{}});mission.prepend(send);
 const back=document.createElement('a');back.textContent='Back to Collection';back.href=location.pathname;mission.append(back);}
