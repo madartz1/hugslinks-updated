@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -26,3 +27,17 @@ function prepare(directory) {
 }
 prepare('.');
 for (const [host, paths] of hosts) console.log(host + ': ' + [...paths].join(', '));
+
+// Copy the exact customer-approved image into the site's own published assets.
+const backPath='assets/hugs-card-back-approved.jpg';
+const expected='8a9b35894c522f9863cf8d921b9ae5a2ae66f2dfd4509ab968376d780afd9d3b';
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+let backBytes;try{backBytes=readFileSync(backPath)}catch{}
+if(!backBytes || hash(backBytes)!==expected){
+ const res=await fetch('https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/8bd3ee557c924c409a70266abfb0029e.jpg',{signal:AbortSignal.timeout(30000)});
+ if(!res.ok)throw new Error('Approved card-back download failed: '+res.status);
+ backBytes=Buffer.from(await res.arrayBuffer());
+ if(hash(backBytes)!==expected)throw new Error('Approved card-back checksum mismatch');
+ writeFileSync(backPath,backBytes);
+}
+console.log('Verified exact approved card-back JPEG: '+hash(backBytes));

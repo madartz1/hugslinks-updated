@@ -110,3 +110,17 @@
 #story .story-cover #preview-cover,#story .story-cover #preview-cover img,#story .story-cover > img{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;margin:0!important}
 #story .story-cover #preview-cover{line-height:0}
 #story .story-cover #preview-cover strong{line-height:1.25}
+
+
+/* Exact customer-approved complete back art. It already contains its own border. */
+#story .story-message.approved-closing:not([hidden]){
+ display:block!important;width:100%;height:auto;aspect-ratio:1075/1463!important;
+ background:#071a37!important;padding:0!important;border:0!important;
+ border-radius:12px!important;box-shadow:none!important;overflow:hidden;position:relative;
+}
+#story .story-message.approved-closing:not([hidden])::before,
+#story .story-message.approved-closing:not([hidden])::after{display:none!important}
+#story .approved-closing>[hidden]{display:none!important}
+#story .approved-back-artwork{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:1075/1463;object-fit:contain;margin:0!important;padding:0!important;border:0!important}
+#story .approved-closing .approved-hearts{z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#story .approved-closing .approved-hearts{display:none}}
