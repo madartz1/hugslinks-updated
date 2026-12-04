@@ -539,7 +539,6 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
           if(!a?.session||a.email?.toLowerCase()!=="hugslinks@gmail.com"){
             sessionStorage.setItem("hugs-owner-test-return","1");
             location.replace("/app/?owner-live-test=1#account");
-            return;
           }
         }
         sendForm.addEventListener("submit", async event => {
