@@ -296,10 +296,13 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
         wishArt.hidden = false;
       }
       byId("wish").textContent = card.wish;
-      const ownerTestPrice = new URLSearchParams(location.search).get("owner-live-test") === "1" && JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.email?.toLowerCase() === "hugslinks@gmail.com";
+      const ownerMode = new URLSearchParams(location.search).get("owner-live-test") === "1";
+      const ownerAccount = JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null");
+      const ownerTestPrice = ownerMode && ownerAccount?.session && ownerAccount?.email?.toLowerCase() === "hugslinks@gmail.com";
       const price = card.video && index === 18 ? (ownerTestPrice ? "$0.50" : Date.now() < Date.parse("2026-12-26T05:00:00Z") ? "$3.33" : "$4.44") : "$2.22";
       const purchaseButton=byId("send-hug").querySelector("button[type=submit]");
-      purchaseButton.textContent = "Send This HUG · " + price;
+      purchaseButton.textContent = ownerMode && !ownerTestPrice ? "Sign in for $0.50 owner test" : "Send This HUG · " + price;
+      if(ownerTestPrice)byId("sender-email").value=ownerAccount.email;
       if(card.video){const mark=document.createElement("span");mark.className="signature-brand-mark";const logo=document.createElement("img");logo.src="/assets/HUGS_Header_Logo_Transparent.png";logo.alt="";mark.append(logo);mark.style.marginRight="8px";purchaseButton.prepend(mark);}
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();
@@ -526,6 +529,14 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
         openDeliveredCard(hash.get("complimentary") || hash.get("hug"), hash.has("complimentary"));
       } else {
         sendForm.hidden = false;
+        if(new URLSearchParams(location.search).get("owner-live-test")==="1"){
+          let a;try{a=JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")}catch{}
+          if(!a?.session||a.email?.toLowerCase()!=="hugslinks@gmail.com"){
+            sessionStorage.setItem("hugs-owner-test-return","1");
+            location.replace("/app/?owner-live-test=1#account");
+            return;
+          }
+        }
         sendForm.addEventListener("submit", async event => {
           event.preventDefault();
           const button = sendForm.querySelector("button");
