@@ -82,3 +82,21 @@
  #f8fcff!important;
  background-attachment:scroll;
 }
+
+/* The same house-and-heart monogram trims classic and Signature cards.
+   Keep decoration outside artwork and controls; only Signature hearts glow. */
+#selected-cover,#cards .cover{
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") center top/14px 14px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") center bottom/14px 14px space no-repeat,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left center/14px 14px no-repeat space,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right center/14px 14px no-repeat space,
+ #f8fcff!important;
+ padding:16px!important;box-sizing:border-box;
+}
+#story.signature-story .approved-hearts span{
+ color:#a5f3ff;text-shadow:0 0 3px #fff,0 0 8px #00c8ff,0 0 16px #008dff,0 0 24px #006aff;
+}
+#story.signature-story .story-page:not([hidden]){
+ box-shadow:0 0 0 1px #79dfff,0 0 16px #008dff55,inset 0 0 0 2px var(--hugs-frame-blue)!important;
+}
