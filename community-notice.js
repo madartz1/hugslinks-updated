@@ -24,8 +24,9 @@
         (event.type === 'auxclick' && event.button !== 1)) return;
     let url;
     try { url = new URL(anchor.href, location.href); } catch { return; }
-    if (!['http:', 'https:'].includes(url.protocol) ||
-        [location.origin, 'https://hugslinks.com', 'https://www.hugslinks.com'].includes(url.origin)) return;
+    // First-party HUGSLinks properties are internal navigation, even on our hosted app origin.
+    if (!['http:', 'https:'].includes(url.protocol) || url.origin === location.origin ||
+        (url.protocol === 'https:' && !url.port && (url.hostname === 'hugslinks.com' || url.hostname.endsWith('.hugslinks.com') || url.hostname === 'hugslinks-card-app.netlify.app'))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     original = anchor;
