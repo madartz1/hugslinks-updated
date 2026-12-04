@@ -118,6 +118,7 @@
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css">
 <style>
+.signature-brand-mark{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle}.signature-brand-mark img{width:30px!important;height:30px!important;object-fit:contain!important;display:block;flex:none;background:#fff;border-radius:7px;padding:3px;box-sizing:border-box}.signature-hug-label{display:flex;align-items:center;justify-content:center;gap:8px}.signature-hug-label .signature-brand-mark{flex:none}.signature-hug-label .signature-brand-mark img{width:26px!important;height:26px!important}.signature-brand-heading{display:flex;align-items:center;gap:10px}.signature-brand-heading img{width:38px;height:38px;object-fit:contain;flex:none}
 /* Signature HUG: the home-page blue-heart and shimmer language, scoped to animated cards. */
 .signature-hug-premium{position:relative;isolation:isolate;border:1px solid #6ecfff!important;border-radius:18px;box-shadow:0 0 0 2px #b5eaff55,0 7px 24px #258fca38!important;overflow:hidden}
 .signature-hug-premium::after,.signature-hug-action::after{content:"";position:absolute;inset:-70% auto -70% -45%;width:28%;background:linear-gradient(90deg,transparent,#c9f6ff55,transparent);transform:rotate(22deg);animation:signature-shine 4s ease-in-out infinite;pointer-events:none;z-index:2}
@@ -296,7 +297,9 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
       byId("wish").textContent = card.wish;
       const ownerTestPrice = new URLSearchParams(location.search).get("owner-live-test") === "1" && JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.email?.toLowerCase() === "hugslinks@gmail.com";
       const price = card.video && index === 18 ? (ownerTestPrice ? "$0.50" : Date.now() < Date.parse("2026-12-26T05:00:00Z") ? "$3.33" : "$4.44") : "$2.22";
-      byId("send-hug").querySelector("button[type=submit]").textContent = "Send This HUG · " + price;
+      const purchaseButton=byId("send-hug").querySelector("button[type=submit]");
+      purchaseButton.textContent = "Send This HUG · " + price;
+      if(card.video){const mark=document.createElement("span");mark.className="signature-brand-mark";const logo=document.createElement("img");logo.src="/assets/HUGS_Header_Logo_Transparent.png";logo.alt="";mark.append(logo);mark.style.marginRight="8px";purchaseButton.prepend(mark);}
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();
       resetStory();
@@ -315,7 +318,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
         button.dataset.card = index;
         button.setAttribute("aria-label", "Select " + card.title);
         button.append(cardFace(index));
-        if (card.video) { button.classList.add("signature-hug-premium"); const tag = document.createElement("span"); tag.className="signature-hug-label"; tag.textContent = "♥ Signature animated · 60 seconds"; button.append(tag); }
+        if (card.video) { button.classList.add("signature-hug-premium"); const tag = document.createElement("span"); tag.className="signature-hug-label"; const brand=document.createElement("span");brand.className="signature-brand-mark";const logo=document.createElement("img");logo.src="/assets/HUGS_Header_Logo_Transparent.png";logo.alt="HUGSLinks";brand.append(logo);const wording=document.createElement("span");wording.textContent="Signature animated · 60 seconds";tag.append(brand,wording); button.append(tag); }
         button.addEventListener("click", () => showSelectedCard(index));
         return button;
       }));
