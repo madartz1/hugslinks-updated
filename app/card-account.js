@@ -140,7 +140,7 @@
   const entries=[
    ...cards,
    ...complimentary.map(a=>({...a,collection:({birthday:"birthday-hugs"}[a.collection]||a.collection),state:"ready",received:a.direction!=="sent",complimentary:true})),
-   ...traditional.map(a=>({...a,title:"HUG — "+a.collection.replace(/-/g," "),createdAt:a.paid_at,state:"ready",received:true,traditional:true})),
+   ...traditional.map(a=>({...a,title:"HUG — "+a.collection.replace(/-/g," "),createdAt:a.paid_at,state:"ready",received:a.direction!=="sent",traditional:true})),
    ...animations.map(a=>({...a,title:"Animated HUG — "+a.collection.replace(/-/g," "),createdAt:a.created_at,state:"ready",received:true,animated:true})),
    ...anniversaries.map(card=>({...card,state:'ready',received:card.direction==='received',anniversary:true}))
   ].filter(card=>filter==='all'||card.received===(filter==='received')).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));

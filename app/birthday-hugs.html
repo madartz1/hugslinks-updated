@@ -279,7 +279,8 @@
         wishArt.hidden = false;
       }
       byId("wish").textContent = card.wish;
-      const price = card.video && index === 18 ? (Date.now() < Date.parse("2026-12-26T05:00:00Z") ? "$3.99" : "$4.99") : "$2.99";
+      const ownerTestPrice = new URLSearchParams(location.search).get("owner-live-test") === "1" && JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.email?.toLowerCase() === "hugslinks@gmail.com";
+      const price = card.video && index === 18 ? (ownerTestPrice ? "$0.50" : Date.now() < Date.parse("2026-12-26T05:00:00Z") ? "$3.33" : "$4.44") : "$2.22";
       byId("send-hug").querySelector("button[type=submit]").textContent = "Send This HUG · " + price;
       byId("message").value = drafts.get(index) ?? card.greeting;
       updatePreview();
@@ -429,7 +430,7 @@
         if (token) url.searchParams.set("hug", token);
         const response = await fetch(url, body ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(body.ownerTest ? {Authorization:"Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")} : {}) },
           body: JSON.stringify(body)
         } : {headers: {Authorization: "Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
         const result = await response.json();
@@ -515,6 +516,7 @@
           try {
             const { url } = await request({
               card: selected,
+              ownerTest: new URLSearchParams(location.search).get("owner-live-test") === "1",
               email: byId("sender-email").value,
               recipientEmail: byId("recipient-email").value, recipientPhone: byId("recipient-phone").value,
               color: byId("color").value,
