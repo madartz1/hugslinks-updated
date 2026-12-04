@@ -50,19 +50,35 @@
  box-shadow:0 0 0 1px #0b2f5933,0 6px 18px #0b2f5920,inset 0 0 0 2px var(--hugs-frame-blue)!important;
  position:relative;isolation:isolate;
 }
+/* Repeating official house-and-heart monogram on all four edges. */
 #story .story-page:not([hidden])::after{
- content:"";position:absolute;inset:3px;z-index:5;pointer-events:none;border:1px solid var(--hugs-frame-blue);border-radius:5px;
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border:1px solid var(--hugs-frame-blue);border-radius:5px;
  background:
- radial-gradient(circle at 7px 7px,#91d4ff 0 2px,transparent 2.5px) top left/14px 14px no-repeat,
- radial-gradient(circle at 7px 7px,#91d4ff 0 2px,transparent 2.5px) top right/14px 14px no-repeat,
- radial-gradient(circle at 7px 7px,#91d4ff 0 2px,transparent 2.5px) bottom left/14px 14px no-repeat,
- radial-gradient(circle at 7px 7px,#91d4ff 0 2px,transparent 2.5px) bottom right/14px 14px no-repeat;
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left bottom/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-y,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right top/16px 16px repeat-y;
+ opacity:.85;
 }
-#story .story-cover:not([hidden]){padding:7px!important;background:var(--hugs-frame-paper)!important}
-#story .story-wish:not([hidden]){padding:13px!important;background:#f8fcff!important;color:var(--hugs-frame-navy)!important}
+
+#story .story-cover:not([hidden]){padding:19px!important;background:var(--hugs-frame-paper)!important}
+#story .story-wish:not([hidden]){padding:19px!important;background:#f8fcff!important;color:var(--hugs-frame-navy)!important}
 #story .story-wish .approved-letter{border:1px solid #b8d9ef;background:#f1f8fd}
 #story .approved-letter::after{background:radial-gradient(ellipse,#f8fcfff5,#e9f4fc9c)}
 #story .story-message.approved-closing:not([hidden]){background-size:contain!important;background-color:#071a37!important}
 #selected-cover{border:var(--hugs-frame-width) solid var(--hugs-frame-navy)!important;border-radius:var(--hugs-frame-radius)!important;box-shadow:inset 0 0 0 2px var(--hugs-frame-blue),0 5px 14px #0b2f5920!important;padding:5px!important;background:#fff}
 #cards .cover{border:var(--hugs-frame-width) solid var(--hugs-frame-navy);border-radius:var(--hugs-frame-radius);box-shadow:inset 0 0 0 2px var(--hugs-frame-blue);padding:5px;background:#fff}
 #cards .cover.signature-hug-premium,#selected-cover.signature-hug-premium{border:var(--hugs-frame-width) solid var(--hugs-frame-navy)!important;box-shadow:0 0 0 2px var(--hugs-frame-blue),0 0 18px #48caff66,inset 0 0 0 2px var(--hugs-frame-blue)!important}
+
+#story .story-page:not([hidden])::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border:17px solid #e5f3fc;border-radius:5px;box-sizing:border-box}
+#story .story-message.approved-closing:not([hidden]){background-origin:content-box!important;padding:19px!important}
+#story .story-wish:not([hidden])::before,#story .story-wish:not([hidden])::after{display:none}
+#story .story-wish:not([hidden]){
+ background:
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left bottom/16px 16px repeat-x,
+ url("/assets/HUGS_Header_Logo_Transparent.png") left top/16px 16px repeat-y,
+ url("/assets/HUGS_Header_Logo_Transparent.png") right top/16px 16px repeat-y,
+ #f8fcff!important;
+ background-attachment:scroll;
+}
