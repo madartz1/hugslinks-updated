@@ -11,6 +11,7 @@
  const ownerReturn="/app/birthday-hugs.html?card=18&owner-live-test=1";
  const ownerMode=new URLSearchParams(location.search).get("owner-live-test")==="1"||sessionStorage.getItem("hugs-owner-test-return")==="1";
  function resumeOwnerTest(){if(!ownerMode||!session?.session||session.email?.toLowerCase()!=="hugslinks@gmail.com")return false;sessionStorage.removeItem("hugs-owner-test-return");location.replace(ownerReturn);return true;}
+ function resumeWinter(){if(!session?.session)return false;const path=sessionStorage.getItem("hugs-winter-return");if(!path||!/^\/app\/winter-hug\.html(?:#complimentary=[a-f0-9-]{36})?$/.test(path))return false;sessionStorage.removeItem("hugs-winter-return");location.replace(path);return true;}
  const say=text=>get('accountStatus').textContent=text;
  function clearSession(){session=null;version++;cards=[];anniversaries=[];animations=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
@@ -33,7 +34,7 @@
  get('accountEmail').addEventListener('input',()=>{challenge=null;get('cardCodeForm').hidden=true;get('accountCode').value='';});
  get('cardCodeForm').onsubmit=async event=>{
   event.preventDefault();if(!challenge||!get('cardCodeForm').reportValidity())return;const button=get('accountVerifyCode');button.disabled=true;
-  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeOwnerTest())return;location.hash='saved';await load();}catch(e){say(e.message);}finally{button.disabled=false;}
+  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeWinter())return;if(resumeOwnerTest())return;location.hash='saved';await load();}catch(e){say(e.message);}finally{button.disabled=false;}
  };
  if(ownerMode){if(!resumeOwnerTest()){get('accountEmail').value='hugslinks@gmail.com';say('Sign in as the owner to return automatically to your $0.50 live card test.');}}
  get('cardSignOut').onclick=()=>{clearSession();location.hash='account';say(t('Signed out of this tab. Your online cards are still saved.','Se cerró la sesión de esta pestaña. Tus tarjetas siguen guardadas en línea.'));};
