@@ -127,7 +127,7 @@
  -webkit-mask:url("/assets/HUGS_Header_Logo_Transparent.png") center/contain no-repeat;
  mask:url("/assets/HUGS_Header_Logo_Transparent.png") center/contain no-repeat;pointer-events:none}
 #story .approved-back-seal{width:clamp(52px,22%,82px);height:auto;aspect-ratio:1;object-fit:contain;box-sizing:border-box;
- background:#e4f2fc;border:1px solid #c9a96a;border-radius:50%;padding:8px;flex:0 0 auto}
+ background:#e4f2fc;border:1px solid #c9a96a;border-radius:12px;padding:6px;flex:0 0 auto}
 #story .approved-back-brand p{position:relative;margin:0;padding:0;max-width:100%;color:inherit}
 #story .approved-back-name{font:600 clamp(21px,6.2vw,36px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:.015em}
 #story .approved-back-slogan{font:400 clamp(12px,3.4vw,18px)/1.5 Georgia,"Times New Roman",serif;color:#dfc18b!important}
