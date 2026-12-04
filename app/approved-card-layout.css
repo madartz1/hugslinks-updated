@@ -111,28 +111,16 @@
 #story .story-cover #preview-cover{line-height:0}
 #story .story-cover #preview-cover strong{line-height:1.25}
 
-/* Refined universal back: one title, official gold watermark, balanced typography. */
+
+/* Exact customer-approved complete back art. It already contains its own border. */
 #story .story-message.approved-closing:not([hidden]){
- background:#071a37!important;background-image:none!important;
- display:grid!important;place-items:stretch;box-sizing:border-box;padding:19px!important;
+ display:block!important;width:100%;height:auto;aspect-ratio:1075/1463!important;
+ background:#071a37!important;padding:0!important;border:0!important;
+ border-radius:12px!important;box-shadow:none!important;overflow:hidden;position:relative;
 }
+#story .story-message.approved-closing:not([hidden])::before,
+#story .story-message.approved-closing:not([hidden])::after{display:none!important}
 #story .approved-closing>[hidden]{display:none!important}
-#story .approved-back-brand{
- position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
- box-sizing:border-box;min-width:0;min-height:0;width:100%;height:100%;gap:clamp(8px,3vw,14px);
- padding:clamp(16px,5vw,28px) 10px; border:1px solid #c9a96a;border-radius:12px;
- background:radial-gradient(ellipse at 50% 42%,#153353 0%,#0b2443 48%,#071a37 100%);color:#f5e7ca;text-align:center;
-}
-#story .approved-back-watermark{position:absolute;z-index:-1;inset:10%;background:#c9a96a;opacity:.11;
- -webkit-mask:url("/assets/HUGS_Header_Logo_Transparent.png") center/contain no-repeat;
- mask:url("/assets/HUGS_Header_Logo_Transparent.png") center/contain no-repeat;pointer-events:none}
-#story .approved-back-seal{width:clamp(52px,22%,82px);height:auto;aspect-ratio:1;object-fit:contain;box-sizing:border-box;
- background:#e4f2fc;border:1px solid #c9a96a;border-radius:12px;padding:6px;flex:0 0 auto}
-#story .approved-back-brand p{position:relative;margin:0;padding:0;max-width:100%;color:inherit}
-#story .approved-back-name{font:600 clamp(21px,6.2vw,36px)/1.2 Georgia,"Times New Roman",serif;letter-spacing:.015em}
-#story .approved-back-slogan{font:400 clamp(12px,3.4vw,18px)/1.5 Georgia,"Times New Roman",serif;color:#dfc18b!important}
-#story .approved-back-site{position:absolute!important;bottom:8%;left:8%;right:8%;font:500 clamp(10px,2.7vw,14px)/1.4 system-ui,sans-serif;letter-spacing:.1em;color:#b9d8ef!important}
+#story .approved-back-artwork{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:1075/1463;object-fit:contain;margin:0!important;padding:0!important;border:0!important}
 #story .approved-closing .approved-hearts{z-index:2;pointer-events:none}
-#story .approved-closing .approved-hearts span{left:50%;top:40%}
-#story.signature-story .approved-back-seal{box-shadow:0 0 16px #00bfff66}
 @media(prefers-reduced-motion:reduce){#story .approved-closing .approved-hearts{display:none}}
