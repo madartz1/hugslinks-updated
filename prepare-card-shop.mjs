@@ -29,5 +29,5 @@ const catalog=collections.flatMap(({id,cards})=>cards.map((card,i)=>{
   const price=id==="winter-hug"?"winter":id==="birthday" && i===18?"signature":id==="motion"?["$3.99","$6.99"][i]:id==="memorial"?"Free":"$2.22";
   return {key:id+"-"+i,title:card.title,cover:card.cover,occasion:titles[id],emotion:emotion(card),characters:characters(id,i),animated:Boolean(card.video)||id==="christmas"&&i===0,price,href};
 }));
-catalog.push({key:"heres-a-hug",title:"Here’s a Hug",cover:"https://hugscard.netlify.app/assets/front.png",occasion:"Just because",emotion:"Connection",characters:[],animated:true,price:"See preview",href:"/motion-hug.html?card=heres-a-hug-original"});
+catalog.push({key:"heres-a-hug",title:"Here’s a Hug",cover:"https://hugscard.netlify.app/assets/front.png",occasion:"Just because",emotion:"Connection",characters:[],animated:true,price:"$6.99",href:"/motion-hug.html?card=heres-a-hug-original"});
 writeFileSync("app/shop-catalog.json",JSON.stringify(catalog));
