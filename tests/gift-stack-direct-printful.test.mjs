@@ -108,3 +108,52 @@ test("current registration wins, missing private records fall back to pinned dep
  assert.deepEqual(result,{mug:10,tee:11});
  assert.deepEqual(seen,["register/tee"]);
 });
+
+test("provider sub-cent USD amounts are rounded half up without a second rate request",async()=>{
+ const fx=fixtures();
+ const fetcher=(url,opts)=>new URL(url).pathname==="/orders/estimate-costs"?Response.json({result:{costs:{currency:"USD",subtotal:"20.020",shipping:"4.4950",tax:"2.034",total:"26.544"}}}):fx.fetcher(url,opts);
+ const data=await (await invoke(makeHandler({env,fetcher}))).json();
+ assert.equal(data.preflight.status,"printful_estimate");
+ assert.deepEqual(data.preflight.estimate,{currency:"USD",subtotalCents:2002,shippingCents:450,taxCents:203,totalCents:2654});
+ assert.equal(fx.calls.filter(x=>x[0]==="/shipping/rates").length,1); // Existing public reference quote only.
+});
+test("missing Printful estimate shipping uses a separate matching-destination shipping rate",async()=>{
+ const fx=fixtures();
+ const requests=[];
+ const fetcher=(url,opts)=>{
+  const path=new URL(url).pathname;
+  if(path==="/orders/estimate-costs"){requests.push([path,JSON.parse(opts.body)]);return Response.json({result:{costs:{currency:"USD",subtotal:20.02,shipping:null,tax:2.03,total:22.05}}});}
+  if(path==="/shipping/rates"){
+   const input=JSON.parse(opts.body);requests.push([path,input]);
+   return Response.json({result:input.recipient.zip==="10118"
+    ? [{currency:"USD",rate:"8.125",minDeliveryDays:4,maxDeliveryDays:7},{currency:"USD",rate:10.12}]
+    : [{currency:"USD",rate:"4.49"}]});
+  }
+  return fx.fetcher(url,opts);
+ };
+ const data=await(await invoke(makeHandler({env,fetcher}))).json();
+ assert.equal(data.preflight.status,"printful_partial_estimate");
+ assert.deepEqual(data.preflight.diagnostic,{category:"amounts_unusable",fields:["shipping"],shippingFormat:"null",supplierHttpStatus:200});
+ assert.equal(data.preflight.estimate,null);
+ assert.deepEqual(data.preflight.productionEstimate,{source:"printful_estimate_costs",subtotalCents:2002,currency:"USD"});
+ assert.deepEqual(data.preflight.shippingQuote,{source:"printful_shipping_rates",method:"lowest_available",shippingCents:813,currency:"USD",minDeliveryDays:4,maxDeliveryDays:7});
+ const e=requests.find(x=>x[0]==="/orders/estimate-costs")[1];
+ const rate=requests.find(x=>x[0]==="/shipping/rates"&&x[1].recipient.zip==="10118")[1];
+ assert.deepEqual(rate.recipient,e.recipient);assert.ok(!rate.recipient.email);
+ assert.deepEqual(rate.items,e.items.map(({variant_id,quantity})=>({variant_id,quantity})));
+ assert.ok(!Object.hasOwn(data.preflight,"totalCents")&&!Object.hasOwn(data.preflight,"taxCents"));
+});
+test("unusable shipping without a valid matching rate does not invent a cost or leak supplier values",async()=>{
+ const fx=fixtures();
+ const fetcher=(url,opts)=>{
+  const path=new URL(url).pathname;
+  if(path==="/orders/estimate-costs")return Response.json({result:{costs:{currency:"USD",subtotal:20.02,shipping:"SENSITIVE_DETAIL",tax:2.03,total:22.05}}});
+  if(path==="/shipping/rates"&&JSON.parse(opts.body).recipient.zip==="10118")return Response.json({result:[{currency:"EUR",rate:"8.125"}]});
+  return fx.fetcher(url,opts);
+ };
+ const res=await invoke(makeHandler({env,fetcher}));
+ const raw=await res.text(),data=JSON.parse(raw);
+ assert.equal(data.preflight.status,"estimate_unavailable");
+ assert.equal(data.preflight.diagnostic.shippingFormat,"unusable_string");
+ assert.ok(!raw.includes("SENSITIVE_DETAIL")&&!Object.hasOwn(data.preflight,"shippingQuote"));
+});

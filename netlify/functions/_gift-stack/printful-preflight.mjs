@@ -4,10 +4,13 @@ const itemEnv=Object.freeze({mug:"GIFT_PRINTFUL_MUG_FILE_ID",tee:"GIFT_PRINTFUL_
 const estimatePath="orders/estimate-costs";
 
 export function cents(value) {
- const s=String(value??"");
- if(!/^\d{1,5}(?:\.\d{1,2})?$/.test(s))return null;
- const [d,c=""]=s.split(".");
- return Number(d)*100+Number(c.padEnd(2,"0"));
+ if(typeof value!=="number"&&typeof value!=="string")return null;
+ const s=String(value).trim();
+ if(!/^\d{1,5}(?:\.\d{1,16})?$/.test(s))return null;
+ const [d,fraction=""]=s.split(".");
+ const [a,b,c]=fraction.padEnd(3,"0");
+ // Supplier USD prices can carry sub-cent precision. Decimal half-up avoids binary float error.
+ return Number(d)*100+Number(a+b)+(c>="5"?1:0);
 }
 function fileId(value) {
  const s=String(value??'').trim();
@@ -22,6 +25,29 @@ function matchesFile(data,line) {
  const t=line.template;
  return data?.status==="ok"&&data.mime_type==="image/png"&&
    Number(data.width)===t.widthPx&&Number(data.height)===t.heightPx&&Number(data.dpi)>=t.dpi;
+}
+function shippingFormat(costs){
+ if(!Object.hasOwn(costs,"shipping"))return "missing";
+ const value=costs.shipping;
+ if(value===null)return "null";
+ if(typeof value==="number")return Number.isFinite(value)?"unusable_number":"nonfinite_number";
+ if(typeof value==="string")return value.trim()?"unusable_string":"empty_string";
+ if(Array.isArray(value))return "array";
+ return typeof value==="object"?"object":"other";
+}
+async function sameDestinationShipping({pf,token,storeId,orderItems}){
+ try{
+  const rate=await pf("shipping/rates",token,storeId,{
+   recipient:address,items:orderItems.map(({variant_id,quantity})=>({variant_id,quantity})),currency:"USD"
+  });
+  if(rate?.code!==200||!Array.isArray(rate.data))return null;
+  const usd=rate.data.filter(r=>r?.currency==="USD"&&cents(r?.rate)!==null);
+  const selected=usd.sort((a,b)=>cents(a.rate)-cents(b.rate))[0];
+  if(!selected)return null;
+  const days=value=>Number.isSafeInteger(value)&&value>=0&&value<=365?value:null;
+  return {source:"printful_shipping_rates",method:"lowest_available",shippingCents:cents(selected.rate),currency:"USD",
+   minDeliveryDays:days(selected.minDeliveryDays),maxDeliveryDays:days(selected.maxDeliveryDays)};
+ }catch{return null;}
 }
 function safeCentiEstimate(data) {
  const costs=data?.costs;
@@ -70,6 +96,17 @@ export async function preflight({items,mapped,token,storeId,env,pf,estimate,read
   const costs=response.data?.costs;
   const invalid=costs&&["subtotal","shipping","tax","total"].filter(key=>cents(costs[key])===null);
   const category=!costs?"costs_missing":costs.currency!=="USD"?"currency_unusable":invalid.length?"amounts_unusable":"inconsistent_totals";
-  return result("estimate_unavailable",{diagnostic:{category,supplierHttpStatus:code,...(category==="amounts_unusable"?{fields:invalid}:{})}});
+  const diagnostic={category,supplierHttpStatus:code,...(category==="amounts_unusable"?{fields:invalid}:{})};
+  if(category==="amounts_unusable"&&invalid.includes("shipping")){
+   diagnostic.shippingFormat=shippingFormat(costs);
+   const quote=await sameDestinationShipping({pf,token,storeId,orderItems});
+   if(quote)return result("printful_partial_estimate",{
+    diagnostic,fixtureDestination:"New York, NY 10118",
+    productionEstimate:cents(costs.subtotal)===null?null:{source:"printful_estimate_costs",subtotalCents:cents(costs.subtotal),currency:"USD"},
+    shippingQuote:quote,
+    // No amount was calculated for total or tax using a separately quoted shipping option.
+   });
+  }
+  return result("estimate_unavailable",{diagnostic});
  }catch{return result("estimate_unavailable",{diagnostic:{category:"request_failed"}});}
 }

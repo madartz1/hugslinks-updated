@@ -39,6 +39,13 @@
 </div>
 <p id="supplier-match" class="hint" aria-live="polite"></p>
 <p class="card-link"><a id="chosen-card-link" href="/app/winter-hug.html">Preview the selected digital card</a></p>
+<section class="shipping-preview" aria-labelledby="shipping-preview-heading">
+<h3 id="shipping-preview-heading">Preview Printful shipping</h3>
+<p id="shipping-preview-note" class="hint">The estimate uses a sample destination in New York, NY 10001. No address, payment, or order is required. The Stripe sandbox uses separate test totals.</p>
+<button class="choose" type="button" id="shipping-quote" aria-describedby="shipping-preview-note shipping-availability" disabled>Get shipping estimate</button>
+<p id="shipping-availability" class="hint" hidden></p>
+<p id="shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>
 <p id="test-status" role="status" aria-live="polite"></p>

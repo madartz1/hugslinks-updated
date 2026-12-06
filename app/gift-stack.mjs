@@ -24,6 +24,12 @@ const stripeReceiptStorage = "hugslinks-gift-sandbox-receipt-v1";
 const stripeSelectionStorage = "hugslinks-gift-sandbox-selection-v1";
 const officialMockups = new Set(["mug","tee"]);
 const selectedPackage = () => packages.find(p => p.id === packageSelect.value);
+const shippingButton = get("shipping-quote");
+const shippingResult = get("shipping-result");
+const shippingAvailability = get("shipping-availability");
+const shippingCurrency = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+let shippingRequest;
+
 function selectedOptions() {
   const pkg = selectedPackage();
   return { ...(pkg.size ? {size:get("size").value} : {}), ...(pkg.phone ? {phoneModel:get("phoneModel").value} : {}) };
@@ -54,6 +60,13 @@ function updateOptions() {
   const map = printfulItems(pkg.id,options.size,options.phoneModel);
   get("stripe-preview").disabled = !map;
   get("stripe-preview").title = map ? "" : "This bundle does not have verified supplier variants yet.";
+  shippingRequest?.abort();
+  shippingRequest = undefined;
+  shippingButton.disabled = !map;
+  shippingAvailability.hidden = Boolean(map);
+  shippingAvailability.textContent = map ? "" : "Estimates are available for A Little HUG, Wear a HUG, and Warm HUG.";
+  shippingResult.textContent = "";
+
   const supplier = get("supplier-match");
   supplier.replaceChildren();
   if (map) {
@@ -112,6 +125,43 @@ for (const id of ["packageId","cardId","size","phoneModel","scenario"]) {
     status.textContent = "";
   });
 }
+shippingButton.addEventListener("click",async () => {
+  if (shippingRequest || !hasSupplierMatch()) return;
+  const request = new AbortController();
+  shippingRequest = request;
+  shippingButton.disabled = true;
+  shippingResult.textContent = "Checking Printful shipping to the sample ZIP code…";
+  const query = new URLSearchParams({package:packageSelect.value});
+  const {size} = selectedOptions();
+  if (size) query.set("size",size);
+  const timeout = setTimeout(() => request.abort(),12000);
+  try {
+    const response = await fetch(`/.netlify/functions/gift-stack-printful?${query}`,{signal:request.signal,cache:"no-store"});
+    const {quote} = await response.json();
+    if (shippingRequest !== request) return;
+    if (!response.ok || quote?.status !== "estimated" || quote.currency !== "USD" ||
+        !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents < 0) {
+      throw new Error("No valid quote");
+    }
+    const minimum = quote.minDeliveryDays;
+    const maximum = quote.maxDeliveryDays;
+    const days = Number.isInteger(minimum) && Number.isInteger(maximum) && minimum >= 0 && maximum >= minimum
+      ? ` Printful estimates ${minimum === maximum ? minimum : minimum + "–" + maximum} days for delivery.`
+      : "";
+    shippingResult.textContent = `Estimated shipping to ${quote.destination === "New York, NY 10001" ? quote.destination : "the sample ZIP code"}: ${shippingCurrency.format(quote.shippingCents / 100)}.${days} Not a checkout total.`;
+  } catch {
+    if (shippingRequest === request) {
+      shippingResult.textContent = "Printful couldn’t return an estimate right now. Try again in a moment.";
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (shippingRequest === request) {
+      shippingRequest = undefined;
+      shippingButton.disabled = !hasSupplierMatch();
+    }
+  }
+});
+
 async function requestPreview(path, payload) {
   const response = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(12_000)});
   let data;
