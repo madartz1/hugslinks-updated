@@ -37,6 +37,7 @@
 <label id="phone-model" hidden>Phone model (demo options)<select name="phoneModel" id="phoneModel"><option value="iphone-15">iPhone 15</option><option value="iphone-16">iPhone 16</option><option value="iphone-16-pro">iPhone 16 Pro</option></select></label>
 <label>Test scenario<select id="scenario" name="scenario"><option value="success">Successful test order</option><option value="payment-declined">Payment declined</option><option value="supplier-unavailable">Supplier temporarily unavailable</option></select></label>
 </div>
+<p id="supplier-match" class="hint" aria-live="polite"></p>
 <p class="card-link"><a id="chosen-card-link" href="/app/winter-hug.html">Preview the selected digital card</a></p>
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>

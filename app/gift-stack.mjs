@@ -1,3 +1,4 @@
+import {printfulCatalog,printfulItems} from "./gift-printful-catalog.mjs";
 const packages = [
   {id:"little-hug", title:"A Little HUG", desc:"Coffee mug + digital card", images:["mug"]},
   {id:"wear-a-hug", title:"Wear a HUG", desc:"T-shirt + digital card", images:["tee"], size:"T-shirt"},
@@ -37,6 +38,20 @@ function updateOptions() {
   get("phoneModel").disabled = !pkg.phone;
   for (const option of card.options) option.disabled = Boolean(pkg.animated && option.value !== "winter-hug");
   if (pkg.animated) card.value = "winter-hug";
+  const map = printfulItems(pkg.id,pkg.size ? get("size").value : undefined);
+  const supplier = get("supplier-match");
+  supplier.replaceChildren();
+  if (map) {
+    supplier.append(make("strong","Printful catalog match: "));
+    for (const [index,item] of map.entries()) {
+      if(index) supplier.append(document.createTextNode(" + "));
+      const spec=printfulCatalog[item.key];
+      supplier.append(make("a",spec.name+(item.key==="tee" ? " · White / "+get("size").value : ""),{href:spec.catalogUrl}));
+    }
+    supplier.append(document.createTextNode(". Catalog links show the blank products. Gift images are HUGSLinks mockups, not production proofs. No Printful store item is synced yet."));
+  } else {
+    supplier.textContent="This package is a concept preview. Its supplier variants are not mapped yet.";
+  }
   const direct = cardLinks[card.value];
   const link = get("chosen-card-link");
   link.href = direct;
