@@ -1,6 +1,6 @@
-import { configuration, json, boundedBody, stripeClient, quote, sessionParams, LIVE_MODES_BLOCKED } from './_gift-stack/stripe.mjs';
+import { configuration, json, boundedBody, stripeClient, quote, sessionParams, selectedGift, issueReceipt, receiptKey, receiptPattern, webhookSecretPattern, rehearsalStore, publicRehearsal, LIVE_MODES_BLOCKED } from './_gift-stack/stripe.mjs';
 
-export function makeCheckout({env=process.env, client=stripeClient}={}) {
+export function makeCheckout({env=process.env, client=stripeClient,store=rehearsalStore}={}) {
   return async (req, context) => {
     if (req.method !== 'POST') return json(405, {error:'method_not_allowed'});
     const config = configuration(req,context,env);
@@ -11,21 +11,37 @@ export function makeCheckout({env=process.env, client=stripeClient}={}) {
     let body;
     try { body = JSON.parse((await boundedBody(req,1024)).toString('utf8')); }
     catch { return json(400,{error:'invalid_payload'}); }
-    if (!body || Array.isArray(body) || typeof body.sku!=='string' ||
-        Object.keys(body).some(k=>!['sku','attemptId'].includes(k)) ||
-        (body.attemptId!==undefined && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.attemptId)))
+    if (!body || Array.isArray(body) || typeof body!=='object')
+      return json(400,{error:'invalid_payload'});
+    if (Object.hasOwn(body,'receipt')) {
+      if (Object.keys(body).length!==1 || typeof body.receipt!=='string' || !receiptPattern.test(body.receipt))
+        return json(400,{error:'invalid_receipt'});
+      try {
+        const saved=await (await store()).get(receiptKey(config.origin,body.receipt),{type:'json'});
+        if (!saved) return json(202,{...LIVE_MODES_BLOCKED,state:'awaiting_verified_payment'});
+        if (saved.schema!==1 || saved.status!=='draft_rehearsed_not_submitted') throw new Error('invalid_record');
+        return json(200,{...LIVE_MODES_BLOCKED,...publicRehearsal(saved)});
+      } catch { return json(503,{error:'rehearsal_status_unavailable',...LIVE_MODES_BLOCKED}); }
+    }
+    if (typeof body.sku!=='string' ||
+        Object.keys(body).some(k=>!['sku','attemptId','size','phoneModel','cardId'].includes(k)) ||
+        (body.attemptId!==undefined && (typeof body.attemptId!=='string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.attemptId))))
       return json(400,{error:'synthetic_sku_only'});
     const fixture = quote(body.sku);
     if (!fixture) return json(400,{error:'unknown_sku'});
+    if (!webhookSecretPattern.test(config.webhookSecret ?? '')) return json(503,{error:'stripe_sandbox_webhook_unavailable',...LIVE_MODES_BLOCKED});
+    const selection=selectedGift(body.sku,body);
+    if (!selection) return json(422,{error:'supplier_variant_unavailable',...LIVE_MODES_BLOCKED});
+    const receipt=issueReceipt(config,selection,body.attemptId);
     try {
       const stripe = await client(config.key);
-      const key = body.attemptId ? 'gift-preview-' + body.sku + '-' + body.attemptId : undefined;
-      const result = await stripe.checkout.sessions.create(sessionParams(body.sku,fixture,config.origin,body.attemptId),
+      const key=body.attemptId ? 'gift-rehearsal-v1-'+receipt : undefined;
+      const result = await stripe.checkout.sessions.create(sessionParams(body.sku,fixture,config.origin,body.attemptId,{receipt,selection}),
         key ? {idempotencyKey:key} : undefined);
       const url = new URL(result.url);
       if (result.livemode !== false || url.origin !== 'https://checkout.stripe.com')
         return json(502,{error:'stripe_sandbox_session_not_verified'});
-      return json(200,{...LIVE_MODES_BLOCKED,url:url.href,currency:'usd',shipping:'sample',tax:'sample'});
+      return json(200,{...LIVE_MODES_BLOCKED,url:url.href,receipt,currency:'usd',shipping:'sample',tax:'sample'});
     } catch { return json(502,{error:'stripe_sandbox_checkout_error',...LIVE_MODES_BLOCKED}); }
   };
 }

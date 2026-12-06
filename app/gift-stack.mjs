@@ -20,7 +20,17 @@ const card = get("cardId");
 const result = get("test-result");
 const status = get("test-status");
 const requested = new URLSearchParams(location.search);
-if (requested.get("stripe_preview") === "completed") status.textContent = "Returned from Stripe sandbox. A return here does not confirm a payment or place an order.";
+const stripeReceiptStorage = "hugslinks-gift-sandbox-receipt-v1";
+const selectedPackage = () => packages.find(p => p.id === packageSelect.value);
+function selectedOptions() {
+  const pkg = selectedPackage();
+  return { ...(pkg.size ? {size:get("size").value} : {}), ...(pkg.phone ? {phoneModel:get("phoneModel").value} : {}) };
+}
+function hasSupplierMatch() {
+  const options=selectedOptions();
+  return Boolean(printfulItems(packageSelect.value,options.size,options.phoneModel));
+}
+if (requested.get("stripe_preview") === "completed") status.textContent = "Returned from Stripe sandbox. Checking the signed payment result. No order will ship.";
 if (requested.get("stripe_preview") === "canceled") status.textContent = "Stripe sandbox checkout canceled.";
 const headings = {mug:"Coffee mug",tee:"T-shirt",case:"Phone case",hoodie:"Hoodie",pillow:"Pillow",tumbler:"Tumbler"};
 function make(tag, text, attrs = {}) {
@@ -38,7 +48,10 @@ function updateOptions() {
   get("phoneModel").disabled = !pkg.phone;
   for (const option of card.options) option.disabled = Boolean(pkg.animated && option.value !== "winter-hug");
   if (pkg.animated) card.value = "winter-hug";
-  const map = printfulItems(pkg.id,pkg.size ? get("size").value : undefined);
+  const options=selectedOptions();
+  const map = printfulItems(pkg.id,options.size,options.phoneModel);
+  get("stripe-preview").disabled = !map;
+  get("stripe-preview").title = map ? "" : "This bundle does not have verified supplier variants yet.";
   const supplier = get("supplier-match");
   supplier.replaceChildren();
   if (map) {
@@ -93,7 +106,7 @@ async function requestPreview(path, payload) {
 }
 function busy(active) {
   get("run-preview").disabled = active;
-  get("stripe-preview").disabled = active;
+  get("stripe-preview").disabled = active || !hasSupplierMatch();
 }
 form.addEventListener("submit",async event => {
   event.preventDefault();
@@ -117,15 +130,45 @@ form.addEventListener("submit",async event => {
   } finally { busy(false); }
 });
 get("stripe-preview").addEventListener("click",async () => {
+  if (!hasSupplierMatch()) return;
   result.hidden = true;
   status.textContent = "Checking for Stripe sandbox checkout. Use test details only.";
   busy(true);
   try {
-    const data = await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{sku:packageSelect.value,attemptId:crypto.randomUUID()});
+    const data = await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{sku:packageSelect.value,...selectedOptions(),cardId:card.value,attemptId:crypto.randomUUID()});
     const url = new URL(data.url);
-    if(data.mode !== "sandbox" || url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("A verified Stripe sandbox checkout is not available.");
+    if(data.mode !== "sandbox" || url.origin !== "https://checkout.stripe.com" || !/^[a-zA-Z0-9_-]{43}$/.test(data.receipt ?? "")) throw new Error("A verified Stripe sandbox checkout is not available.");
+    sessionStorage.setItem(stripeReceiptStorage,data.receipt);
     location.assign(url.href);
   } catch (error) {
     status.textContent = "Stripe sandbox checkout is unavailable right now. You can still run the no-charge simulation.";
   } finally { busy(false); }
 });
+
+async function checkSandboxResult() {
+  let receipt;
+  try { receipt=sessionStorage.getItem(stripeReceiptStorage); } catch { /* no storage */ }
+  if (!/^[a-zA-Z0-9_-]{43}$/.test(receipt ?? "")) {
+    status.textContent = "The test receipt is not available in this tab. No shipment or card was sent.";
+    return;
+  }
+  let stillChecking=true;
+  for (const id of ["packageId","cardId","size","phoneModel","scenario","run-preview","stripe-preview"])
+    get(id).addEventListener("click",()=>{stillChecking=false},{once:true});
+  for (let i=0;i<6 && stillChecking;i++) {
+    try {
+      const data=await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{receipt});
+      if (!stillChecking) return;
+      if (data.mode==="sandbox" && data.state==="fulfillment_rehearsal_recorded" &&
+          data.physicalShipment===false && data.paidSupplierOrder===false && data.emailSent===false &&
+          /^DEMO-[A-F0-9]{12}$/.test(data.rehearsalReference ?? "")) {
+        status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No supplier order, shipment, or card was sent.`;
+        return;
+      }
+      if (data.state!=="awaiting_verified_payment") break;
+    } catch { if (i===5) break; }
+    if (i<5) await new Promise(done=>setTimeout(done,1800));
+  }
+  if (stillChecking) status.textContent = "The signed payment result is not verified yet. Reload this page to check again. No order will ship.";
+}
+if (requested.get("stripe_preview")==="completed") void checkSandboxResult();
