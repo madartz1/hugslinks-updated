@@ -3,11 +3,16 @@ import { getDeployStore } from "@netlify/blobs";
 
 const host="deploy-preview-80--hugslinks-web-build.netlify.app";
 const site="87e6d732-ba69-413e-a912-35550c6e5106";
-const route="/.netlify/functions/gift-stack-artwork";
-const operatorDigest="c30c34579ae4082775e0d07fbb739141d418e934f2b6f608c9066e3f79e24223";
+const route="/gift-stack-private-artwork";
+const sourcePrefix="/gift-stack-private-art/";
+const legacyDeploy="6b15cd8a718f7694e825aad9";
+const storeName="gift-artwork-private-v1";
+// Scope both routes to the exact preview and site inside the handler.
+export const config={path:["/gift-stack-private-artwork","/gift-stack-private-art/:image"]};
+const operatorDigest="a6454507725a314c257c2e3e0113afa2e529853cdb6ea5fb65774dc821c7a691";
 const files=Object.freeze({
-  mug:{product:19,variant:1320,placement:"default",size:1057787,hash:"1a4c9c3330972442902929234f7aafc11b373ea413b06dd7d450b56b61dddb31",name:"HUGSLinks-Printful-11oz-Mug-Wrap.png"},
-  tee:{product:71,variant:4012,placement:"front",size:1819906,hash:"c9e4dffc068930d3bd6faf3980bb87e3f665a1febac548fa553043568ace4232",name:"HUGSLinks-Printful-3001-Tee-Front.png"}
+  mug:{product:19,variant:1320,placement:"default",width:2700,height:1050,size:1057787,hash:"1a4c9c3330972442902929234f7aafc11b373ea413b06dd7d450b56b61dddb31",name:"HUGSLinks-Printful-11oz-Mug-Wrap.png"},
+  tee:{product:71,variant:4012,placement:"front",width:1800,height:2400,size:1819906,hash:"c9e4dffc068930d3bd6faf3980bb87e3f665a1febac548fa553043568ace4232",name:"HUGSLinks-Printful-3001-Tee-Front.png"}
 });
 const ttl=20*60_000;
 const operatorEnds=Date.parse("2026-12-06T23:30:00Z");
@@ -27,29 +32,10 @@ function publicMockupUrl(value) {
       (u.hostname.endsWith(".printful.com")||/^printful-upload\.s3(?:-accelerate|[.-][a-z0-9-]+)?\.amazonaws\.com$/.test(u.hostname))?u.href:null;
   } catch {return null;}
 }
-async function pngBytes(req,length,hash){
-  const declared=req.headers.get("content-length");
-  if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)!==length))return null;
-  if(!["image/png","application/octet-stream"].includes(req.headers.get("content-type")?.split(";")[0].trim().toLowerCase())||!req.body)return null;
-  const data=new Uint8Array(length);
-  const reader=req.body.getReader();
-  let pos=0;
-  try {
-    for(;;){
-      const {value,done}=await reader.read();
-      if(done)break;
-      if(pos+value.length>length){await reader.cancel();return null;}
-      data.set(value,pos);pos+=value.length;
-    }
-  } finally {reader.releaseLock();}
-  if(pos!==length||!same(sha(data),hash)||!Buffer.from(data.subarray(0,8)).equals(Buffer.from([137,80,78,71,13,10,26,10])))return null;
-  return data.buffer;
-}
 function blobKey(item,record){return "art/"+item+"/"+record.nonce;}
 function sourceUrl(secret,item,record){
   const token=sign(secret,item,record.nonce,record.expires);
-  const q=new URLSearchParams({action:"source",item,ticket:token+".png"});
-  return "https://"+host+route+"?"+q;
+  return "https://"+host+sourcePrefix+item+".png?"+new URLSearchParams({ticket:token});
 }
 function getOperator(req,digest){
   const m=req.headers.get("authorization")?.match(/^Bearer ([0-9a-f]{64})$/);
@@ -63,8 +49,31 @@ async function callPrintful(request,env,path,body){
       method:body?"POST":"GET",headers:{Authorization:"Bearer "+token,Accept:"application/json",...(id&&/^\d+$/.test(id)?{"X-PF-Store-Id":id}:{}),...(body?{"Content-Type":"application/json"}:{})},
       ...(body?{body:JSON.stringify(body)}:{}),redirect:"error",signal:AbortSignal.timeout(7000)
     });
-    return {status:r.status,...(r.ok?{result:(await r.json()).result}:{})};
+    if(r.ok)return {status:r.status,result:(await r.json()).result};
+    let reason;
+    if(r.status===400&&path.startsWith("mockup-generator/create-task/")){
+      try{
+        const reader=r.body?.getReader();
+        if(reader){
+          try{
+            const {value}=await reader.read();
+            if(value)reason=classifyMockupError(new TextDecoder().decode(value.subarray(0,4096)));
+          }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+        }
+      }catch{}
+      reason??="supplier_validation";
+    }
+    return {status:r.status,...(reason?{reason}:{})};
   } catch {return {status:0};}
+}
+function classifyMockupError(message){
+  if(/(?:could not|cannot|can't|failed to|unable to).{0,50}(?:download|fetch|load)|(?:invalid|unavailable|unreachable).{0,40}(?:https?:|url|image|file)|image_url/i.test(message))return "source_fetch_or_validation";
+  if(/position|ratio|dimension|print area|dpi|resolution/i.test(message))return "artwork_geometry";
+  if(/placement|placement_type/i.test(message))return "placement";
+  if(/variant|catalog product|product.{0,20}(?:not found|not supported)/i.test(message))return "product_or_variant";
+  if(/format|width|option_groups/i.test(message))return "mockup_option";
+  if(/permission|scope|authoriz|store/i.test(message))return "store_permission";
+  return "supplier_validation";
 }
 async function verifyStore(request,env){
   const configured=env.PRINTFUL_STORE_ID?.trim();
@@ -88,22 +97,24 @@ async function supplierState(store,request,env,item){
   const variant=files[item].variant;
   const mockups=Array.isArray(t?.result?.mockups)?t.result.mockups.filter(v=>v?.variant_ids?.includes(variant)).map(v=>publicMockupUrl(v.mockup_url)).filter(Boolean).slice(0,12):[];
   return {
-    mockup:{state:tp??task?.state??"not_started",...(mockups.length?{urls:mockups}:{}),...(t&&!tp?{upstreamStatus:t.status}:{})},
+    mockup:{state:tp??task?.state??"not_started",...(mockups.length?{urls:mockups}:{}),...(t&&!tp?{upstreamStatus:t.status}:{}),...(task?.upstreamStatus===400?{submissionStatus:400,category:task.category}:{} )},
     file:{state:fp??file?.state??"not_started",...(fp==="ok"&&fileId(file?.id)?{fileId:file.id}:{}),...(f&&!fp?{upstreamStatus:f.status}:{})}
   };
 }
 
-export function makeGiftArtworkHandler({getStore=()=>getDeployStore({name:"gift-artwork-private-v1",consistency:"strong"}),request=fetch,env=process.env,now=Date.now,nonce=()=>randomBytes(32).toString("hex"),digest=operatorDigest}={}){
+export function makeGiftArtworkHandler({getStore=()=>getDeployStore({name:storeName,consistency:"strong"}),getLegacyStore=()=>getDeployStore(storeName,{siteID:site,deployID:legacyDeploy,consistency:"strong"}),request=fetch,env=process.env,now=Date.now,nonce=()=>randomBytes(32).toString("hex"),digest=operatorDigest}={}){
   return async(req,context)=>{
     const url=new URL(req.url);
-    if(url.protocol!=="https:"||url.hostname!==host||url.pathname!==route||context?.site?.id!==site||context?.deploy?.context!=="deploy-preview")return hidden();
-    const action=url.searchParams.get("action"),item=url.searchParams.get("item");
+    if(url.protocol!=="https:"||url.hostname!==host||context?.site?.id!==site||context?.deploy?.context!=="deploy-preview")return hidden();
+    const source=url.pathname.match(/^\/gift-stack-private-art\/(mug|tee)\.png$/);
+    if(!source&&url.pathname!==route)return hidden();
+    const action=source?"source":url.searchParams.get("action"),item=source?source[1]:url.searchParams.get("item");
     if(!Object.hasOwn(files,item))return hidden();
     const spec=files[item], key="state/"+item;
     try{
       if(action==="source"){
-        if(req.method!=="GET"&&req.method!=="HEAD")return hidden();
-        const t=url.searchParams.get("ticket")?.match(/^([0-9a-f]{64})\.png$/);
+        if(!source||(req.method!=="GET"&&req.method!=="HEAD"))return hidden();
+        const t=url.searchParams.get("ticket")?.match(/^([0-9a-f]{64})$/);
         if(!t)return hidden();
         const store=getStore(),record=await getState(store,key);
         if(!record||now()>=record.expires||!same(sha(t[1]),record.ticketDigest))return hidden();
@@ -138,37 +149,50 @@ export function makeGiftArtworkHandler({getStore=()=>getDeployStore({name:"gift-
         await store.delete(key);
         return json({ok:true,item,removed:true});
       }
-      if(!["mockup","register"].includes(action)||req.method!=="POST")return hidden();
-      let record=await getState(store,key);
-      if(action==="mockup"){
-        const bytes=await pngBytes(req,spec.size,spec.hash);
-        if(!bytes)return stage("artwork_does_not_match",400);
-        if(!record){
-          const candidate={nonce:nonce(),expires:now()+ttl};
-          candidate.ticketDigest=sha(sign(secret,item,candidate.nonce,candidate.expires));
-          // Only the conditional-write winner owns the deployed session.
-          const won=await store.setJSON(key,candidate,{onlyIfNew:true});
-          record=won.modified?candidate:await getState(store,key);
-        }
-        if(!record||now()>=record.expires)return stage("source_session_expired",409);
-        await store.set(blobKey(item,record),bytes,{onlyIfNew:true});
-      }else if(!record||now()>=record.expires||!await store.get(blobKey(item,record),{type:"arrayBuffer",consistency:"strong"})){
-        return stage("source_not_ready",409);
+      if(!["recover","retry-mockup"].includes(action)||req.method!=="POST")return hidden();
+      const legacy=getLegacyStore();
+      const [previousFile,previousMockup]=await Promise.all([getState(legacy,"register/"+item),getState(legacy,"mockup/"+item)]);
+      if(previousFile?.state!=="accepted"||!fileId(previousFile?.id))return stage("old_registration_not_found",409);
+      // Read only. Never re-register files on this recovery endpoint.
+      const checked=await callPrintful(request,scopedEnv,"files/"+previousFile.id);
+      const details=checked.result;
+      if(checked.status!==200||Number(details?.id)!==previousFile.id)return stage("existing_file_not_verified",409,checked.status);
+      if(details.status!=="ok")return json({ok:false,error:"existing_file_not_ready",supplierFileState:["waiting","failed"].includes(details.status)?details.status:"unknown"},409);
+      if(Number(details.width)!==spec.width||Number(details.height)!==spec.height)return stage("existing_file_dimensions_mismatch",409);
+      const reg=await store.setJSON("register/"+item,{state:"accepted",id:previousFile.id},{onlyIfNew:true});
+      if(!reg.modified&&(await getState(store,"register/"+item))?.id!==previousFile.id)return stage("registration_conflict",409);
+      if(action==="recover")return json({ok:true,item,file:{state:"ok",fileId:previousFile.id},recovered:true});
+      // These exact two legacy jobs both received operator-observed explicit HTTP 400.
+      // Never retry accepted, pending, failed-to-process, or transport-unknown jobs.
+      if(previousMockup?.state!=="upstream_error")return stage("legacy_400_not_confirmed",409);
+      const existing=await getState(store,"mockup/"+item);
+      if(existing){
+        if(existing.state!=="rejected_400"||existing.upstreamStatus!==400)return json({ok:true,item,...await supplierState(store,request,scopedEnv,item)},202);
+        // The patch attempts only one correction after the legacy known rejection.
+        return json({ok:false,error:"retry_already_rejected",upstreamStatus:400,category:existing.category},409);
       }
-      const jobKey=action+"/"+item;
-      // Never submit again for a request whose upstream outcome is unknown.
-      const claim=await store.setJSON(jobKey,{state:"submitting"},{onlyIfNew:true});
+      const oldRecord=await getState(legacy,key);
+      if(!oldRecord||!(/^[a-f0-9]{64}$/).test(oldRecord.nonce))return stage("old_source_not_found",409);
+      const oldBytes=await legacy.get(blobKey(item,oldRecord),{type:"arrayBuffer",consistency:"strong"});
+      if(!oldBytes||oldBytes.byteLength!==spec.size||!same(sha(Buffer.from(oldBytes)),spec.hash))return stage("old_source_does_not_match",409);
+      const claim=await store.setJSON("mockup/"+item,{state:"submitting"},{onlyIfNew:true});
       if(!claim.modified)return json({ok:true,item,...await supplierState(store,request,scopedEnv,item)},202);
-      const urlForSupplier=sourceUrl(secret,item,record);
-      const answer=action==="mockup"?
-        await callPrintful(request,scopedEnv,"mockup-generator/create-task/"+spec.product,{variant_ids:[spec.variant],format:"jpg",width:1000,files:[{placement:spec.placement,image_url:urlForSupplier}]}):
-        await callPrintful(request,scopedEnv,"files",{type:spec.placement,url:urlForSupplier,filename:spec.name,visible:false});
-      const id=action==="mockup"?answer.result?.task_key:answer.result?.id;
-      if(!(action==="mockup"?taskId(id):fileId(id))){
-        await store.setJSON(jobKey,{state:answer.status?"upstream_error":"outcome_unknown"});
-        return stage("supplier_did_not_confirm",502,answer.status);
+      const record={nonce:nonce(),expires:now()+ttl};
+      record.ticketDigest=sha(sign(secret,item,record.nonce,record.expires));
+      await store.set(blobKey(item,record),oldBytes,{onlyIfNew:true});
+      await store.setJSON(key,record);
+      const answer=await callPrintful(request,scopedEnv,"mockup-generator/create-task/"+spec.product,{
+        variant_ids:[spec.variant],format:"jpg",
+        files:[{placement:spec.placement,image_url:sourceUrl(secret,item,record),
+          position:{area_width:spec.width,area_height:spec.height,width:spec.width,height:spec.height,top:0,left:0}}]
+      });
+      const id=answer.result?.task_key;
+      if(!taskId(id)){
+        const definite=answer.status===400;
+        await store.setJSON("mockup/"+item,{state:definite?"rejected_400":"outcome_unknown",upstreamStatus:answer.status,...(definite?{category:answer.reason}:{} )});
+        return json({ok:false,error:"supplier_did_not_confirm",upstreamStatus:answer.status,...(definite?{category:answer.reason}:{} )},502);
       }
-      await store.setJSON(jobKey,{state:"accepted",id});
+      await store.setJSON("mockup/"+item,{state:"accepted",id});
       return json({ok:true,item,action,status:"accepted"},202);
     }catch{return stage("preview_artwork_operation_failed",503);}
   };

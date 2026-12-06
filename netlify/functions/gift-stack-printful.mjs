@@ -6,8 +6,9 @@ const siteId="87e6d732-ba69-413e-a912-35550c6e5106";
 const productIds=[19,71];
 function isOperator(request,env) {
  const expected=env.GIFT_PRINTFUL_PREFLIGHT_TOKEN;
- const previewDigest="c30c34579ae4082775e0d07fbb739141d418e934f2b6f608c9066e3f79e24223";
+ const previewDigest="a6454507725a314c257c2e3e0113afa2e529853cdb6ea5fb65774dc821c7a691";
  const candidate=(request.headers.get("authorization")??"").match(/^Bearer ([A-Za-z0-9_-]{32,128})$/)?.[1];
+ if(expected===undefined&&Date.now()>=Date.parse("2026-12-06T23:30:00Z"))return false;
  if(!candidate||expected!==undefined&&(typeof expected!=="string"||!(/^[A-Za-z0-9_-]{32,128}$/).test(expected)))return false;
  const digest=s=>createHash("sha256").update(s).digest();
  return timingSafeEqual(digest(candidate),expected?digest(expected):Buffer.from(previewDigest,"hex"));
