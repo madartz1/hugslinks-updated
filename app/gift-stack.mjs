@@ -21,6 +21,8 @@ const result = get("test-result");
 const status = get("test-status");
 const requested = new URLSearchParams(location.search);
 const stripeReceiptStorage = "hugslinks-gift-sandbox-receipt-v1";
+const stripeSelectionStorage = "hugslinks-gift-sandbox-selection-v1";
+const officialMockups = new Set(["mug","tee"]);
 const selectedPackage = () => packages.find(p => p.id === packageSelect.value);
 function selectedOptions() {
   const pkg = selectedPackage();
@@ -61,7 +63,7 @@ function updateOptions() {
       const spec=printfulCatalog[item.key];
       supplier.append(make("a",spec.name+(item.key==="tee" ? " · White / "+get("size").value : ""),{href:spec.catalogUrl}));
     }
-    supplier.append(document.createTextNode(". Catalog links show the blank products. Gift images are HUGSLinks mockups, not production proofs. No Printful store item is synced yet."));
+    supplier.append(document.createTextNode(". Catalog links show the blank products. The mug and white tee images are Printful mockups, not photos of printed samples. No listing is live."));
   } else {
     supplier.textContent="This package is a concept preview. Its supplier variants are not mapped yet.";
   }
@@ -73,7 +75,10 @@ function updateOptions() {
 for (const pkg of packages) {
   packageSelect.append(make("option",pkg.title,{value:pkg.id}));
   const art = make("div","",{class:"product-art"});
-  for (const image of pkg.images) art.append(make("img","",{src:`/assets/gift-stack/${image}.webp`,alt:`${headings[image]} digital mockup`,loading:"lazy",decoding:"async"}));
+  for (const image of pkg.images) {
+    const official=officialMockups.has(image);
+    art.append(make("img","",{src:`/assets/gift-stack/${image}${official?"-printful":""}.webp`,alt:`${headings[image]} ${official?"Printful":"concept"} mockup`,loading:"lazy",decoding:"async"}));
+  }
   const button = make("button","Choose package",{type:"button",class:"choose","aria-label":`Choose ${pkg.title}`});
   button.addEventListener("click",() => {
     packageSelect.value = pkg.id;
@@ -89,6 +94,16 @@ for (const pkg of packages) {
 }
 if (packages.some(p => p.id === requested.get("package"))) packageSelect.value = requested.get("package");
 if (Object.hasOwn(cardLinks,requested.get("card"))) card.value = requested.get("card");
+if (["completed","canceled"].includes(requested.get("stripe_preview"))) {
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(stripeSelectionStorage));
+    if (saved && Object.hasOwn(cardLinks,saved.cardId) && printfulItems(saved.sku,saved.size,saved.phoneModel)) {
+      packageSelect.value=saved.sku;
+      card.value=saved.cardId;
+      if (saved.size) get("size").value=saved.size;
+    }
+  } catch { /* Keep default selections if storage is unavailable. */ }
+}
 updateOptions();
 for (const id of ["packageId","cardId","size","phoneModel","scenario"]) {
   get(id).addEventListener("change",() => {
@@ -135,10 +150,12 @@ get("stripe-preview").addEventListener("click",async () => {
   status.textContent = "Checking for Stripe sandbox checkout. Use test details only.";
   busy(true);
   try {
-    const data = await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{sku:packageSelect.value,...selectedOptions(),cardId:card.value,attemptId:crypto.randomUUID()});
+    const selection={sku:packageSelect.value,...selectedOptions(),cardId:card.value};
+    const data = await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{...selection,attemptId:crypto.randomUUID()});
     const url = new URL(data.url);
     if(data.mode !== "sandbox" || url.origin !== "https://checkout.stripe.com" || !/^[a-zA-Z0-9_-]{43}$/.test(data.receipt ?? "")) throw new Error("A verified Stripe sandbox checkout is not available.");
     sessionStorage.setItem(stripeReceiptStorage,data.receipt);
+    sessionStorage.setItem(stripeSelectionStorage,JSON.stringify(selection));
     location.assign(url.href);
   } catch (error) {
     status.textContent = "Stripe sandbox checkout is unavailable right now. You can still run the no-charge simulation.";

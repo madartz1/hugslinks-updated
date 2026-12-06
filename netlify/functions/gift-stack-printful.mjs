@@ -22,8 +22,8 @@ async function pf(path,token,storeId,body,fetcher){
  if(body ? !quote.includes(path) : !read.test(path))throw new Error("Printful endpoint denied");
  const r=await fetcher("https://api.printful.com/"+path,{method:body?"POST":"GET",headers:{Accept:"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(storeId?{"X-PF-Store-Id":storeId}:{}),...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(7000),redirect:"error"});
  if(!r.ok)return {code:r.status};
- const d=await r.json();
- return {code:r.status,data:d.result};
+ let d;try{d=await r.json();}catch{return {code:r.status};}
+ return {code:r.status,data:d?.result};
 }
 function selectTemplate(data,variantId,placement){
  const a=data?.available_placements??{};
@@ -48,15 +48,23 @@ async function bundle(token,storeId,pf) {
  }
  return {variants,templateStatus:{mug:templates[0].code,tee:templates[1].code}};
 }
-async function readRegisteredFileIds(keys){
- const {getDeployStore}=await import("@netlify/blobs");
- const store=getDeployStore({name:"gift-artwork-private-v1",consistency:"strong"});
- const pairs=await Promise.all([...new Set(keys)].map(async key=>{
-  if(key!=="mug"&&key!=="tee")return [key,undefined];
-  const record=await store.get("register/"+key,{type:"json",consistency:"strong"});
-  return [key,record?.state==="accepted"&&Number.isSafeInteger(record.id)&&record.id>0?record.id:undefined];
+export async function findRegisteredArtworkIds(keys,readCurrent,readPinned){
+ const idOf=record=>record?.state==="accepted"&&Number.isSafeInteger(record.id)&&record.id>0?record.id:undefined;
+ const pairs=await Promise.all([...new Set(keys)].filter(key=>key==="mug"||key==="tee").map(async key=>{
+  const path="register/"+key;
+  const current=idOf(await Promise.resolve().then(()=>readCurrent(path)).catch(()=>null));
+  return [key,current??idOf(await Promise.resolve().then(()=>readPinned(path)).catch(()=>null))];
  }));
  return Object.fromEntries(pairs);
+}
+async function readRegisteredFileIds(keys){
+ const {getDeployStore}=await import("@netlify/blobs");
+ const name="gift-artwork-private-v1", options={type:"json",consistency:"strong"};
+ const store=getDeployStore({name,consistency:"strong"});
+ // Preview #80 is recreated after commits; read only the original private registrations
+ // if the current deploy has none. preflight always revalidates file IDs with Printful.
+ return findRegisteredArtworkIds(keys,path=>store.get(path,options),
+  path=>getDeployStore(name,{deployID:"6b15cd8a718f7694e825aad9",siteID:siteId,consistency:"strong"}).get(path,options));
 }
 export function makeHandler({fetcher=fetch,env=process.env,readFileIds=readRegisteredFileIds}={}){
  let cached,inflight;

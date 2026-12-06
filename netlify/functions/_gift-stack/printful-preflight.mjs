@@ -60,7 +60,16 @@ export async function preflight({items,mapped,token,storeId,env,pf,estimate,read
  }));
  try {
   const response=await pf(estimatePath,token,storeId,{shipping:"STANDARD",recipient:address,items:orderItems});
+  const code=response?.code;
+  if(!Number.isInteger(code)||code<200||code>299){
+   const category=code===401||code===403?"authorization_rejected":code===400||code===422?"request_rejected":code===429?"rate_limited":Number.isInteger(code)&&code>=500?"supplier_service_error":"supplier_response_unavailable";
+   return result("estimate_unavailable",{diagnostic:{category,...(Number.isInteger(code)&&code>=100&&code<=599?{supplierHttpStatus:code}:{})}});
+  }
   const formatted=safeCentiEstimate(response.data);
-  return formatted?result("printful_estimate",{estimate:formatted,fixtureDestination:"New York, NY 10118"}):result("estimate_unavailable");
- }catch{return result("estimate_unavailable");}
+  if(formatted)return result("printful_estimate",{estimate:formatted,fixtureDestination:"New York, NY 10118"});
+  const costs=response.data?.costs;
+  const invalid=costs&&["subtotal","shipping","tax","total"].filter(key=>cents(costs[key])===null);
+  const category=!costs?"costs_missing":costs.currency!=="USD"?"currency_unusable":invalid.length?"amounts_unusable":"inconsistent_totals";
+  return result("estimate_unavailable",{diagnostic:{category,supplierHttpStatus:code,...(category==="amounts_unusable"?{fields:invalid}:{})}});
+ }catch{return result("estimate_unavailable",{diagnostic:{category:"request_failed"}});}
 }

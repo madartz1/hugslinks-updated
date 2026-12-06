@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {makeHandler} from "../netlify/functions/gift-stack-printful.mjs";
+import {findRegisteredArtworkIds,makeHandler} from "../netlify/functions/gift-stack-printful.mjs";
 const context={site:{id:"87e6d732-ba69-413e-a912-35550c6e5106"},deploy:{context:"deploy-preview"}};
 const endpoint="https://deploy-preview-80--hugslinks-web-build.netlify.app/.netlify/functions/gift-stack-printful";
 const operatorToken="a".repeat(42);
@@ -83,4 +83,28 @@ test("deploy-scoped artwork registry can supply IDs without environment variable
   fetcher:fx.fetcher,readFileIds:async keys=>{assert.deepEqual(keys,["tee","mug"]);return {mug:701,tee:702};}});
  const json=await (await invoke(h)).json();
  assert.equal(json.preflight.status,"printful_estimate");
+});
+
+test("operator diagnostic shows only normalized estimate failure classes, not Printful response text",async()=>{
+ for(const [status,category] of [[400,"request_rejected"],[403,"authorization_rejected"],[429,"rate_limited"],[503,"supplier_service_error"]]){
+  const fx=fixtures();
+  const fetcher=(url,opts)=>new URL(url).pathname==="/orders/estimate-costs"?Response.json({error:{message:"PRIVATE"},result:"PRIVATE"},{status}):fx.fetcher(url,opts);
+  const response=await invoke(makeHandler({env,fetcher}));
+  const raw=await response.text();
+  assert.ok(!raw.includes("PRIVATE"));
+  assert.deepEqual(JSON.parse(raw).preflight.diagnostic,{category,supplierHttpStatus:status});
+ }
+ const fx=fixtures();
+ const fetcher=(url,opts)=>new URL(url).pathname==="/orders/estimate-costs"?Response.json({result:{costs:{currency:"USD",subtotal:10,shipping:2,total:12}}}):fx.fetcher(url,opts);
+ const data=await (await invoke(makeHandler({env,fetcher}))).json();
+ assert.deepEqual(data.preflight.diagnostic,{category:"amounts_unusable",supplierHttpStatus:200,fields:["tax"]});
+});
+
+test("current registration wins, missing private records fall back to pinned deployment",async()=>{
+ const seen=[];
+ const result=await findRegisteredArtworkIds(["mug","tee","other","tee"],async path=>{
+  if(path==="register/mug")return {state:"accepted",id:10};
+ },async path=>{seen.push(path);return {state:"accepted",id:11};});
+ assert.deepEqual(result,{mug:10,tee:11});
+ assert.deepEqual(seen,["register/tee"]);
 });
