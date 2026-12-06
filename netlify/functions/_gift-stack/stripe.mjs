@@ -22,7 +22,8 @@ export function quote(sku) {
 }
 export function configuration(req, context, env) {
   if (context?.site?.id !== SITE_ID || env.CONTEXT && env.CONTEXT !== 'deploy-preview') return null;
-  if (!/^[sr]k_test_[A-Za-z0-9]+$/.test(env.GIFT_STRIPE_SANDBOX_KEY ?? '')) return null;
+  // Stripe CLI claimable sandboxes issue restricted rkcs_test_ keys. Live key prefixes are always denied.
+  if (!/^(?:[sr]k_test_[A-Za-z0-9]+|rkcs_test_[A-Za-z0-9_-]+)$/.test(env.GIFT_STRIPE_SANDBOX_KEY ?? '')) return null;
   let actual;
   try { actual = new URL(req.url); } catch { return null; }
   if (actual.protocol !== 'https:' || !previewHostname.test(actual.hostname) ||
