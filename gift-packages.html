@@ -1,1 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUGSLinks Gift Packages</title><style> *{box-sizing:border-box}body{margin:0;background:#081a32;color:#fff;font:16px system-ui}main{max-width:1000px;margin:auto;padding:32px 20px}h1{font-size:clamp(32px,6vw,60px);color:#f5cc79}a{color:#9cdbff}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}article{padding:24px;border:1px solid #47617b;border-radius:18px;background:#142c48}button{padding:12px;border:0;border-radius:10px;width:100%;background:#314862;color:#ddd}small{color:#b8d3e8}</style></head><body><main><a href="/">HUGSLinks home</a><h1>Gift Packages</h1><p>Send a card. Give a gift. Share a HUG.</p><h2>Winter Comfort Collection</h2><p>Coming soon — matching gifts for your digital HUG. Physical merchandise is printed and shipped separately.</p><section><article><h3>A Little HUG</h3><p>Coffee mug and digital card</p><button disabled>Coming soon</button></article><article><h3>Wear a HUG</h3><p>T-shirt and digital card</p><button disabled>Coming soon</button></article><article><h3>Carry a HUG</h3><p>Phone case and digital card</p><button disabled>Coming soon</button></article><article><h3>Warm HUG</h3><p>T-shirt, mug and animated card</p><button disabled>Coming soon</button></article><article><h3>Comfort HUG</h3><p>Pillow, mug and animated card</p><button disabled>Coming soon</button></article><article><h3>Ultimate HUG</h3><p>Hoodie, mug, phone case and animated card</p><button disabled>Coming soon</button></article></section><p><small>Preview only. Orders and payments are disabled until fulfillment, pricing and delivery are verified.</small></p></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gift Packages | HUGSLinks</title>
+<link rel="stylesheet" href="/app/gift-stack.css">
+<script type="module" src="/app/gift-stack.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to gift packages</a>
+
+<header class="top"><div><a class="brand" href="/">HUGS<span>Links</span></a><a class="menu" href="/app/">Card menu</a></div></header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="heading">
+<div class="label">WINTER COMFORT COLLECTION</div>
+<h1 id="heading">A little warmth.<br>A gift to keep.</h1>
+<p>Pair a digital HUG with something they can hold. Pick a gift package, then choose the card that makes it personal.</p>
+<a class="primary" href="#packages">Explore gift packages</a>
+</section>
+<aside class="notice" aria-label="Preview mode"><strong>Test preview</strong> No real payments, messages, or orders. Product images are digital mockups, not supplier proofs.</aside>
+<section id="packages" aria-labelledby="packages-heading">
+<div class="section-heading"><div><div class="label">SEND SOMETHING PERSONAL</div><h2 id="packages-heading">Gift packages</h2></div><span class="hint">7 ways to give a HUG</span></div>
+<div id="package-list" class="packages"></div>
+<noscript><p>Enable JavaScript to explore the gift packages and run a no-charge checkout preview.</p></noscript>
+</section>
+<section class="builder" id="test-order" aria-labelledby="builder-heading">
+<div class="label">NO-CHARGE DEMO</div><h2 id="builder-heading" tabindex="-1">Build a gift</h2>
+<p>Use the built-in demo recipient. Please don’t enter actual names, email addresses, shipping addresses, or payment details.</p>
+<form id="gift-form">
+<div class="fields">
+<label>Gift package<select name="packageId" id="packageId" required></select></label>
+<label>Digital card<select name="cardId" id="cardId" required><option value="winter-hug">A Winter HUG for You</option><option value="thinking-of-you">Thinking of You</option><option value="encouragement">A HUG of Encouragement</option></select></label>
+<label id="apparel-size" hidden><span id="size-label">Apparel size</span><select name="size" id="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>2XL</option></select></label>
+
+<label id="phone-model" hidden>Phone model (demo options)<select name="phoneModel" id="phoneModel"><option value="iphone-15">iPhone 15</option><option value="iphone-16">iPhone 16</option><option value="iphone-16-pro">iPhone 16 Pro</option></select></label>
+<label>Test scenario<select id="scenario" name="scenario"><option value="success">Successful test order</option><option value="payment-declined">Payment declined</option><option value="supplier-unavailable">Supplier temporarily unavailable</option></select></label>
+</div>
+<p class="card-link"><a id="chosen-card-link" href="/app/winter-hug.html">Preview the selected digital card</a></p>
+<div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
+</form>
+<p id="test-status" role="status" aria-live="polite"></p>
+<section id="test-result" hidden aria-labelledby="result-heading"><h3 id="result-heading" tabindex="-1">Test order summary</h3><p id="test-summary"></p><ol id="test-steps"></ol><p class="hint">Everything shown here is simulated. No card was sent and no merchandise was ordered.</p></section>
+</section>
+</main>
+<footer><div class="wrap">HUGSLinks · <a href="/app/">Browse the card menu</a></div></footer>
+</body>
+</html>

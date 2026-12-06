@@ -867,6 +867,7 @@
       <button class="tab-button" data-tab="motionCards" type="button">Motion Cards</button>
       <button class="tab-button" data-tab="projectManager" type="button">Projects</button>
       <button class="tab-button" data-tab="storeManager" type="button">Store</button>
+      <button class="tab-button" data-tab="giftStack" type="button">Gift Orders Preview</button>
       <button class="tab-button" data-tab="reviewsManager" type="button">Reviews</button>
       <button class="tab-button" data-tab="membersManager" type="button">Members</button>
       <button
@@ -1066,6 +1067,32 @@
       <div class="owner-record-list" id="ownerMemberList"></div>
     </section>
 
+
+    <section class="admin-section" id="giftStackSection" aria-labelledby="giftStackHeading">
+      <div class="record-card">
+        <div class="owner-section-heading">
+          <div>
+            <div class="record-id">SIMULATION ONLY · NO LIVE ORDERS</div>
+            <h3 id="giftStackHeading">Gift Orders Preview</h3>
+            <p>Run a sample order to review the payment, card delivery, fulfillment and tracking stages. This uses fictional data and does not send confirmations, charge a card, or place a supplier order.</p>
+          </div>
+          <a class="secondary-button" href="/gift-packages.html" target="_blank" rel="noopener">Open Gift Packages</a>
+        </div>
+        <p>No customer records are shown or stored here. Live order management is not enabled.</p>
+        <div class="field">
+          <label for="giftStackAdminScenario">Sample outcome</label>
+          <select id="giftStackAdminScenario">
+            <option value="success">Payment, card delivery and shipment succeed</option>
+            <option value="payment-declined">Payment is declined</option>
+            <option value="supplier-unavailable">Supplier is unavailable</option>
+          </select>
+        </div>
+        <button type="button" class="primary-button" id="giftStackAdminRun">Run sample order</button>
+
+        <p id="giftStackAdminStatus" role="status" aria-live="polite"></p>
+        <div id="giftStackAdminOrder" aria-labelledby="giftStackHeading"></div>
+      </div>
+    </section>
 
     <section class="admin-section" id="birthdaySendSection">
       <div class="record-card">
@@ -2039,6 +2066,7 @@ tokenInput.addEventListener(
 
 function lockAdmin(){
 
+  clearGiftStackAdminPreview();
   adminToken = "";
 
   requestRecords = [];
@@ -4721,6 +4749,7 @@ window.addEventListener(
   "pagehide",
   () => {
 
+    clearGiftStackAdminPreview();
     adminToken =
       "";
 
@@ -4740,6 +4769,73 @@ window.addEventListener(
 
 
 const g=id=>document.getElementById(id);
+
+let giftStackAdminRequest = null;
+function clearGiftStackAdminPreview(){
+  giftStackAdminRequest?.abort();
+  giftStackAdminRequest = null;
+  g("giftStackAdminStatus").textContent = "";
+  g("giftStackAdminOrder").replaceChildren();
+  g("giftStackAdminRun").disabled = false;
+  g("giftStackAdminScenario").disabled = false;
+}
+const giftStackAdminLabels = {
+  simulated_shipped:"Shipment simulated", payment_declined:"Payment declined",
+  fulfillment_exception:"Supplier unavailable", simulated:"Simulated", not_sent:"Not sent"
+};
+function giftStackAdminLine(parent, label, value){
+  const line = document.createElement("p");
+  const term = document.createElement("strong");
+  term.textContent = label;
+  line.append(term, document.createTextNode(" " + value));
+  parent.append(line);
+}
+g("giftStackAdminRun").addEventListener("click", async () => {
+  if (!adminToken || dashboard.style.display !== "block" || giftStackAdminRequest) return;
+  const view = g("giftStackAdminOrder"), status = g("giftStackAdminStatus");
+  const run = g("giftStackAdminRun"), scenario = g("giftStackAdminScenario");
+  const request = new AbortController();
+  giftStackAdminRequest = request;
+  view.replaceChildren();
+  run.disabled = scenario.disabled = true;
+  status.textContent = "Running sample order…";
+  try {
+    const response = await fetch("/.netlify/functions/gift-stack-preview", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      credentials:"omit", cache:"no-store", signal:request.signal,
+      body:JSON.stringify({packageId:"little-hug",cardId:"winter-hug",scenario:scenario.value})
+    });
+    if (response.status === 404) throw Error("Sample orders are available in the Netlify deploy preview only.");
+    if (!response.ok) throw Error("Could not run a sample order. Try again.");
+    const data = await response.json();
+    if (request.signal.aborted || !adminToken || dashboard.style.display !== "block") return;
+    if (!data.ok || data.mode !== "simulation" || data.testOnly !== true || !Array.isArray(data.order?.stages)) {
+      throw Error("No simulated result received.");
+    }
+    const {order,confirmations} = data;
+    giftStackAdminLine(view,"Sample order:",order.id);
+    giftStackAdminLine(view,"Result:",giftStackAdminLabels[order.status] || "Simulated");
+    const stages = document.createElement("ol");
+    for (const stage of order.stages) {
+      const item = document.createElement("li");
+      item.textContent = stage.label + ": " + (giftStackAdminLabels[stage.status] || String(stage.status || "").replaceAll("_"," "));
+      stages.append(item);
+    }
+    view.append(stages);
+    giftStackAdminLine(view,"Sender confirmation:",giftStackAdminLabels[confirmations?.sender] || "Not sent");
+    giftStackAdminLine(view,"Recipient confirmation:",giftStackAdminLabels[confirmations?.recipient] || "Not sent");
+    if (order.tracking?.reference) giftStackAdminLine(view,"Sample tracking reference:",order.tracking.reference);
+    status.textContent = "Simulation complete. No payment, email or shipment occurred.";
+  } catch (error) {
+    if (!request.signal.aborted) status.textContent = error.message;
+  } finally {
+    if (giftStackAdminRequest === request) {
+      giftStackAdminRequest = null;
+      run.disabled = scenario.disabled = false;
+    }
+  }
+});
+
 
 try { sessionStorage.removeItem("hugslinks-owner-card-test"); } catch {}
 g("launchCardTest").addEventListener("submit", async event => {
