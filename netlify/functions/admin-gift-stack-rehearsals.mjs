@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { confirmationDrafts } from "./_gift-stack/confirmation-preview.mjs";
 
 const SITE_ID = "87e6d732-ba69-413e-a912-35550c6e5106";
 const PREVIEW_HOST = /^deploy-preview-[1-9][0-9]*--hugslinks-web-build\.netlify\.app$/;
@@ -37,10 +38,11 @@ function projectRecord(record, origin) {
   if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString() !== record.createdAt) return null;
 
   // Do not send blob keys, session hashes, receipts, Stripe data or order details to the browser.
-  return {
+  const safe = {
     reference:record.reference, packageId:record.selection.sku, cardId:record.selection.cardId,
     createdAt:record.createdAt, status:"not_submitted", supplier:"printful"
   };
+  return {...safe, confirmations:confirmationDrafts(safe)};
 }
 async function listRecords(store, prefix, origin) {
   const keys = new Set();

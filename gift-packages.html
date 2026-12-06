@@ -46,6 +46,13 @@
 <p id="shipping-availability" class="hint" hidden></p>
 <p id="shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
 </section>
+<section class="shipping-preview" aria-labelledby="tax-preview-heading">
+<h3 id="tax-preview-heading">Preview retail sales tax</h3>
+<p id="tax-preview-note" class="hint">Stripe Tax sandbox sample for New York, NY 10018. It uses test merchandise and shipping amounts, not your Printful costs or checkout total. No address, payment, or order is required.</p>
+<button class="choose" type="button" id="tax-sample" aria-describedby="tax-preview-note tax-availability" disabled>Check sample retail tax</button>
+<p id="tax-availability" class="hint" hidden></p>
+<p id="tax-result" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>
 <p id="test-status" role="status" aria-live="polite"></p>

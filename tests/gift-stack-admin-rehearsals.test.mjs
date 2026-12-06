@@ -79,8 +79,14 @@ test("returns only sanitized records for this preview, ordered newest first",asy
   const data=await response.json();
   assert.equal(data.mode,"stripe_sandbox_rehearsal");
   assert.deepEqual(data.records.map(v=>v.reference),["DEMO-222222222222","DEMO-ABCDEF012345"]);
-  assert.deepEqual(Object.keys(data.records[0]),["reference","packageId","cardId","createdAt","status","supplier"]);
+  assert.deepEqual(Object.keys(data.records[0]),["reference","packageId","cardId","createdAt","status","supplier","confirmations"]);
   assert(!JSON.stringify(data).includes("must-not-leak"));
+  const {sender, recipient}=data.records[0].confirmations;
+  assert.equal(sender.state,"not_sent");
+  assert.match(sender.body[0],/Stripe test payment was verified/);
+  assert.equal(recipient.state,"not_sent");
+  assert.equal(recipient.link.path,"/app/winter-hug.html");
+  assert.equal(recipient.link.kind,"card");
   assert.equal(reads.length,6);
   assert.equal(data.limited,false);
 });
@@ -107,7 +113,7 @@ test("admin only requests after sign-in and clears a record on lock",async()=>{
       assert.equal(route,"/.netlify/functions/admin-gift-stack-rehearsals");
       assert.equal(opts.method,"GET");
       assert.equal(opts.credentials,"omit");
-      return {mode:"stripe_sandbox_rehearsal",records:[{reference:"DEMO-ABCDEF012345",packageId:"little-hug",cardId:"winter-hug",createdAt:"2026-12-06T12:00:00.000Z"}]};
+      return {mode:"stripe_sandbox_rehearsal",records:[{reference:"DEMO-ABCDEF012345",packageId:"little-hug",cardId:"winter-hug",createdAt:"2026-12-06T12:00:00.000Z",confirmations:{sender:{state:"not_sent",subject:"Test sender",body:["Draft message"]},recipient:{state:"not_sent",subject:"Test recipient",body:["Draft message"],link:{path:"/app/winter-hug.html",kind:"card",label:"Open sample card"}}}}]};
     }
   };
   vm.createContext(scope);vm.runInContext(source,scope);
@@ -116,6 +122,21 @@ test("admin only requests after sign-in and clears a record on lock",async()=>{
   scope.adminToken=tokenFixture;scope.dashboard.style.display="block";
   await button.listener();assert.equal(called,1);
   assert.match(list.children[0].children[0].textContent,/DEMO-[A-F0-9]{12} · A Little HUG/);
+  const details=list.children[0].children.slice(-2);
+  assert.equal(details[0].children[0].textContent,"Sender confirmation draft · Not sent");
+  assert.equal(details[1].children[0].textContent,"Recipient confirmation draft · Not sent");
+  assert.equal(details[1].children.at(-1).href,"/app/winter-hug.html");
   vm.runInContext("clearGiftStackAdminPreview()",scope);
   assert.equal(list.children.length,0);
+});
+
+test("non-Winter links are labeled as sample collections and never as delivered cards",async()=>{
+  const {handler}=kit([ [prefix+hash("thinking"),seeded({selection:{sku:"little-hug",cardId:"thinking-of-you"}})],
+    [prefix+hash("encouragement"),seeded({selection:{sku:"little-hug",cardId:"encouragement"}})] ]);
+  const data=await (await handler(req(),preview)).json();
+  assert.deepEqual(new Set(data.records.map(row=>row.confirmations.recipient.link.path)),new Set(["/app/thinking-of-you.html","/app/anytime-hugs.html"]));
+  for (const row of data.records) {
+    assert.equal(row.confirmations.recipient.link.kind,"collection");
+    assert.match(row.confirmations.recipient.body.join(" "),/not a delivered or personalized card/);
+  }
 });

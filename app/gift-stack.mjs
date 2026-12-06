@@ -29,6 +29,13 @@ const shippingResult = get("shipping-result");
 const shippingAvailability = get("shipping-availability");
 const shippingCurrency = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
 let shippingRequest;
+const taxButton = get("tax-sample");
+const taxResult = get("tax-result");
+const taxAvailability = get("tax-availability");
+const sampleTaxPackages = new Set(["little-hug","wear-a-hug"]);
+const sampleTaxLocation = "New York, NY 10018";
+let taxRequest;
+const hasSampleTax = () => sampleTaxPackages.has(packageSelect.value) && hasSupplierMatch();
 
 function selectedOptions() {
   const pkg = selectedPackage();
@@ -66,6 +73,13 @@ function updateOptions() {
   shippingAvailability.hidden = Boolean(map);
   shippingAvailability.textContent = map ? "" : "Estimates are available for A Little HUG, Wear a HUG, and Warm HUG.";
   shippingResult.textContent = "";
+  taxRequest?.abort();
+  taxRequest = undefined;
+  const taxSupported = hasSampleTax();
+  taxButton.disabled = !taxSupported;
+  taxAvailability.hidden = taxSupported;
+  taxAvailability.textContent = taxSupported ? "" : "This tax sample is available for A Little HUG and Wear a HUG.";
+  taxResult.textContent = "";
 
   const supplier = get("supplier-match");
   supplier.replaceChildren();
@@ -158,6 +172,45 @@ shippingButton.addEventListener("click",async () => {
     if (shippingRequest === request) {
       shippingRequest = undefined;
       shippingButton.disabled = !hasSupplierMatch();
+    }
+  }
+});
+
+taxButton.addEventListener("click",async () => {
+  if (taxRequest || !hasSampleTax()) return;
+  const request = new AbortController();
+  taxRequest = request;
+  taxButton.disabled = true;
+  taxResult.textContent = "Checking Stripe Tax sandbox…";
+  const timeout = setTimeout(() => request.abort(),12000);
+  try {
+    const response = await fetch("/.netlify/functions/gift-stack-tax-sandbox",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({sku:packageSelect.value,region:"ny"}),
+      signal:request.signal,cache:"no-store",
+    });
+    const sample = await response.json();
+    if (taxRequest !== request) return;
+    if (["tax_settings_pending","sandbox_registration_missing","tax_scope_unavailable"].includes(sample?.status)) {
+      taxResult.textContent = "The Stripe Tax sandbox setup is pending. No sample tax amount is available yet.";
+      return;
+    }
+    if (!response.ok || sample?.status !== "sandbox_calculated" || sample.mode !== "stripe_tax_sandbox" ||
+        sample.sampleOnly !== true || sample.checkoutChanged !== false || sample.location !== sampleTaxLocation ||
+        sample.currency !== "usd" || ![sample.merchandiseCents,sample.shippingCents,sample.taxCents,sample.totalCents]
+          .every(amount => Number.isSafeInteger(amount) && amount >= 0) ||
+        sample.totalCents !== sample.merchandiseCents + sample.shippingCents + sample.taxCents) {
+      throw new Error("No verified sample tax result");
+    }
+    const money = cents => shippingCurrency.format(cents / 100);
+    taxResult.textContent = `Sample sales tax in ${sampleTaxLocation}: ${money(sample.taxCents)}. Test merchandise ${money(sample.merchandiseCents)} + test shipping ${money(sample.shippingCents)} + tax = ${money(sample.totalCents)}. Not a checkout total.`;
+  } catch {
+    if (taxRequest === request) taxResult.textContent = "Stripe Tax couldn’t return a verified sample. No tax amount is shown. Try again in a moment.";
+  } finally {
+    clearTimeout(timeout);
+    if (taxRequest === request) {
+      taxRequest = undefined;
+      taxButton.disabled = !hasSampleTax();
     }
   }
 });

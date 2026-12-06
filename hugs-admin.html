@@ -1095,6 +1095,7 @@
       <div class="record-card" style="margin-top:16px" aria-labelledby="giftStackRehearsalHeading">
         <div class="record-id">STRIPE SANDBOX · READ ONLY</div>
         <h3 id="giftStackRehearsalHeading">Fulfillment Rehearsal Log</h3>
+        <p>Open either message draft to check the sender and recipient confirmations. Nothing is actually sent.</p>
         <p>These are records made after verified Stripe test payments. No merchandise was submitted to Printful, no card or confirmation was sent, and no package was shipped. Only this preview’s records appear here.</p>
         <button type="button" class="secondary-button" id="giftStackRehearsalRefresh">Load sandbox rehearsals</button>
         <p id="giftStackRehearsalStatus" role="status" aria-live="polite"></p>
@@ -4851,6 +4852,34 @@ g("giftStackAdminRun").addEventListener("click", async () => {
 });
 
 
+function appendGiftConfirmationDraft(parent, audience, draft){
+  if (draft?.state !== "not_sent" || typeof draft.subject !== "string" ||
+      !Array.isArray(draft.body) || !draft.body.every(line=>typeof line==="string")) return;
+  const disclosure = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = audience + " confirmation draft · Not sent";
+  disclosure.append(summary);
+  giftStackAdminLine(disclosure,"Subject:",draft.subject);
+  for (const line of draft.body) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = line;
+    disclosure.append(paragraph);
+  }
+  const allowed = new Map([
+    ["/app/winter-hug.html","card"],["/app/thinking-of-you.html","collection"],["/app/anytime-hugs.html","collection"]
+  ]);
+  if (audience === "Recipient" && allowed.get(draft.link?.path) === draft.link?.kind &&
+      allowed.has(draft.link?.path) && typeof draft.link.label === "string") {
+    const link = document.createElement("a");
+    link.href=draft.link.path;
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent=draft.link.label;
+    disclosure.append(link);
+  }
+  parent.append(disclosure);
+}
+
 const giftStackBundleLabels = {
   "little-hug":"A Little HUG","wear-a-hug":"Wear a HUG","carry-a-hug":"Carry a HUG",
   "warm-hug":"Warm HUG","comfort-hug":"Comfort HUG","ultimate-hug":"Ultimate HUG","tumbler-hug":"Tumbler HUG"
@@ -4884,6 +4913,8 @@ g("giftStackRehearsalRefresh").addEventListener("click", async () => {
       giftStackAdminLine(card,"Supplier:", "Printful · not submitted");
       const timestamp = Date.parse(record.createdAt);
       if (Number.isFinite(timestamp)) giftStackAdminLine(card,"Recorded:",new Date(timestamp).toLocaleString());
+      appendGiftConfirmationDraft(card,"Sender",record.confirmations?.sender);
+      appendGiftConfirmationDraft(card,"Recipient",record.confirmations?.recipient);
       view.append(card);
     }
     status.textContent = data.records.length ?
