@@ -1,12 +1,12 @@
 // Server-only supplier credential probe. No order, product, or shipment writes.
 const TTL_MS = 60_000;
 function result(statusCode, data, extraHeaders = {}) {
-  return {statusCode, headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...extraHeaders},body:JSON.stringify(data)};
+  return Response.json(data,{status:statusCode,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extraHeaders}});
 }
 function state(status) {
   return ({401:"token_rejected",403:"access_denied",404:"store_unavailable",429:"rate_limited"})[status] || "not_verified";
 }
-function makeHandler({env=process.env,request=fetch,now=Date.now}={}) {
+export function makeHandler({env=process.env,request=fetch,now=Date.now}={}) {
   let cached, pending;
   async function read(url, token, extra={}, validate) {
     if (!token?.trim()) return "not_configured";
@@ -30,8 +30,8 @@ function makeHandler({env=process.env,request=fetch,now=Date.now}={}) {
     ]);
     return {ok:printful==="connected"&&printify==="connected",printful,printify,salesEnabled:false};
   }
-  return async (event) => {
-    if (event.httpMethod !== "GET") return result(405,{ok:false},{Allow:"GET"});
+  return async (request) => {
+    if (request.method !== "GET") return result(405,{ok:false},{Allow:"GET"});
     if (!cached || now() - cached.time >= TTL_MS) {
       pending ??= probe().then(data=>{cached={time:now(),data};return data;}).finally(()=>{pending=undefined;});
       await pending;
@@ -39,12 +39,11 @@ function makeHandler({env=process.env,request=fetch,now=Date.now}={}) {
     return result(cached.data.ok?200:503,cached.data);
   }
 }
-exports.makeHandler=makeHandler;
 const check=makeHandler();
-exports.handler=async event=>{
+export default async (request,context)=>{
   let url;
-  try { url=new URL(event.rawUrl); } catch {}
+  try { url=new URL(request.url); } catch {}
   if(!url || url.protocol!=="https:" || !/^deploy-preview-[1-9][0-9]*--hugslinks-web-build\.netlify\.app$/.test(url.hostname))
     return result(404,{ok:false});
-  return check(event);
+  return check(request);
 };

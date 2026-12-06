@@ -1,4 +1,4 @@
-import { configuration, json, boundedBody, stripeClient, classifyEvent, LIVE_MODES_BLOCKED } from './_gift-stack-stripe.mjs';
+import { configuration, json, boundedBody, stripeClient, classifyEvent, LIVE_MODES_BLOCKED } from './_gift-stack/stripe.mjs';
 
 export function makeWebhook({env=process.env, client=stripeClient}={}) {
   return async (req,context) => {
