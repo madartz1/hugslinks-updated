@@ -17,7 +17,7 @@ export default async request=>{
   !timingSafeEqual(digest(request.headers.get('authorization')||''),digest('Bearer '+key)))return reply({ok:false},404);
  try{
   if(url.searchParams.get('check')==='approved-owner-inbox'){
-   if(process.env.CONTEXT!=='deploy-preview'||Date.now()>=Date.parse('2026-12-07T08:00:00Z'))return reply({ok:false},404);
+   if(!process.env.HUGS_VIP_PR82_DATABASE_URL||Date.now()>=Date.parse('2026-12-07T08:00:00Z'))return reply({ok:false},404);
    const to=(request.headers.get('x-vip-test-recipient')||'').trim().toLowerCase();
    if(digest(to).toString('hex')!=='837a1b2d7f6586eafff1ee69c2f4e61c1bbc078a81429aa81f95a54f23e08ae7')return reply({ok:false},404);
    const e=process.env;
