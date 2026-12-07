@@ -4,6 +4,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import { makeCheckout } from '../netlify/functions/gift-stack-stripe-checkout.mjs';
 import { makeWebhook } from '../netlify/functions/gift-stack-stripe-webhook.mjs';
 import { makeAdminGiftRehearsals } from '../netlify/functions/admin-gift-stack-rehearsals.mjs';
+import { openRecipientCapability } from '../netlify/functions/_gift-stack/recipient-preview.mjs';
 import { SITE_ID,quote,rehearsalPrefix } from '../netlify/functions/_gift-stack/stripe.mjs';
 
 const origin='https://deploy-preview-80--hugslinks-web-build.netlify.app';
@@ -139,14 +140,26 @@ test('capture is owner-only, Warm/Winter only, and absent for historical records
   assert.equal(records.size,2);
   assert.equal([...records.values()].filter(row=>row.confirmationSink).length,1);
   const prefix=rehearsalPrefix(origin);
+  let clock=2000;
   const admin=makeAdminGiftRehearsals({open:async()=>({store:store(),prefix}),
-    token:()=> 'mock-owner-token',loadTracking:async()=>()=>null});
+    token:()=> 'mock-owner-token',loadTracking:async()=>()=>null,env,now:()=>clock});
   const adminCtx={site:{id:SITE_ID},deploy:{context:'deploy-preview'}};
   assert.equal((await admin(new Request(origin+'/admin'),adminCtx)).status,401);
   const adminRequest=()=>new Request(origin+'/admin',{headers:{authorization:'Bearer mock-owner-token'}});
   const {records:projected}=await (await admin(adminRequest(),adminCtx)).json();
   assert.equal(projected.find(row=>row.packageId==='warm-hug').confirmationMode,'sandbox_no_network');
-  assert.equal(projected.find(row=>row.packageId==='warm-hug').confirmations.recipient.link.kind,'card');
+  const recipient=projected.find(row=>row.packageId==='warm-hug').confirmations.recipient;
+  assert.equal(recipient.link.kind,'private-card');
+  const link=new URL(recipient.link.path,origin);
+  assert.equal(link.pathname,'/app/gift-stack-recipient.html');
+  assert.equal(link.search,'');
+  const fragment=new URLSearchParams(link.hash.slice(1)).get('gift');
+  const decoded=openRecipientCapability({origin,webhookSecret:env.GIFT_STRIPE_SANDBOX_WEBHOOK_SECRET},fragment,clock);
+  assert(records.has(decoded.blobKey));
+  assert(!JSON.stringify([...records.values()]).includes(fragment));
+  clock=1000+24*60*60*1000;
+  const expired=(await (await admin(adminRequest(),adminCtx)).json()).records.find(row=>row.packageId==='warm-hug');
+  assert(!Object.hasOwn(expired.confirmations.recipient,'link'));
   assert(!Object.hasOwn(projected.find(row=>row.packageId==='little-hug'),'confirmationMode'));
   delete [...records.values()].find(row=>row.selection.sku==='warm-hug').confirmationSink;
   const {records:legacy}=await (await admin(adminRequest(),adminCtx)).json();

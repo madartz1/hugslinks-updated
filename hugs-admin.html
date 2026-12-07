@@ -4868,12 +4868,14 @@ function appendGiftConfirmationDraft(parent, audience, draft, captured){
   const allowed = new Map([
     ["/app/winter-hug.html","card"],["/app/thinking-of-you.html","collection"],["/app/anytime-hugs.html","collection"]
   ]);
-  if (audience === "Recipient" && allowed.get(draft.link?.path) === draft.link?.kind &&
-      allowed.has(draft.link?.path) && typeof draft.link.label === "string") {
+  const publicSample=allowed.has(draft.link?.path) && allowed.get(draft.link?.path)===draft.link?.kind;
+  const privateTest=captured && draft.link?.kind==="private-card" &&
+    typeof draft.link?.path==="string" && /^\/app\/gift-stack-recipient\.html#gift=[A-Za-z0-9_-]{92}$/.test(draft.link.path);
+  if (audience==="Recipient" && (publicSample || privateTest) && typeof draft.link.label==="string") {
     const link = document.createElement("a");
     link.href=draft.link.path;
     link.target="_blank";
-    link.rel="noopener";
+    link.rel="noopener noreferrer";
     link.textContent=draft.link.label;
     disclosure.append(link);
   }

@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { confirmationDrafts, readConfirmationSink } from "./_gift-stack/confirmation-preview.mjs";
+import { configuration } from "./_gift-stack/stripe.mjs";
+import { issueRecipientPreview } from "./_gift-stack/recipient-preview.mjs";
 
 const SITE_ID = "87e6d732-ba69-413e-a912-35550c6e5106";
 const PREVIEW_HOST = /^deploy-preview-[1-9][0-9]*--hugslinks-web-build\.netlify\.app$/;
@@ -48,7 +50,7 @@ function verifiedPreview(req, context) {
   const url = new URL(req.url);
   return url.protocol === "https:" && !url.port && PREVIEW_HOST.test(url.hostname) ? url.origin : null;
 }
-function projectRecord(record, origin) {
+function projectRecord(record, origin, key, config, now) {
   if (record?.schema !== 1 || record.previewOrigin !== origin ||
       typeof record.reference !== "string" || !/^DEMO-[A-F0-9]{12}$/.test(record.reference) ||
       record.status !== "draft_rehearsed_not_submitted" || record.supplier !== "printful" ||
@@ -65,10 +67,25 @@ function projectRecord(record, origin) {
     createdAt:record.createdAt, status:"not_submitted", supplier:"printful"
   };
   const captured = readConfirmationSink(record);
-  return {...safe, confirmations:captured?.messages ?? confirmationDrafts(safe),
-    ...(captured ? { confirmationMode:captured.mode } : {})};
+  if (!captured) return {...safe, confirmations:confirmationDrafts(safe)};
+  const { recipient, sender } = captured.messages;
+  const capability = issueRecipientPreview(config,key,record,now);
+  const recipientMessage = {
+    state:recipient.state, subject:recipient.subject,
+    body:[
+      "A Winter HUG for You is ready to preview.",
+      capability ? "The owner-only button opens the private test card. The link expires 24 hours after the test order." :
+        "The private test-card link is expired or unavailable. Run a new sandbox checkout to test it again.",
+      "This test message was not sent. No physical gift is on its way."
+    ],
+    ...(capability ? {link:{
+      path:"/app/gift-stack-recipient.html#gift="+capability.fragment,
+      kind:"private-card",label:"Open the private test Winter HUG"
+    }} : {})
+  };
+  return {...safe, confirmationMode:captured.mode, confirmations:{ sender, recipient:recipientMessage }};
 }
-async function listRecords(store, prefix, origin) {
+async function listRecords(store, prefix, origin, config, now) {
   const keys = new Set();
   let scanLimited = false;
   pages: for await (const page of store.list({ prefix, paginate:true })) {
@@ -86,9 +103,10 @@ async function listRecords(store, prefix, origin) {
   const candidates = [...keys];
   const records = [];
   for (let i=0;i<candidates.length;i+=10) {
-    const rows = await Promise.all(candidates.slice(i,i+10).map(key => store.get(key,{type:"json",consistency:"strong"})));
-    for (const row of rows) {
-      const projected = projectRecord(row, origin);
+    const batch=candidates.slice(i,i+10);
+    const rows=await Promise.all(batch.map(key=>store.get(key,{type:"json",consistency:"strong"})));
+    for (const [index,row] of rows.entries()) {
+      const projected=projectRecord(row,origin,batch[index],config,now);
       if (projected) records.push(projected);
     }
   }
@@ -100,7 +118,7 @@ async function openPreviewStore(origin) {
   return { prefix:rehearsalPrefix(origin), store:await rehearsalStore() };
 }
 
-export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () => process.env.HUGS_ADMIN_TOKEN, loadTracking = previewTracking } = {}) {
+export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () => process.env.HUGS_ADMIN_TOKEN, loadTracking = previewTracking, env = process.env, now = Date.now } = {}) {
   return async (req, context) => {
     const origin = verifiedPreview(req, context);
     if (!origin) return json(404,{ok:false,error:"Gift rehearsals are available only in a deploy preview."});
@@ -108,7 +126,7 @@ export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () =>
     if (req.method !== "GET") return json(405,{ok:false,error:"Method not allowed."},{"Allow":"GET"});
     try {
       const { store, prefix } = await open(origin);
-      const result = await listRecords(store,prefix,origin);
+      const result = await listRecords(store,prefix,origin,configuration(req,context,env),now());
       const tracking = result.records.length ? projectTracking(await loadTracking()) : null;
       return json(200,{ok:true,mode:"stripe_sandbox_rehearsal",...result,tracking});
     } catch {
