@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sessionFor,makeHandler} from '../netlify/functions/_shared/hugs-card-links.mjs';
 import {makeMemberCardHandler} from '../netlify/functions/member-card.mjs';
-import {drainVipMail,membershipMail} from '../netlify/functions/_shared/vip-membership-mail.mjs';
+import {drainVipMail,membershipMail,vipMailEnabled} from '../netlify/functions/_shared/vip-membership-mail.mjs';
 const secret='test-only-auth-secret-is-never-a-real-key';
 const origin='https://deploy-preview-82--hugslinks-web-build.netlify.app';
 const owner='founding-preview@example.invalid',other='not-a-founder@example.invalid';
@@ -59,4 +59,13 @@ test('confirmation includes private My Cards entry but no access token and retri
 test('after canonical cutover a stale legacy blob cannot revive an inactive credential',async()=>{
  const token='b'.repeat(48),handler=makeMemberCardHandler({secret,cutoverOpen:async()=>true,findByToken:async()=>null,legacyToken:async()=>{throw Error('should not be consulted');}});
  assert.equal((await handler(new Request(origin+'/.netlify/functions/member-card?token='+token))).status,404);
+});
+
+test('mail opt-in works without build-only CONTEXT, rejecting preview and wrong site',()=>{
+ const production={SITE_ID:'87e6d732-ba69-413e-a912-35550c6e5106',HUGS_VIP_EMAIL_ENABLED:'1'};
+ assert.equal(vipMailEnabled(production),true);
+ assert.equal(vipMailEnabled({...production,HUGS_VIP_EMAIL_ENABLED:undefined}),false);
+ assert.equal(vipMailEnabled({...production,HUGS_VIP_PR82_DATABASE_URL:'fixture'}),false);
+ assert.equal(vipMailEnabled({...production,CONTEXT:'deploy-preview'}),false);
+ assert.equal(vipMailEnabled({...production,SITE_ID:'other-site'}),false);
 });

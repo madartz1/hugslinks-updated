@@ -1,5 +1,5 @@
 import {neon} from '@neondatabase/serverless';
-import {drainVipMail,membershipMailQueue} from './_shared/vip-membership-mail.mjs';
+import {drainVipMail,membershipMailQueue,vipMailEnabled} from './_shared/vip-membership-mail.mjs';
 
 export const config={schedule:'*/5 * * * *'};
 export default async function(){
@@ -7,7 +7,7 @@ export default async function(){
  const db=e.HUGS_VIP_DATABASE_URL,key=e.HUGS_CARDS_RESEND_API_KEY||e.HL_STUDIO_RESEND_API_KEY||e.RESEND_API_KEY;
  const from=e.HUGS_MEMBER_FROM_EMAIL||e.HUGS_CARDS_EMAIL_FROM||e.HL_STUDIO_EMAIL_FROM;
  // Deploy previews must never email customers, even when inherited variables exist.
- if(e.CONTEXT!=='production'||e.HUGS_VIP_EMAIL_ENABLED!=='1'||!db||!key||!from)return new Response(null,{status:204});
+ if(!vipMailEnabled(e)||!db||!key||!from)return new Response(null,{status:204});
  try{
   await drainVipMail(membershipMailQueue(neon(db)),async(to,content,idempotencyKey)=>{
    const result=await fetch('https://api.resend.com/emails',{

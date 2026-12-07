@@ -1,3 +1,5 @@
+// CONTEXT is build-only on Netlify. Configure the opt-in and DB for Production/Functions only.
+export const vipMailEnabled=e=>e.SITE_ID==='87e6d732-ba69-413e-a912-35550c6e5106'&&e.HUGS_VIP_EMAIL_ENABLED==='1'&&!e.HUGS_VIP_PR82_DATABASE_URL&&(!e.CONTEXT||e.CONTEXT==='production');
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 export function membershipMail(number){
  if(!Number.isInteger(number)||number<1||number>3333)throw Error('Invalid member number');
