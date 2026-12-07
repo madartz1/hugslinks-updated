@@ -867,6 +867,7 @@
       <button class="tab-button" data-tab="motionCards" type="button">Motion Cards</button>
       <button class="tab-button" data-tab="projectManager" type="button">Projects</button>
       <button class="tab-button" data-tab="storeManager" type="button">Store</button>
+      <button class="tab-button" data-tab="giftStack" type="button">Gift Orders Preview</button>
       <button class="tab-button" data-tab="reviewsManager" type="button">Reviews</button>
       <button class="tab-button" data-tab="membersManager" type="button">Members</button>
       <button
@@ -1066,6 +1067,41 @@
       <div class="owner-record-list" id="ownerMemberList"></div>
     </section>
 
+
+    <section class="admin-section" id="giftStackSection" aria-labelledby="giftStackHeading">
+      <div class="record-card">
+        <div class="owner-section-heading">
+          <div>
+            <div class="record-id">SIMULATION ONLY · NO LIVE ORDERS</div>
+            <h3 id="giftStackHeading">Gift Orders Preview</h3>
+            <p>Run a sample order to review the payment, card delivery, fulfillment and tracking stages. This uses fictional data and does not send confirmations, charge a card, or place a supplier order.</p>
+          </div>
+          <a class="secondary-button" href="/gift-packages.html" target="_blank" rel="noopener">Open Gift Packages</a>
+        </div>
+        <p>No customer records are shown or stored here. Live order management is not enabled.</p>
+        <div class="field">
+          <label for="giftStackAdminScenario">Sample outcome</label>
+          <select id="giftStackAdminScenario">
+            <option value="success">Payment, card delivery and shipment succeed</option>
+            <option value="payment-declined">Payment is declined</option>
+            <option value="supplier-unavailable">Supplier is unavailable</option>
+          </select>
+        </div>
+        <button type="button" class="primary-button" id="giftStackAdminRun">Run sample order</button>
+
+        <p id="giftStackAdminStatus" role="status" aria-live="polite"></p>
+        <div id="giftStackAdminOrder" aria-labelledby="giftStackHeading"></div>
+      </div>
+      <div class="record-card" style="margin-top:16px" aria-labelledby="giftStackRehearsalHeading">
+        <div class="record-id">STRIPE SANDBOX · READ ONLY</div>
+        <h3 id="giftStackRehearsalHeading">Fulfillment Rehearsal Log</h3>
+        <p>Open either message draft to check the sender and recipient confirmations. Nothing is actually sent.</p>
+        <p>These are records made after verified Stripe test payments. No merchandise was submitted to Printful, no card or confirmation was sent, and no package was shipped. Only this preview’s records appear here.</p>
+        <button type="button" class="secondary-button" id="giftStackRehearsalRefresh">Load sandbox rehearsals</button>
+        <p id="giftStackRehearsalStatus" role="status" aria-live="polite"></p>
+        <div id="giftStackRehearsalList" class="owner-record-list" aria-labelledby="giftStackRehearsalHeading"></div>
+      </div>
+    </section>
 
     <section class="admin-section" id="birthdaySendSection">
       <div class="record-card">
@@ -2039,6 +2075,7 @@ tokenInput.addEventListener(
 
 function lockAdmin(){
 
+  clearGiftStackAdminPreview();
   adminToken = "";
 
   requestRecords = [];
@@ -4721,6 +4758,7 @@ window.addEventListener(
   "pagehide",
   () => {
 
+    clearGiftStackAdminPreview();
     adminToken =
       "";
 
@@ -4740,6 +4778,207 @@ window.addEventListener(
 
 
 const g=id=>document.getElementById(id);
+
+let giftStackAdminRequest = null;
+let giftStackRehearsalRequest = null;
+function clearGiftStackAdminPreview(){
+  giftStackAdminRequest?.abort();
+  giftStackAdminRequest = null;
+  g("giftStackAdminStatus").textContent = "";
+  g("giftStackAdminOrder").replaceChildren();
+  g("giftStackAdminRun").disabled = false;
+  g("giftStackAdminScenario").disabled = false;
+  giftStackRehearsalRequest?.abort();
+  giftStackRehearsalRequest = null;
+  g("giftStackRehearsalStatus").textContent = "";
+  g("giftStackRehearsalList").replaceChildren();
+  g("giftStackRehearsalRefresh").disabled = false;
+}
+const giftStackAdminLabels = {
+  simulated_shipped:"Shipment simulated", payment_declined:"Payment declined",
+  fulfillment_exception:"Supplier unavailable", simulated:"Simulated", not_sent:"Not sent"
+};
+function giftStackAdminLine(parent, label, value){
+  const line = document.createElement("p");
+  const term = document.createElement("strong");
+  term.textContent = label;
+  line.append(term, document.createTextNode(" " + value));
+  parent.append(line);
+}
+g("giftStackAdminRun").addEventListener("click", async () => {
+  if (!adminToken || dashboard.style.display !== "block" || giftStackAdminRequest) return;
+  const view = g("giftStackAdminOrder"), status = g("giftStackAdminStatus");
+  const run = g("giftStackAdminRun"), scenario = g("giftStackAdminScenario");
+  const request = new AbortController();
+  giftStackAdminRequest = request;
+  view.replaceChildren();
+  run.disabled = scenario.disabled = true;
+  status.textContent = "Running sample order…";
+  try {
+    const response = await fetch("/.netlify/functions/gift-stack-preview", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      credentials:"omit", cache:"no-store", signal:request.signal,
+      body:JSON.stringify({packageId:"little-hug",cardId:"winter-hug",scenario:scenario.value})
+    });
+    if (response.status === 404) throw Error("Sample orders are available in the Netlify deploy preview only.");
+    if (!response.ok) throw Error("Could not run a sample order. Try again.");
+    const data = await response.json();
+    if (request.signal.aborted || !adminToken || dashboard.style.display !== "block") return;
+    if (!data.ok || data.mode !== "simulation" || data.testOnly !== true || !Array.isArray(data.order?.stages)) {
+      throw Error("No simulated result received.");
+    }
+    const {order,confirmations} = data;
+    giftStackAdminLine(view,"Sample order:",order.id);
+    giftStackAdminLine(view,"Result:",giftStackAdminLabels[order.status] || "Simulated");
+    const stages = document.createElement("ol");
+    for (const stage of order.stages) {
+      const item = document.createElement("li");
+      item.textContent = stage.label + ": " + (giftStackAdminLabels[stage.status] || String(stage.status || "").replaceAll("_"," "));
+      stages.append(item);
+    }
+    view.append(stages);
+    giftStackAdminLine(view,"Sender confirmation:",giftStackAdminLabels[confirmations?.sender] || "Not sent");
+    giftStackAdminLine(view,"Recipient confirmation:",giftStackAdminLabels[confirmations?.recipient] || "Not sent");
+    if (order.tracking?.reference) giftStackAdminLine(view,"Sample tracking reference:",order.tracking.reference);
+    status.textContent = "Simulation complete. No payment, email or shipment occurred.";
+  } catch (error) {
+    if (!request.signal.aborted) status.textContent = error.message;
+  } finally {
+    if (giftStackAdminRequest === request) {
+      giftStackAdminRequest = null;
+      run.disabled = scenario.disabled = false;
+    }
+  }
+});
+
+
+function appendGiftConfirmationDraft(parent, audience, draft, captured){
+  if (draft?.state !== "not_sent" || typeof draft.subject !== "string" ||
+      !Array.isArray(draft.body) || !draft.body.every(line=>typeof line==="string")) return;
+  const disclosure = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = audience + (captured ? " sandbox confirmation · Not sent" : " confirmation draft · Not sent");
+  disclosure.append(summary);
+  giftStackAdminLine(disclosure,"Subject:",draft.subject);
+  for (const line of draft.body) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = line;
+    disclosure.append(paragraph);
+  }
+  const allowed = new Map([
+    ["/app/winter-hug.html","card"],["/app/thinking-of-you.html","collection"],["/app/anytime-hugs.html","collection"]
+  ]);
+  const publicSample=allowed.has(draft.link?.path) && allowed.get(draft.link?.path)===draft.link?.kind;
+  const privateTest=captured && draft.link?.kind==="private-card" &&
+    typeof draft.link?.path==="string" && /^\/app\/gift-stack-recipient\.html#gift=[A-Za-z0-9_-]{92}$/.test(draft.link.path);
+  if (audience==="Recipient" && (publicSample || privateTest) && typeof draft.link.label==="string") {
+    const link = document.createElement("a");
+    link.href=draft.link.path;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent=draft.link.label;
+    disclosure.append(link);
+  }
+  parent.append(disclosure);
+}
+
+const giftTrackingScenarios = {
+  normal:"Normal shipment sequence", duplicate:"Duplicate shipment update",
+  "out-of-order":"Late shipping update", malformed:"Invalid shipment updates"
+};
+const giftTrackingStates = {
+  demo_waiting:"Waiting for shipment", demo_shipped:"Shipped", demo_delivered:"Delivered"
+};
+const giftTrackingEvents = {
+  shipment_sent:"Shipment sent", shipment_delivered:"Shipment delivered", invalid_event:"Invalid event"
+};
+const giftTrackingOutcomes = {
+  applied:"applied", duplicate_ignored:"duplicate ignored",
+  out_of_order_ignored:"late update ignored", malformed_rejected:"malformed update rejected",
+  signature_rejected:"invalid signature rejected"
+};
+function appendGiftTrackingRehearsal(parent, tracking){
+  if (tracking?.mode!=="simulation" || tracking.realShipment!==false ||
+      !Array.isArray(tracking.scenarios) || !tracking.scenarios.length) return;
+  const disclosure=document.createElement("details");
+  const summary=document.createElement("summary");
+  summary.textContent="Sample shipment tracking · No shipment";
+  const explanation=document.createElement("p");
+  explanation.textContent="Fixed test events show how tracking would behave. They are not tracking updates for this rehearsal order. No supplier was contacted and no package was shipped.";
+  disclosure.append(summary,explanation);
+  for (const scenario of tracking.scenarios) {
+    const label=giftTrackingScenarios[scenario.scenario];
+    const state=giftTrackingStates[scenario.finalStatus];
+    if (!label || !state || !Array.isArray(scenario.events)) continue;
+    const heading=document.createElement("h5");
+    heading.textContent=label;
+    const timeline=document.createElement("ol");
+    for (const event of scenario.events) {
+      const item=document.createElement("li");
+      const eventName=giftTrackingEvents[event.type], outcome=giftTrackingOutcomes[event.outcome], current=giftTrackingStates[event.status];
+      if (!eventName || !outcome || !current) continue;
+      item.textContent=eventName+" ("+outcome+") → "+current;
+      timeline.append(item);
+    }
+    disclosure.append(heading,timeline);
+    giftStackAdminLine(disclosure,"Final sample status:",state);
+  }
+  parent.append(disclosure);
+}
+
+const giftStackBundleLabels = {
+  "little-hug":"A Little HUG","wear-a-hug":"Wear a HUG","carry-a-hug":"Carry a HUG",
+  "warm-hug":"Warm HUG","comfort-hug":"Comfort HUG","ultimate-hug":"Ultimate HUG","tumbler-hug":"Tumbler HUG"
+};
+const giftStackCardLabels = {
+  "winter-hug":"Winter HUG","thinking-of-you":"Thinking of You","encouragement":"Encouragement"
+};
+g("giftStackRehearsalRefresh").addEventListener("click", async () => {
+  if (!adminToken || dashboard.style.display !== "block" || giftStackRehearsalRequest) return;
+  const request = new AbortController();
+  giftStackRehearsalRequest = request;
+  const view=g("giftStackRehearsalList"), status=g("giftStackRehearsalStatus"), button=g("giftStackRehearsalRefresh");
+  view.replaceChildren();
+  button.disabled = true;
+  status.textContent = "Loading sandbox rehearsals…";
+  try {
+    const data = await adminFetch("/.netlify/functions/admin-gift-stack-rehearsals", {
+      method:"GET", cache:"no-store", credentials:"omit", signal:request.signal
+    });
+    if (request.signal.aborted || !adminToken || dashboard.style.display !== "block") return;
+    if (data.mode !== "stripe_sandbox_rehearsal" || !Array.isArray(data.records)) {
+      throw Error("No sandbox rehearsal log received.");
+    }
+    for (const record of data.records) {
+      const card=document.createElement("article");
+      card.className="record-card";
+      const title=document.createElement("h4");
+      title.textContent=record.reference+" · "+(giftStackBundleLabels[record.packageId] || "Gift package");
+      card.append(title);
+      giftStackAdminLine(card,"Card:",giftStackCardLabels[record.cardId] || "HUGS Card");
+      giftStackAdminLine(card,"Supplier:", "Printful · not submitted");
+      const timestamp = Date.parse(record.createdAt);
+      if (Number.isFinite(timestamp)) giftStackAdminLine(card,"Recorded:",new Date(timestamp).toLocaleString());
+
+      const captured=record.confirmationMode==="sandbox_no_network";
+      if (captured) giftStackAdminLine(card,"Test outbox:","2 messages captured automatically. None sent.");
+      appendGiftConfirmationDraft(card,"Sender",record.confirmations?.sender,captured);
+      appendGiftConfirmationDraft(card,"Recipient",record.confirmations?.recipient,captured);
+      appendGiftTrackingRehearsal(card,data.tracking);
+      view.append(card);
+    }
+    status.textContent = data.records.length ?
+      data.records.length + (data.records.length === 1 ? " sandbox rehearsal shown." : " sandbox rehearsals shown.") +
+        (data.limited ? " Results are limited." : "") : "No Stripe sandbox rehearsals recorded for this preview yet.";
+  } catch (error) {
+    if (!request.signal.aborted) status.textContent = error.message;
+  } finally {
+    if (giftStackRehearsalRequest === request) {
+      giftStackRehearsalRequest = null;
+      button.disabled = false;
+    }
+  }
+});
 
 try { sessionStorage.removeItem("hugslinks-owner-card-test"); } catch {}
 g("launchCardTest").addEventListener("submit", async event => {

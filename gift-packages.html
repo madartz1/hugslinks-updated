@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gift Packages | HUGSLinks</title>
+<link rel="stylesheet" href="/app/gift-stack.css">
+<script type="module" src="/app/gift-stack.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to gift packages</a>
+
+<header class="top"><div><a class="brand" href="/">HUGS<span>Links</span></a><a class="menu" href="/app/">Card menu</a></div></header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="heading">
+<div class="label">WINTER COMFORT COLLECTION</div>
+<h1 id="heading">A little warmth.<br>A gift to keep.</h1>
+<p>Explore how a digital HUG can pair with a matching gift. Start with Warm HUG to see the most thoroughly tested package.</p>
+<a class="primary" href="#packages">Explore gift packages</a>
+</section>
+<aside class="notice" aria-label="Preview mode"><strong>Test preview only</strong> Nothing is for sale here. No live payments or production orders. Printful made the mug and white T-shirt mockups; the other images are concepts. No physical samples have been printed.</aside>
+<section id="packages" aria-labelledby="packages-heading">
+<div class="section-heading"><div><div class="label">WINTER COMFORT TESTS</div><h2 id="packages-heading">Gift packages</h2></div></div>
+<div id="package-list" class="package-groups">
+  <section aria-labelledby="featured-gift-heading">
+    <h3 id="featured-gift-heading">Start here</h3>
+    <div id="featured-gift-list"></div>
+  </section>
+  <section aria-labelledby="supplier-gift-heading">
+    <h3 id="supplier-gift-heading">Verified Printful items</h3>
+    <p class="hint">These single-item packages use verified supplier variants and mockups. Their sandbox checkouts are available for testing; neither has been independently verified through the private card, test-email, and supplier-draft steps.</p>
+    <div class="packages" id="supplier-gift-list"></div>
+  </section>
+  <section aria-labelledby="concept-gift-heading">
+    <h3 id="concept-gift-heading">Gift concepts</h3>
+    <p class="hint">These four packages aren't mapped to a complete set of supplier products and don't have Stripe checkout. You can still explore them in the no-charge simulation.</p>
+    <div class="packages" id="concept-gift-list"></div>
+  </section>
+</div>
+<noscript><p>Enable JavaScript to explore the gift packages and run a no-charge checkout preview.</p></noscript>
+</section>
+<section class="builder" id="test-order" aria-labelledby="builder-heading">
+<div class="label">NO-CHARGE DEMO</div><h2 id="builder-heading" tabindex="-1">Build a gift</h2>
+<p>Use only the built-in demo details. Please don’t enter actual names, email addresses, shipping addresses, or payment details. Running the preview checkout does not send email or place a Printful order.</p>
+<form id="gift-form">
+<div class="fields">
+<label>Gift package<select name="packageId" id="packageId" required></select></label>
+<label>Digital card<select name="cardId" id="cardId" required><option value="winter-hug">A Winter HUG for You</option><option value="thinking-of-you">Thinking of You</option><option value="encouragement">A HUG of Encouragement</option></select></label>
+<label id="apparel-size" hidden><span id="size-label">Apparel size</span><select name="size" id="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>2XL</option></select></label>
+
+<label id="phone-model" hidden>Phone model (demo options)<select name="phoneModel" id="phoneModel"><option value="iphone-15">iPhone 15</option><option value="iphone-16">iPhone 16</option><option value="iphone-16-pro">iPhone 16 Pro</option></select></label>
+<label>Test scenario<select id="scenario" name="scenario"><option value="success">Successful test order</option><option value="payment-declined">Payment declined</option><option value="supplier-unavailable">Supplier temporarily unavailable</option></select></label>
+</div>
+<p id="supplier-match" class="hint" aria-live="polite"></p>
+<p class="card-link"><a id="chosen-card-link" href="/app/winter-hug.html">Preview the selected digital card</a></p>
+<section class="shipping-preview" aria-labelledby="shipping-preview-heading">
+<h3 id="shipping-preview-heading">Preview Printful shipping</h3>
+<p id="shipping-preview-note" class="hint">The estimate uses a sample destination in New York, NY 10001. No address, payment, or order is required. The Stripe sandbox uses separate test totals.</p>
+<button class="choose" type="button" id="shipping-quote" aria-describedby="shipping-preview-note shipping-availability" disabled>Get shipping estimate</button>
+<p id="shipping-availability" class="hint" hidden></p>
+<p id="shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
+<p id="warm-shipping-jump" class="hint" hidden><a href="#warm-shipping-preview">Try another sample destination for Warm HUG</a></p>
+</section>
+<section class="shipping-preview" aria-labelledby="tax-preview-heading">
+<h3 id="tax-preview-heading">Preview retail sales tax</h3>
+<p id="tax-preview-note" class="hint">Stripe Tax sandbox sample for New York, NY 10018. It uses test merchandise and shipping amounts, not your Printful costs or checkout total. No address, payment, or order is required.</p>
+<button class="choose" type="button" id="tax-sample" aria-describedby="tax-preview-note tax-availability" disabled>Check sample retail tax</button>
+<p id="tax-availability" class="hint" hidden></p>
+<p id="tax-result" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
+</form>
+<p id="test-status" role="status" aria-live="polite"></p>
+<section id="automatic-handoff-proof" class="notice handoff-proof" aria-labelledby="automatic-handoff-heading" hidden>
+<h3 id="automatic-handoff-heading">Automatic handoff verified in sandbox</h3>
+<ol>
+<li>Stripe sandbox payment verified.</li>
+<li>Exactly one simulated supplier order recorded: <code id="automatic-handoff-order"></code></li>
+<li>Synthetic tracking linked to that order: <code id="automatic-handoff-tracking"></code></li>
+</ol>
+<p class="hint">This test did not contact a supplier, ship a package, or send an email. The tracking reference is for the sandbox only.</p>
+</section>
+<div id="recipient-test-action" class="notice" hidden>
+<a id="recipient-test-link" class="choose" rel="noreferrer">Open private recipient test</a>
+<p class="hint">The sample link opens without sign-in until it expires. No card was emailed and no merchandise ships.</p>
+</div>
+<section id="test-result" hidden aria-labelledby="result-heading"><h3 id="result-heading" tabindex="-1">Test order summary</h3><p id="test-summary"></p><ol id="test-steps"></ol>
+<details id="sample-tracking" class="sample-tracking" hidden>
+<summary>Show sample package tracking</summary>
+<p><strong>Sample status: Delivered</strong></p>
+<ol id="sample-tracking-steps"></ol>
+<p class="hint">Illustration only. No package, real tracking, or carrier link is created.</p>
+</details>
+<p class="hint">Everything shown here is simulated. No card was sent and no merchandise was ordered.</p></section>
+<section class="shipping-preview warm-shipping-preview" id="warm-shipping-preview" aria-labelledby="warm-shipping-heading" tabindex="-1" hidden>
+<h3 id="warm-shipping-heading">Warm HUG: estimate shipping to a sample city</h3>
+<p id="warm-shipping-note" class="hint">Choose a sample city, state and ZIP in the contiguous U.S. or D.C. Do not enter names or street addresses. This estimates Printful shipping for the printed mug and tee only. It excludes supplier tax and retail fees, and does not change checkout.</p>
+<form id="warm-shipping-form" autocomplete="off" aria-describedby="warm-shipping-note">
+<div class="fields warm-shipping-fields">
+<label for="warm-shipping-city">Sample city<input id="warm-shipping-city" type="text" value="New York" minlength="2" maxlength="64" required autocomplete="off"></label>
+<label for="warm-shipping-state">Sample state<select id="warm-shipping-state" required autocomplete="off"></select></label>
+<label for="warm-shipping-zip">Sample ZIP<input id="warm-shipping-zip" type="text" value="10001" inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" required autocomplete="off"></label>
+</div>
+<button class="choose" type="submit" id="warm-shipping-quote" disabled>Get Warm HUG shipping estimate</button>
+</form>
+<p id="warm-shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+</section>
+</main>
+<footer><div class="wrap">HUGSLinks · <a href="/app/">Browse the card menu</a></div></footer>
+</body>
+</html>
