@@ -1,6 +1,7 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
 import {planVipReconciliation,readVipLegacySources} from '../../scripts/vip-legacy-reconciliation.mjs';
+import {membershipMail} from './_shared/vip-membership-mail.mjs';
 import memberCard from './member-card.mjs';
 import {proveVipPreview} from './_shared/vip-preview-proof.mjs';
 import {sessionFor} from './_shared/hugs-card-links.mjs';
@@ -15,6 +16,25 @@ export default async request=>{
  if(url.hostname!==preview||request.method!=='POST'||Date.now()>=expires||!key||
   !timingSafeEqual(digest(request.headers.get('authorization')||''),digest('Bearer '+key)))return reply({ok:false},404);
  try{
+  if(url.searchParams.get('check')==='approved-owner-inbox'){
+   if(process.env.CONTEXT!=='deploy-preview'||Date.now()>=Date.parse('2026-12-07T08:00:00Z'))return reply({ok:false},404);
+   const to=(request.headers.get('x-vip-test-recipient')||'').trim().toLowerCase();
+   if(digest(to).toString('hex')!=='837a1b2d7f6586eafff1ee69c2f4e61c1bbc078a81429aa81f95a54f23e08ae7')return reply({ok:false},404);
+   const e=process.env;
+   const from=e.HUGS_MEMBER_FROM_EMAIL||e.HUGS_CARDS_EMAIL_FROM||e.HL_STUDIO_EMAIL_FROM;
+   const key=e.HUGS_CARDS_RESEND_API_KEY||e.HL_STUDIO_RESEND_API_KEY||e.RESEND_API_KEY;
+   if(!from||!key)return reply({ok:false,reason:'sender_not_available_in_preview'},503);
+   const sample=membershipMail(1);
+   const label='This is a delivery test. No membership was issued.';
+   const send=await fetch('https://api.resend.com/emails',{
+    method:'POST',signal:AbortSignal.timeout(8000),
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'hugs-vip-pr82-approved-owner-sample-20261207-v1'},
+    body:JSON.stringify({from,to:[to],subject:'[TEST] '+sample.subject,text:label+'\n\n'+sample.text,html:sample.html.replace('<h1>','<p>'+label+'</p><h1>')})
+   });
+   if(!send.ok)return reply({ok:false,reason:'provider_rejected',providerStatus:send.status},502);
+   const {id}=await send.json();
+   return reply({accepted:Boolean(id)},id?200:502);
+  }
   if(url.searchParams.get('check')==='synthetic-purchase'){
    const result=await proveVipPreview(process.env.HUGS_VIP_PR82_DATABASE_URL);
    return reply(result,Object.values(result).every(Boolean)?200:502);
