@@ -260,7 +260,7 @@
       }
     }
   </style>
-</head>
+<script src="/app/vip-checkout-opt-in.js"></script></head>
 
 <body>
 
@@ -558,6 +558,12 @@
     const formError =
       document.getElementById("formError");
 
+    window.HugsVipCheckout?.mount(personalizedHugForm,checkoutButton);
+    if(new URLSearchParams(location.search).get("checkout")==="returned"){
+      const notice=document.createElement("p");notice.setAttribute("role","status");
+      notice.textContent="Returned from Stripe. HUGSLinks prepares your card after the payment is verified.";
+      personalizedHugForm.before(notice);
+    }
     personalizedHugForm.addEventListener(
       "submit",
       async function (event) {
@@ -622,6 +628,7 @@
         };
 
         try {
+          const vip=window.HugsVipCheckout?.optIn(personalizedHugForm)||{headers:{},fields:{}};
           const response =
             await fetch(
               "/.netlify/functions/save-hug-order",
@@ -629,10 +636,10 @@
                 method: "POST",
                 headers: {
                   "Content-Type":
-                    "application/json"
+                    "application/json",...vip.headers
                 },
                 body:
-                  JSON.stringify(order)
+                  JSON.stringify({...order,...vip.fields})
               }
             );
 
@@ -653,9 +660,10 @@
             "https://buy.stripe.com/9B64gy2CE4Ig3qf3gk8ww05";
 
           const checkoutUrl =
-            stripeLink +
+            result.checkout_url || stripeLink +
             "?client_reference_id=" +
             encodeURIComponent(orderId);
+          if(result.checkout_url && new URL(checkoutUrl).origin!=="https://checkout.stripe.com")throw Error("Invalid checkout destination.");
 
           checkoutButton.textContent =
             "Opening Secure Checkout...";

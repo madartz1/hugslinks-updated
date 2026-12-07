@@ -1,0 +1,105 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {issueVipProof,verifiedVipFromEvent,VIP_CHECKOUT_TERMS} from "../netlify/functions/_shared/vip-checkout-proof.mjs";
+import {makeVipPurchaseHook} from "../netlify/functions/_shared/vip-purchase-hook.mjs";
+import {makeVipWebhook} from "../netlify/functions/stripe-hugs-333-webhook.mjs";
+import {makeBinding} from "../netlify/functions/vip-checkout-binding.mjs";
+
+const accountSecret="test-only-domain-separated-key";
+const email="owner@example.invalid",time=1796600000,id="75e20241-19c2-4eba-a18a-148321d331e0";
+const env={HUGS_VIP_3333_ENABLED:"true",CONTEXT:"production",STRIPE_SECRET_KEY:["rk","live","fixture"].join("_"),
+ HUGS_333_STRIPE_WEBHOOK_SECRET:["whsec","fixture"].join("_"),HUGS_CARDS_AUTH_SECRET:accountSecret,HUGS_VIP_DATABASE_URL:"fakeVipDb"};
+const qualified={flow:"birthday_hugs_live_v1",orderId:id,amountCents:222,email,termsAccepted:true,termsVersion:VIP_CHECKOUT_TERMS};
+const proof=issueVipProof(accountSecret,qualified,time*1000);
+const original={object:"checkout.session",id:"cs_live_fixture",livemode:true,mode:"payment",status:"complete",created:time+1,
+ payment_status:"paid",payment_intent:"pi_fixture",currency:"usd",amount_total:222,amount_subtotal:222,customer_email:email,
+ customer_details:{email},metadata:{hugs_flow:qualified.flow,order:id,owner_test:"0",hugs_vip_v1:proof}};
+const paid=(override={},type="checkout.session.completed")=>({livemode:true,type,created:time+6,id:"evt_fixture",data:{object:{...original,...override}}});
+const prepared=(body,opts={})=>new Request((opts.origin||"https://hugslinks.com")+"/.netlify/functions/vip-checkout-binding",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer fixture",...opts.headers},body:JSON.stringify(body)});
+
+test("VIP binding requires existing verified account, explicit exact terms and no preview/live overlap",async()=>{
+ const bind=makeBinding({env,verify:(token,secret)=>token==="fixture"&&secret===accountSecret?email:null,now:()=>time*1000});
+ const accepted=await bind(prepared(qualified),{deploy:{context:"production"}});
+ assert.equal(accepted.status,200);
+ assert.equal((await accepted.json()).binding,proof);
+ for(const input of [{...qualified,termsAccepted:false},{...qualified,termsVersion:"unknown"},{...qualified,email:"victim@example.invalid"},{...qualified,amountCents:50}])
+  assert.equal((await bind(prepared(input),{})).status,400);
+ assert.equal((await bind(prepared(qualified,{origin:"https://deploy-preview-82--hugslinks-web-build.netlify.app"}),{})).status,404);
+ assert.equal((await bind(prepared(qualified),{deploy:{context:"deploy-preview"}})).status,404);
+ assert.equal((await bind(prepared(qualified,{headers:{Authorization:"Bearer other"}}),{})).status,401);
+});
+test("only complete positive live settled card sessions with a bound matching purchaser qualify; real discounts allowed",()=>{
+ assert.deepEqual(verifiedVipFromEvent(accountSecret,paid()),{verifiedAccountEmail:email,checkoutSessionId:"cs_live_fixture",paidAmountCents:222,
+  currency:"usd",paidAt:new Date((time+6)*1000),paymentIntentId:"pi_fixture"});
+ for(const override of [
+   {id:"cs_test_fixture"},{livemode:false},{payment_status:"unpaid"},{payment_status:"no_payment_required",amount_total:0},
+   {mode:"subscription"},{status:"open"},{currency:"eur"},{amount_total:0,total_details:{amount_discount:222}},
+   {amount_total:111},{amount_subtotal:333},{payment_intent:null},{customer_email:"victim@example.invalid"},
+   {customer_details:{email:"victim@example.invalid"}},{payment_link:"plink_legacy"},
+   {metadata:{...original.metadata,order:"2d4936ea-3469-46d4-b42f-ffe7787132ee"}},
+   {metadata:{...original.metadata,owner_test:"1"}},{metadata:{...original.metadata,hugs_vip_v1:"invalid"}},
+   {metadata:{hugs_product_type:"gift-stack",order_id:id,hugs_vip_v1:proof}}
+ ])assert.equal(verifiedVipFromEvent(accountSecret,paid(override)),null);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({},"checkout.session.async_payment_failed")),null);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({amount_total:111,total_details:{amount_discount:111}},"checkout.session.async_payment_succeeded")).paidAmountCents,111);
+});
+function hookHarness({charge={},sessions=[original]}={}){
+ const actions=[];
+ const intent={id:"pi_fixture",status:"succeeded",currency:"usd",livemode:true,amount_received:222,
+  latest_charge:{id:"ch_fixture",payment_intent:"pi_fixture",livemode:true,currency:"usd",paid:true,captured:true,disputed:false,
+    refunded:false,amount_captured:222,amount_refunded:0,...charge}};
+ const stripe={paymentIntents:{retrieve:async(...args)=>{actions.push(["retrieve",...args]);return intent;}},
+  checkout:{sessions:{list:async(values)=>{actions.push(["session-list",values]);return {data:sessions,has_more:false};}}}};
+ const hook=makeVipPurchaseHook({env,makeSql:url=>{assert.equal(url,env.HUGS_VIP_DATABASE_URL);return {};},
+  allocate:async(sql,value)=>{actions.push(["allocate",value]);return {status:"issued",number:1};},
+  reverse:async(sql,value)=>{actions.push(["reverse",value]);return {status:"recorded"};}});
+ return {hook,stripe,actions};
+}
+test("settlement rechecks outstanding Stripe charge; partial refund may qualify but full refund or dispute do not",async()=>{
+ const failed=hookHarness();
+ assert.equal(await failed.hook(paid({payment_status:"unpaid"}),failed.stripe),null);
+ assert.equal(failed.actions.length,0);
+ for(const changes of [{refunded:true,amount_refunded:222},{disputed:true},{amount_captured:0},{livemode:false}]){
+  const h=hookHarness({charge:changes});
+  assert.equal(await h.hook(paid(),h.stripe),null);
+  assert.deepEqual(h.actions.map(entry=>entry[0]),["retrieve"]);
+ }
+ const h=hookHarness({charge:{amount_refunded:100}});
+ assert.equal((await h.hook(paid(),h.stripe)).status,"issued");
+ assert.deepEqual(h.actions.map(entry=>entry[0]),["retrieve","allocate"]);
+ assert.equal(h.actions[1][1].paidAmountCents,222);
+});
+test("only full refund/fraud events linked to a single bound Checkout are recorded for idempotent reversal",async()=>{
+ const refund=(overrides={},type="charge.refunded")=>({livemode:true,id:"evt_refund",created:time+10,type,data:{object:{
+  object:"charge",id:"ch_fixture",payment_intent:"pi_fixture",currency:"usd",livemode:true,paid:true,captured:true,refunded:true,
+  amount_captured:222,amount_refunded:222,...overrides}}});
+ const h=hookHarness();
+ assert.equal(await h.hook(refund({amount_refunded:111,refunded:false}),h.stripe),null);
+ assert.equal(await h.hook(refund({object:"dispute",id:"dp_fixture",charge:"ch_fixture",reason:"duplicate"},"charge.dispute.created"),h.stripe),null);
+ assert.equal(h.actions.length,0);
+ assert.equal((await h.hook(refund(),h.stripe)).status,"recorded");
+ assert.deepEqual(h.actions[1][1],{checkoutSessionId:"cs_live_fixture",eventId:"evt_refund",kind:"full_refund",occurredAt:new Date((time+10)*1000)});
+ const fraud=hookHarness();
+ assert.equal((await fraud.hook(refund({object:"dispute",id:"dp_fixture",charge:"ch_fixture",reason:"fraudulent"},"charge.dispute.created"),fraud.stripe)).status,"recorded");
+ assert.equal(fraud.actions[1][1].kind,"fraud");
+ const ambiguous=hookHarness({sessions:[original,{...original,id:"cs_live_other"}]});
+ assert.equal(await ambiguous.hook(refund(),ambiguous.stripe),null);
+ assert.equal(ambiguous.actions.some(([action])=>action==="reverse"),false);
+});
+test("membership webhook rejects bad Stripe signature and preview before DB/network use; shared route does not reveal payout or account",async()=>{
+ let awards=0;
+ const sign=raw=>createHmac("sha256",env.HUGS_333_STRIPE_WEBHOOK_SECRET).update(raw).digest("hex");
+ const req=(sig,origin="https://hugslinks.com")=>new Request(origin+"/.netlify/functions/stripe-hugs-333-webhook",{method:"POST",
+  headers:{"stripe-signature":sig},body:JSON.stringify(paid())});
+ const hook=makeVipWebhook({env,client:()=>({webhooks:{constructEvent:(raw,sig)=>{
+  if(sign(raw)!==sig)throw Error("invalid");return JSON.parse(raw);}}}),
+  award:async()=>{awards++;return {status:"issued",number:324};}});
+ const valid=sign(JSON.stringify(paid()));
+ assert.equal((await hook(req(valid),{deploy:{context:"deploy-preview"}})).status,404);
+ assert.equal((await hook(req("not-stripe"),{})).status,400);
+ assert.equal(awards,0);
+ const result=await hook(req(valid),{deploy:{context:"production"}});
+ assert.deepEqual(await result.json(),{received:true});
+ assert.equal(awards,1);
+});

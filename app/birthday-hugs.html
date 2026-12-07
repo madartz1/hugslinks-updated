@@ -131,7 +131,7 @@
 </style>
 <script>
 document.addEventListener("click",function(e){const el=e.target.closest(".signature-hug-premium,.signature-hug-action");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const heart=document.createElement("span");heart.className="signature-heart";heart.setAttribute("aria-hidden","true");heart.textContent=i%2?"♡":"♥";heart.style.left=(r.left+r.width*(.22+i*.09))+"px";heart.style.top=(r.top+r.height*.5)+"px";heart.style.setProperty("--size",(16+i%3*3)+"px");heart.style.setProperty("--dx",((i-3)*19)+"px");document.body.append(heart);setTimeout(()=>heart.remove(),1150)}},true);
-</script></head>
+</script><script src="/app/vip-checkout-opt-in.js"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#birthdays">Back to Birthdays</a></header>
   <main>
@@ -452,6 +452,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
     if (location.origin === "https://hugslinks.com") {
       const endpoint = "https://hugslinks-card-app.netlify.app/.netlify/functions/birthday-hugs-live";
       const sendForm = byId("send-hug");
+      if (!ownerMode) window.HugsVipCheckout?.mount(sendForm,sendForm.querySelector("button[type=submit]"));
       const delivery = byId("delivery-result");
       const status = byId("delivery-status");
       const retry = byId("retry-delivery");
@@ -461,10 +462,11 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
       async function request(body, token) {
         const url = new URL(endpoint);
         if (token) url.searchParams.set("hug", token);
+        const vip=window.HugsVipCheckout?.optIn(sendForm,body||{})||{headers:{},fields:{}};
         const response = await fetch(url, body ? {
           method: "POST",
-          headers: { "Content-Type": "application/json", ...(body.ownerTest ? {Authorization:"Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")} : {}) },
-          body: JSON.stringify(body)
+          headers: { "Content-Type": "application/json", ...vip.headers, ...(body.ownerTest ? {Authorization:"Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")} : {}) },
+          body: JSON.stringify({...body,...vip.fields})
         } : {headers: {Authorization: "Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "This step could not be completed.");

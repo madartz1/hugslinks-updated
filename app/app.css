@@ -64,3 +64,15 @@
 .card .animated-hug-preview::after{content:"";position:absolute;inset:-65% auto -65% -55%;width:26%;pointer-events:none;background:linear-gradient(90deg,transparent,#fff5cf48,transparent);transform:rotate(22deg);animation:animated-hug-shimmer 5.8s ease-in-out infinite}
 @keyframes animated-hug-shimmer{0%,32%{left:-55%}65%,100%{left:140%}}
 @media(prefers-reduced-motion:reduce){.card .animated-hug-preview::before,.card .animated-hug-preview::after{animation:none}.card .animated-hug-preview::after{display:none}}
+
+/* Founding membership is pinned separately from personal cards. */
+.vip-membership-card[hidden],.vip-membership-card [hidden]{display:none!important}
+.vip-membership-card{box-sizing:border-box;margin:0 0 1.25rem;padding:clamp(1rem,4vw,2rem);border:1px solid #dfb665;border-radius:1rem;max-width:37rem;color:#f4f7ff;background:radial-gradient(ellipse at 95% 0,#194d75 0,transparent 60%),#101d36}
+.vip-membership-card header{display:flex;align-items:center;gap:.55rem;color:#f1cd82;letter-spacing:.1em;font-weight:750}
+.vip-membership-card header p{margin:0}
+.vip-membership-card h2{margin:.45rem 0;color:#fff4d7}
+.vip-membership-card p{color:inherit}
+.vip-membership-card .vip-membership-number{font-size:clamp(1rem,3.8vw,1.45rem);font-variant-numeric:tabular-nums;margin:.5rem 0;color:#f1cd82}
+.vip-membership-card .vip-membership-since{margin:.45rem 0}
+.vip-membership-card a:focus-visible{outline:2px solid #f1cd82;outline-offset:2px}
+.vip-membership-card .vip-membership-art{display:block;width:100%;height:auto;aspect-ratio:1.586;object-fit:contain;margin:.65rem 0;border-radius:.6rem}

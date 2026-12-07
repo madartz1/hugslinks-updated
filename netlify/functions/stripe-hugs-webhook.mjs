@@ -116,6 +116,13 @@ export default async (req) => {
       );
     }
 
+    if(order.vip_checkout===true && (
+      event.livemode!==true||session.livemode!==true||session.mode!=="payment"||session.status!=="complete"||
+      session.payment_status!=="paid"||session.currency!=="usd"||session.amount_total!==1699||
+      session.id!==order.stripe_session_id||session.metadata?.hugs_product_type!=="nyc-personalized-vip"||
+      session.metadata?.order_id!==orderId
+    )) throw new Error("The payment does not match the personalized HUG order");
+
     if (
       order.payment_status === "paid"
     ) {

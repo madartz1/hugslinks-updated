@@ -1,5 +1,7 @@
 import { randomBytes, randomInt, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
+import { getVipByEmail } from './vip-membership.mjs';
+import { vipAccountDatabase } from './vip-account-database.mjs';
 import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 
 export const CHUNK_SIZE = 2 * 1024 * 1024;
@@ -133,7 +135,7 @@ export function dependencies(source=process.env) {
  const apiKey=env.HUGS_CARDS_RESEND_API_KEY,from=env.HUGS_CARDS_EMAIL_FROM;
  const configured=!!(env.HUGS_CARDS_DATABASE_URL&&secret&&apiKey&&from&&['HUGS_CARDS_R2_ACCOUNT_ID','HUGS_CARDS_R2_ACCESS_KEY_ID','HUGS_CARDS_R2_SECRET_ACCESS_KEY','HUGS_CARDS_R2_BUCKET_NAME'].every(k=>env[k]));
  if(!configured)return {configured:false};
- return {configured:true,secret,store:makeStore(neon(env.HUGS_CARDS_DATABASE_URL)),storage:storageFor(env),async send(to,content,key){const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from,to:[to],...content})});if(!r.ok)throw failure(502,'The email service could not accept this message. Your card is saved; try sending again shortly.');return (await r.json()).id;}};
+ return {configured:true,secret,store:makeStore(neon(env.HUGS_CARDS_DATABASE_URL)),storage:storageFor(env),async vipByEmail(address,url){const db=vipAccountDatabase(url,source);return db?getVipByEmail(db,address):null;},async send(to,content,key){const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from,to:[to],...content})});if(!r.ok)throw failure(502,'The email service could not accept this message. Your card is saved; try sending again shortly.');return (await r.json()).id;}};
 }
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(status,body)=>Response.json(body,{status,headers});
@@ -187,7 +189,16 @@ export function makeHandler(deps) {
    if(action==='list'){
     const raw=url.searchParams.get('offset')||'0';if(!/^\d{1,5}$/.test(raw))throw failure(400,'Invalid page.');const offset=Number(raw),rows=await store.list(owner,offset),hasMore=rows.length>50;
     const cards=rows.slice(0,50).map(r=>{let viewToken=null;try{if(r.view_token)viewToken=openMedia(Buffer.from(r.view_token,'base64'),secret,r.id+'/share-link').toString();}catch{}return {id:r.id,title:r.title||'Your HUG Card',recipientName:r.recipient_name,recipientEmail:r.received?undefined:r.recipient_email,recipientPhone:r.received?undefined:r.recipient_phone,received:r.received,createdAt:r.created_at,expiresAt:null,state:r.state,emailState:r.email_state,viewToken,viewUrl:viewToken?url.origin+'/app/view-card.html#'+r.id+'.'+viewToken:null};});
-    return json(200,{email:owner,cards,nextOffset:hasMore?offset+50:null});
+    const result={email:owner,cards,nextOffset:hasMore?offset+50:null};
+    if(offset===0){
+     try{
+      const member=deps.vipByEmail?await deps.vipByEmail(owner,req.url):null;
+      if(Number.isInteger(member?.number)&&member.number>=1&&member.number<=3333){
+       result.vipMembership={memberNumber:member.number,issuedAt:member.createdAt||null,cardUrl:'/member-card.html#account'};
+      }else result.vipMembership=null;
+     }catch{result.vipMembershipUnavailable=true; }
+    }
+    return json(200,result);
    }
    if(action==='create'){
     const b=await body(req);if(!/^[a-f0-9]{32}$/.test(b.requestKey||'')||!validToken(b.viewToken))throw failure(400,'Invalid card request.');
