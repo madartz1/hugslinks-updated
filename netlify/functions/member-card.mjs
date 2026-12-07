@@ -11,7 +11,7 @@ export default async (request) => {
     ok:true,
     member:{
       number:member.number,
-      displayNumber:member.displayNumber,
+      displayNumber:String(member.number).padStart(4,"0") + "/3333",
       name:member.name,
       createdAt:member.createdAt
     }
