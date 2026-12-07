@@ -60,6 +60,7 @@
 <button class="choose" type="button" id="shipping-quote" aria-describedby="shipping-preview-note shipping-availability" disabled>Get shipping estimate</button>
 <p id="shipping-availability" class="hint" hidden></p>
 <p id="shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
+<p id="warm-shipping-jump" class="hint" hidden><a href="#warm-shipping-preview">Try another sample destination for Warm HUG</a></p>
 </section>
 <section class="shipping-preview" aria-labelledby="tax-preview-heading">
 <h3 id="tax-preview-heading">Preview retail sales tax</h3>
@@ -92,6 +93,19 @@
 <p class="hint">Illustration only. No package, real tracking, or carrier link is created.</p>
 </details>
 <p class="hint">Everything shown here is simulated. No card was sent and no merchandise was ordered.</p></section>
+<section class="shipping-preview warm-shipping-preview" id="warm-shipping-preview" aria-labelledby="warm-shipping-heading" tabindex="-1" hidden>
+<h3 id="warm-shipping-heading">Warm HUG: estimate shipping to a sample city</h3>
+<p id="warm-shipping-note" class="hint">Choose a sample city, state and ZIP in the contiguous U.S. or D.C. Do not enter names or street addresses. This estimates Printful shipping for the printed mug and tee only. It excludes supplier tax and retail fees, and does not change checkout.</p>
+<form id="warm-shipping-form" autocomplete="off" aria-describedby="warm-shipping-note">
+<div class="fields warm-shipping-fields">
+<label for="warm-shipping-city">Sample city<input id="warm-shipping-city" type="text" value="New York" minlength="2" maxlength="64" required autocomplete="off"></label>
+<label for="warm-shipping-state">Sample state<select id="warm-shipping-state" required autocomplete="off"></select></label>
+<label for="warm-shipping-zip">Sample ZIP<input id="warm-shipping-zip" type="text" value="10001" inputmode="numeric" pattern="[0-9]{5}" minlength="5" maxlength="5" required autocomplete="off"></label>
+</div>
+<button class="choose" type="submit" id="warm-shipping-quote" disabled>Get Warm HUG shipping estimate</button>
+</form>
+<p id="warm-shipping-result" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
 </section>
 </main>
 <footer><div class="wrap">HUGSLinks · <a href="/app/">Browse the card menu</a></div></footer>

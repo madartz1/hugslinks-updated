@@ -32,6 +32,14 @@ const shippingResult = get("shipping-result");
 const shippingAvailability = get("shipping-availability");
 const shippingCurrency = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
 let shippingRequest;
+const warmShippingOrigin = "https://deploy-preview-80--hugslinks-web-build.netlify.app";
+const warmShippingState = get("warm-shipping-state");
+const warmShippingCity = get("warm-shipping-city");
+const warmShippingZip = get("warm-shipping-zip");
+const warmShippingButton = get("warm-shipping-quote");
+const warmShippingResult = get("warm-shipping-result");
+const warmShippingStates = new Map("AL:Alabama|AZ:Arizona|AR:Arkansas|CA:California|CO:Colorado|CT:Connecticut|DE:Delaware|DC:District of Columbia|FL:Florida|GA:Georgia|ID:Idaho|IL:Illinois|IN:Indiana|IA:Iowa|KS:Kansas|KY:Kentucky|LA:Louisiana|ME:Maine|MD:Maryland|MA:Massachusetts|MI:Michigan|MN:Minnesota|MS:Mississippi|MO:Missouri|MT:Montana|NE:Nebraska|NV:Nevada|NH:New Hampshire|NJ:New Jersey|NM:New Mexico|NY:New York|NC:North Carolina|ND:North Dakota|OH:Ohio|OK:Oklahoma|OR:Oregon|PA:Pennsylvania|RI:Rhode Island|SC:South Carolina|SD:South Dakota|TN:Tennessee|TX:Texas|UT:Utah|VT:Vermont|VA:Virginia|WA:Washington|WV:West Virginia|WI:Wisconsin|WY:Wyoming".split("|").map(state => state.split(":")));
+let warmShippingRequest;
 const taxButton = get("tax-sample");
 const taxResult = get("tax-result");
 const taxAvailability = get("tax-availability");
@@ -78,6 +86,7 @@ function updateOptions() {
   shippingAvailability.hidden = Boolean(map);
   shippingAvailability.textContent = map ? "" : "Estimates are available for A Little HUG, Wear a HUG, and Warm HUG.";
   shippingResult.textContent = "";
+  resetWarmShippingQuote();
   taxRequest?.abort();
   taxRequest = undefined;
   const taxSupported = hasSampleTax();
@@ -105,6 +114,8 @@ function updateOptions() {
   link.textContent = card.value === "winter-hug" ? "Preview the selected digital card" : "Browse the matching card collection";
 }
 for (const pkg of packages) packageSelect.append(make("option",pkg.title,{value:pkg.id}));
+for (const [code,name] of warmShippingStates) warmShippingState.append(make("option",name,{value:code}));
+warmShippingState.value = "NY";
 const packageGroups = {
   "warm-hug":{list:"featured-gift-list",badge:"MOST COMPLETE TEST",action:"Try Warm HUG in preview"},
   "little-hug":{list:"supplier-gift-list",badge:"VERIFIED PRINTFUL MOCKUP",action:"Choose package"},
@@ -241,6 +252,70 @@ taxButton.addEventListener("click",async () => {
   }
 });
 
+function canQuoteWarmShipping() {
+  return location.origin === warmShippingOrigin && packageSelect.value === "warm-hug" && hasSupplierMatch();
+}
+function resetWarmShippingQuote() {
+  warmShippingRequest?.abort();
+  warmShippingRequest = undefined;
+  const available = canQuoteWarmShipping();
+  get("warm-shipping-preview").hidden = !available;
+  get("warm-shipping-jump").hidden = !available;
+  warmShippingButton.disabled = !available;
+  warmShippingResult.textContent = "";
+}
+for (const field of [warmShippingCity,warmShippingState,warmShippingZip]) {
+  field.addEventListener("input",resetWarmShippingQuote);
+  field.addEventListener("change",resetWarmShippingQuote);
+}
+get("warm-shipping-form").addEventListener("submit",async event => {
+  event.preventDefault();
+  if (warmShippingRequest || !canQuoteWarmShipping()) return;
+  const city = warmShippingCity.value.trim();
+  const stateCode = warmShippingState.value;
+  const postalCode = warmShippingZip.value.trim();
+  if (!/^[A-Za-z][A-Za-z .'-]{1,63}$/.test(city) || !warmShippingStates.has(stateCode) || !/^\d{5}$/.test(postalCode)) {
+    warmShippingResult.textContent = "Enter a sample city, state and five-digit ZIP. Do not use a street address.";
+    return;
+  }
+  const request = new AbortController();
+  warmShippingRequest = request;
+  warmShippingButton.disabled = true;
+  warmShippingResult.textContent = "Checking Printful shipping for Warm HUG…";
+  const timeout = setTimeout(() => request.abort(),12000);
+  try {
+    const response = await fetch("/.netlify/functions/gift-stack-shipping-quote",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({size:selectedOptions().size,destination:{countryCode:"US",stateCode,postalCode,city}}),
+      signal:request.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",redirect:"error",
+    });
+    const quote = await response.json();
+    if (warmShippingRequest !== request) return;
+    if (quote?.ok===false && quote.error==="rate_limited") {
+      warmShippingResult.textContent = "Too many requests. Please wait a moment and try again.";
+      return;
+    }
+    if (!response.ok || quote?.ok !== true || quote.mode !== "supplier_shipping_preview" ||
+        quote.supplier !== "Printful" || quote.currency !== "USD" ||
+        (quote.method !== undefined && quote.method !== "lowest_available") ||
+        quote.estimateOnly !== true || quote.finalCheckoutShipping !== false || quote.supplierTaxIncluded !== false ||
+        quote.orderCreated !== false || quote.liveCharge !== false ||
+        !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents < 0) throw new Error("No verified estimate");
+    const min=quote.minDeliveryDays,max=quote.maxDeliveryDays;
+    const hasDays=Number.isInteger(min) && Number.isInteger(max) && min>=0 && min<=max && max<=90;
+    if (!hasDays && !(min===null && max===null)) throw new Error("Invalid delivery range");
+    const days=hasDays ? ` Estimated delivery: ${min===max ? min : min+"–"+max} days.` : "";
+    warmShippingResult.textContent = `Printful's lowest available shipping estimate to ${city}, ${stateCode} ${postalCode}: ${shippingCurrency.format(quote.shippingCents/100)}.${days} Supplier tax and retail fees are not included. Not a checkout charge.`;
+  } catch {
+    if (warmShippingRequest === request) warmShippingResult.textContent = "No Printful estimate was available. Check the sample city, state and ZIP and try again.";
+  } finally {
+    clearTimeout(timeout);
+    if (warmShippingRequest === request) {
+      warmShippingRequest = undefined;
+      warmShippingButton.disabled = !canQuoteWarmShipping();
+    }
+  }
+});
 async function requestPreview(path, payload) {
   const response = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.timeout(12_000)});
   let data;
