@@ -84,7 +84,9 @@ export function quote(sku) {
   return {name, merchandise, shipping, tax, total: merchandise + shipping + tax};
 }
 export function configuration(req, context, env) {
-  if (context?.site?.id !== SITE_ID || env.CONTEXT && env.CONTEXT !== 'deploy-preview') return null;
+  if (context?.site?.id !== SITE_ID ||
+      (context?.deploy?.context !== undefined && context.deploy.context !== 'deploy-preview') ||
+      (env.CONTEXT && env.CONTEXT !== 'deploy-preview')) return null;
   // Stripe CLI claimable sandboxes issue restricted rkcs_test_ keys. Live key prefixes are always denied.
   if (!/^(?:[sr]k_test_[A-Za-z0-9]+|rkcs_test_[A-Za-z0-9_-]+)$/.test(env.GIFT_STRIPE_SANDBOX_KEY ?? '')) return null;
   let actual;
@@ -118,6 +120,7 @@ export async function stripeClient(key) {
 }
 export function sessionParams(sku, fixture, origin, attemptId, rehearsal) {
   const line = (name, unit_amount) => ({quantity:1,price_data:{currency:'usd',unit_amount,product_data:{name}}});
+  // Stripe Checkout selects eligible Dashboard-enabled methods. Do not add a hardcoded method list.
   return {
     mode: 'payment',
     integration_identifier: CHECKOUT_TAG + '-' + Array.from(attemptId ? createHash('sha256').update(attemptId).digest().subarray(0,8) : randomBytes(8), n=>String.fromCharCode(97+n%26)).join(''),
