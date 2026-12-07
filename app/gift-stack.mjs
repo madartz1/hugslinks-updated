@@ -59,6 +59,7 @@ function make(tag, text, attrs = {}) {
 }
 function updateOptions() {
   selectionRevision += 1;
+  hideRecipientTest();
   const pkg = packages.find(p => p.id === packageSelect.value);
   get("apparel-size").hidden = !pkg.size;
   get("size").disabled = !pkg.size;
@@ -254,6 +255,7 @@ form.addEventListener("submit",async event => {
   const input = Object.fromEntries(new FormData(form));
   const requestRevision = selectionRevision;
   result.hidden = true;
+  hideRecipientTest();
   renderSampleTracking(null);
   status.textContent = "Running a simulation. No payment or order will be placed.";
   busy(true);
@@ -277,6 +279,7 @@ form.addEventListener("submit",async event => {
 get("stripe-preview").addEventListener("click",async () => {
   if (!hasSupplierMatch()) return;
   result.hidden = true;
+  hideRecipientTest();
   status.textContent = "Checking for Stripe sandbox checkout. Use test details only.";
   busy(true);
   try {
@@ -292,6 +295,19 @@ get("stripe-preview").addEventListener("click",async () => {
   } finally { busy(false); }
 });
 
+function showRecipientTest(preview) {
+  if (typeof preview?.fragment !== "string" || !/^[A-Za-z0-9_-]{80,300}$/.test(preview.fragment) ||
+      typeof preview.expiresAt !== "string" || !(Date.parse(preview.expiresAt) > Date.now())) return;
+  // Keep this capability in the fragment, never in a query, purchase reference, or receipt.
+  const href = new URL("/app/gift-stack-recipient.html",location.origin);
+  href.hash = new URLSearchParams({gift:preview.fragment}).toString();
+  get("recipient-test-link").href = href.href;
+  get("recipient-test-action").hidden = false;
+}
+function hideRecipientTest() {
+  get("recipient-test-link").removeAttribute("href");
+  get("recipient-test-action").hidden = true;
+}
 async function checkSandboxResult() {
   let receipt;
   try { receipt=sessionStorage.getItem(stripeReceiptStorage); } catch { /* no storage */ }
@@ -310,6 +326,7 @@ async function checkSandboxResult() {
           data.physicalShipment===false && data.paidSupplierOrder===false && data.emailSent===false &&
           /^DEMO-[A-F0-9]{12}$/.test(data.rehearsalReference ?? "")) {
         status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No supplier order, shipment, or card was sent.`;
+        showRecipientTest(data.recipientPreview);
         return;
       }
       if (data.state!=="awaiting_verified_payment") break;

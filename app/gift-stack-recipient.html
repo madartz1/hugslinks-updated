@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https://cdn.pika.art; media-src https://cdn.pika.art; base-uri 'none'; form-action 'none'">
+<title>Private Gift Card Test | HUGSLinks</title>
+<link rel="stylesheet" href="/app/gift-stack.css">
+<script type="module" src="/app/gift-stack-recipient.mjs"></script>
+</head>
+<body>
+<header class="top"><div><span class="brand">HUGS<span>Links</span></span></div></header>
+<main id="main" class="wrap">
+<section class="builder" aria-labelledby="recipient-title">
+<div class="label">SANDBOX RECIPIENT TEST</div>
+<h1 id="recipient-title">Your sample Winter HUG</h1>
+<p>No sign-in is needed for this test. No real message, shipment, or card delivery is associated with this card.</p>
+<p id="recipient-status" aria-live="polite" role="status">Checking this private test link…</p>
+<noscript><p>This private test link needs JavaScript.</p></noscript>
+<button id="recipient-open" class="primary" type="button" hidden>Open your sample card</button>
+<section id="recipient-card" class="recipient-card" aria-label="Sample three-page Winter HUG" hidden>
+<div class="recipient-art">
+<img id="recipient-cover" alt="A Winter HUG for You" referrerpolicy="no-referrer" hidden>
+<div id="recipient-inside" hidden><video id="recipient-video" controls playsinline preload="none" aria-label="Winter HUG animated greeting"></video><p id="recipient-wish"></p></div>
+<img id="recipient-back" alt="HUGSCARDS navy house-heart design" hidden>
+</div>
+<nav class="recipient-pages" aria-label="Card pages">
+<button class="choose" id="recipient-prev" type="button">Back</button>
+<span id="recipient-page-count" aria-live="polite"></span>
+<button class="primary" id="recipient-next" type="button">Turn the page</button>
+</nav>
+</section>
+</section>
+</main>
+</body>
+</html>

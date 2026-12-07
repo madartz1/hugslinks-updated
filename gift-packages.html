@@ -56,6 +56,10 @@
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>
 <p id="test-status" role="status" aria-live="polite"></p>
+<div id="recipient-test-action" class="notice" hidden>
+<a id="recipient-test-link" class="choose" rel="noreferrer">Open private recipient test</a>
+<p class="hint">The sample link opens without sign-in until it expires. No card was emailed and no merchandise ships.</p>
+</div>
 <section id="test-result" hidden aria-labelledby="result-heading"><h3 id="result-heading" tabindex="-1">Test order summary</h3><p id="test-summary"></p><ol id="test-steps"></ol>
 <details id="sample-tracking" class="sample-tracking" hidden>
 <summary>Show sample package tracking</summary>

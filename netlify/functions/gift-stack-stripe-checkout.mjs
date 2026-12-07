@@ -1,6 +1,7 @@
 import { configuration, json, boundedBody, stripeClient, quote, sessionParams, selectedGift, issueReceipt, receiptKey, receiptPattern, webhookSecretPattern, rehearsalStore, publicRehearsal, LIVE_MODES_BLOCKED } from './_gift-stack/stripe.mjs';
+import { issueRecipientPreview } from './_gift-stack/recipient-preview.mjs';
 
-export function makeCheckout({env=process.env, client=stripeClient,store=rehearsalStore}={}) {
+export function makeCheckout({env=process.env, client=stripeClient,store=rehearsalStore,now=Date.now}={}) {
   return async (req, context) => {
     if (req.method !== 'POST') return json(405, {error:'method_not_allowed'});
     const config = configuration(req,context,env);
@@ -17,10 +18,12 @@ export function makeCheckout({env=process.env, client=stripeClient,store=rehears
       if (Object.keys(body).length!==1 || typeof body.receipt!=='string' || !receiptPattern.test(body.receipt))
         return json(400,{error:'invalid_receipt'});
       try {
-        const saved=await (await store()).get(receiptKey(config.origin,body.receipt),{type:'json'});
+        const blobKey=receiptKey(config.origin,body.receipt);
+        const saved=await (await store()).get(blobKey,{type:'json'});
         if (!saved) return json(202,{...LIVE_MODES_BLOCKED,state:'awaiting_verified_payment'});
         if (saved.schema!==1 || saved.status!=='draft_rehearsed_not_submitted') throw new Error('invalid_record');
-        return json(200,{...LIVE_MODES_BLOCKED,...publicRehearsal(saved)});
+        const recipientPreview=issueRecipientPreview(config,blobKey,saved,now());
+        return json(200,{...LIVE_MODES_BLOCKED,...publicRehearsal(saved),...(recipientPreview?{recipientPreview}:{})});
       } catch { return json(503,{error:'rehearsal_status_unavailable',...LIVE_MODES_BLOCKED}); }
     }
     if (typeof body.sku!=='string' ||
