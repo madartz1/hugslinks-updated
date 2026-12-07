@@ -4880,6 +4880,50 @@ function appendGiftConfirmationDraft(parent, audience, draft){
   parent.append(disclosure);
 }
 
+const giftTrackingScenarios = {
+  normal:"Normal shipment sequence", duplicate:"Duplicate shipment update",
+  "out-of-order":"Late shipping update", malformed:"Invalid shipment updates"
+};
+const giftTrackingStates = {
+  demo_waiting:"Waiting for shipment", demo_shipped:"Shipped", demo_delivered:"Delivered"
+};
+const giftTrackingEvents = {
+  shipment_sent:"Shipment sent", shipment_delivered:"Shipment delivered", invalid_event:"Invalid event"
+};
+const giftTrackingOutcomes = {
+  applied:"applied", duplicate_ignored:"duplicate ignored",
+  out_of_order_ignored:"late update ignored", malformed_rejected:"malformed update rejected",
+  signature_rejected:"invalid signature rejected"
+};
+function appendGiftTrackingRehearsal(parent, tracking){
+  if (tracking?.mode!=="simulation" || tracking.realShipment!==false ||
+      !Array.isArray(tracking.scenarios) || !tracking.scenarios.length) return;
+  const disclosure=document.createElement("details");
+  const summary=document.createElement("summary");
+  summary.textContent="Sample shipment tracking · No shipment";
+  const explanation=document.createElement("p");
+  explanation.textContent="Fixed test events show how tracking would behave. They are not tracking updates for this rehearsal order. No supplier was contacted and no package was shipped.";
+  disclosure.append(summary,explanation);
+  for (const scenario of tracking.scenarios) {
+    const label=giftTrackingScenarios[scenario.scenario];
+    const state=giftTrackingStates[scenario.finalStatus];
+    if (!label || !state || !Array.isArray(scenario.events)) continue;
+    const heading=document.createElement("h5");
+    heading.textContent=label;
+    const timeline=document.createElement("ol");
+    for (const event of scenario.events) {
+      const item=document.createElement("li");
+      const eventName=giftTrackingEvents[event.type], outcome=giftTrackingOutcomes[event.outcome], current=giftTrackingStates[event.status];
+      if (!eventName || !outcome || !current) continue;
+      item.textContent=eventName+" ("+outcome+") → "+current;
+      timeline.append(item);
+    }
+    disclosure.append(heading,timeline);
+    giftStackAdminLine(disclosure,"Final sample status:",state);
+  }
+  parent.append(disclosure);
+}
+
 const giftStackBundleLabels = {
   "little-hug":"A Little HUG","wear-a-hug":"Wear a HUG","carry-a-hug":"Carry a HUG",
   "warm-hug":"Warm HUG","comfort-hug":"Comfort HUG","ultimate-hug":"Ultimate HUG","tumbler-hug":"Tumbler HUG"
@@ -4915,6 +4959,7 @@ g("giftStackRehearsalRefresh").addEventListener("click", async () => {
       if (Number.isFinite(timestamp)) giftStackAdminLine(card,"Recorded:",new Date(timestamp).toLocaleString());
       appendGiftConfirmationDraft(card,"Sender",record.confirmations?.sender);
       appendGiftConfirmationDraft(card,"Recipient",record.confirmations?.recipient);
+      appendGiftTrackingRehearsal(card,data.tracking);
       view.append(card);
     }
     status.textContent = data.records.length ?

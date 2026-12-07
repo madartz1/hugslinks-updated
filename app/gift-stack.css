@@ -2,3 +2,5 @@
 .product-art{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.4rem;overflow:hidden;padding:.35rem}.product-art img{width:100%;aspect-ratio:1;max-height:12rem;object-fit:contain;display:block;border-radius:.4rem}.test-actions{display:flex;gap:.6rem;flex-wrap:wrap}.test-actions button{min-height:44px}
 
 .shipping-preview{border:1px solid var(--line);border-radius:.65rem;padding:.75rem 1rem;margin:0 0 1rem}.shipping-preview h3{margin:0 0 .25rem;font-size:1.1rem}.shipping-preview p{margin:.35rem 0 .65rem}.shipping-preview #shipping-result:empty{margin:0}.shipping-preview #shipping-result:not(:empty){margin:.65rem 0 0;font-weight:650}.shipping-preview #shipping-quote:disabled{cursor:default}
+
+.sample-tracking{border:1px solid var(--line);border-radius:.65rem;margin:.75rem 0;padding:.15rem .8rem}.sample-tracking summary{cursor:pointer;font-weight:700;color:var(--link);padding:.65rem 0;min-height:44px}.sample-tracking p{margin:.4rem 0 .65rem}.sample-tracking ol{margin:.4rem 0 .65rem;padding-left:1.3rem}

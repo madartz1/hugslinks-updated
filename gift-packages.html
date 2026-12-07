@@ -56,7 +56,14 @@
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>
 <p id="test-status" role="status" aria-live="polite"></p>
-<section id="test-result" hidden aria-labelledby="result-heading"><h3 id="result-heading" tabindex="-1">Test order summary</h3><p id="test-summary"></p><ol id="test-steps"></ol><p class="hint">Everything shown here is simulated. No card was sent and no merchandise was ordered.</p></section>
+<section id="test-result" hidden aria-labelledby="result-heading"><h3 id="result-heading" tabindex="-1">Test order summary</h3><p id="test-summary"></p><ol id="test-steps"></ol>
+<details id="sample-tracking" class="sample-tracking" hidden>
+<summary>Show sample package tracking</summary>
+<p><strong>Sample status: Delivered</strong></p>
+<ol id="sample-tracking-steps"></ol>
+<p class="hint">Illustration only. No package, real tracking, or carrier link is created.</p>
+</details>
+<p class="hint">Everything shown here is simulated. No card was sent and no merchandise was ordered.</p></section>
 </section>
 </main>
 <footer><div class="wrap">HUGSLinks · <a href="/app/">Browse the card menu</a></div></footer>

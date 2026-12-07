@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {shipmentFixture} from "./_gift-stack/tracking.mjs";
 const packages=new Set(["little-hug","wear-a-hug","carry-a-hug","warm-hug","comfort-hug","ultimate-hug","tumbler-hug"]);
 const cards=new Set(["winter-hug","thinking-of-you","encouragement"]);
 const sizes=new Set(["S","M","L","XL","2XL"]);
@@ -52,12 +53,20 @@ export default async (req,context) => {
   if (cases.has(packageId) ? !phones.has(phoneModel) : phoneModel!==undefined) return error("Choose a listed phone model for this package.",400);
   const failed=scenario==="payment-declined" ? 1 : scenario==="supplier-unavailable" ? 3 : -1;
   const id="DEMO-"+randomUUID();
+  let trackingRehearsal;
+  if (failed<0 && context?.site?.id==="87e6d732-ba69-413e-a912-35550c6e5106" &&
+      new URL(req.url).origin==="https://deploy-preview-80--hugslinks-web-build.netlify.app") {
+    const sample=shipmentFixture("normal");
+    trackingRehearsal={sampleOnly:true,status:sample.status,
+      events:sample.events.filter(event=>event.outcome==="applied").map(event=>event.type)};
+  }
   const order={
     id,packageId,cardId,status:failed===1?"payment_declined":failed===3?"fulfillment_exception":"simulated_shipped",
     ...(size?{size}:{}),...(phoneModel?{phoneModel}:{}),
     stages:steps.map(([key,label],i)=>({key,label:failed===i?(i===1?"Test payment declined":"Test supplier unavailable"):label,
       status:failed===i?"failed":failed>=0&&i>failed?"skipped":"simulated"})),
-    tracking:{status:failed>=0?"not_started":"simulated",reference:failed>=0?null:id.replace("DEMO-","TRACK-DEMO-")}
+    tracking:{status:failed>=0?"not_started":"simulated",reference:failed>=0?null:id.replace("DEMO-","TRACK-DEMO-"),
+      ...(trackingRehearsal?{rehearsal:trackingRehearsal}:{})}
   };
   return json({ok:true,mode:"simulation",testOnly:true,order,
     confirmations:{sender:failed===1?"not_sent":"simulated",recipient:failed===1?"not_sent":"simulated"}});

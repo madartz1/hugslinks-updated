@@ -21,9 +21,20 @@ const seeded = (fields = {}) => ({
   status:"draft_rehearsed_not_submitted",supplier:"printful",supplierOrderCreated:false,physicalShipment:false,
   cardDelivered:false,trackingCreated:false,createdAt:"2026-12-06T12:00:00.000Z",...fields
 });
+const eventRow=(type,outcome,status)=>({type,outcome,status,at:"2026-12-07T00:00:00.000Z",rawUrl:"must-not-leak-tracking-url"});
+const fixtureRows={
+  normal:[eventRow("shipment_sent","applied","demo_shipped"),eventRow("shipment_delivered","applied","demo_delivered")],
+  duplicate:[eventRow("shipment_sent","applied","demo_shipped"),eventRow("shipment_sent","duplicate_ignored","demo_shipped"),eventRow("shipment_delivered","applied","demo_delivered")],
+  "out-of-order":[eventRow("shipment_delivered","applied","demo_delivered"),eventRow("shipment_sent","out_of_order_ignored","demo_delivered")],
+  malformed:[eventRow("invalid_event","malformed_rejected","demo_waiting"),eventRow("invalid_event","signature_rejected","demo_waiting")]
+};
+const demoTracking=scenario=>({
+  mode:"simulation",status:fixtureRows[scenario].at(-1).status,events:fixtureRows[scenario],
+  realShipment:false,liveEventAccepted:false,demoTrackingReference:"must-not-leak-tracking-reference"
+});
 const kit = input => {
   const reads = [];
-  let opened=0;
+  let opened=0, trackingLoaded=0;
   const store = {
     async *list(options) {
       assert.deepEqual(options,{prefix,paginate:true});
@@ -42,8 +53,8 @@ const kit = input => {
     opened++;
     assert.equal(value,origin);
     return {store,prefix};
-  },token:()=>tokenFixture});
-  return {handler,reads,opened:()=>opened};
+  },token:()=>tokenFixture,loadTracking:async()=>{trackingLoaded++;return demoTracking;}});
+  return {handler,reads,opened:()=>opened,trackingLoaded:()=>trackingLoaded};
 };
 
 test("auth, site, context, method and origin must pass before Blobs access",async()=>{
@@ -113,7 +124,7 @@ test("admin only requests after sign-in and clears a record on lock",async()=>{
       assert.equal(route,"/.netlify/functions/admin-gift-stack-rehearsals");
       assert.equal(opts.method,"GET");
       assert.equal(opts.credentials,"omit");
-      return {mode:"stripe_sandbox_rehearsal",records:[{reference:"DEMO-ABCDEF012345",packageId:"little-hug",cardId:"winter-hug",createdAt:"2026-12-06T12:00:00.000Z",confirmations:{sender:{state:"not_sent",subject:"Test sender",body:["Draft message"]},recipient:{state:"not_sent",subject:"Test recipient",body:["Draft message"],link:{path:"/app/winter-hug.html",kind:"card",label:"Open sample card"}}}}]};
+      return {mode:"stripe_sandbox_rehearsal",tracking:{mode:"simulation",realShipment:false,scenarios:[{scenario:"duplicate",finalStatus:"demo_shipped",events:[eventRow("shipment_sent","duplicate_ignored","demo_shipped")]}]},records:[{reference:"DEMO-ABCDEF012345",packageId:"little-hug",cardId:"winter-hug",createdAt:"2026-12-06T12:00:00.000Z",confirmations:{sender:{state:"not_sent",subject:"Test sender",body:["Draft message"]},recipient:{state:"not_sent",subject:"Test recipient",body:["Draft message"],link:{path:"/app/winter-hug.html",kind:"card",label:"Open sample card"}}}}]};
     }
   };
   vm.createContext(scope);vm.runInContext(source,scope);
@@ -122,10 +133,12 @@ test("admin only requests after sign-in and clears a record on lock",async()=>{
   scope.adminToken=tokenFixture;scope.dashboard.style.display="block";
   await button.listener();assert.equal(called,1);
   assert.match(list.children[0].children[0].textContent,/DEMO-[A-F0-9]{12} · A Little HUG/);
-  const details=list.children[0].children.slice(-2);
+  const details=list.children[0].children.slice(-3);
   assert.equal(details[0].children[0].textContent,"Sender confirmation draft · Not sent");
   assert.equal(details[1].children[0].textContent,"Recipient confirmation draft · Not sent");
   assert.equal(details[1].children.at(-1).href,"/app/winter-hug.html");
+  assert.equal(details[2].children[0].textContent,"Sample shipment tracking · No shipment");
+  assert.match(details[2].children[3].children[0].textContent,/duplicate ignored/);
   vm.runInContext("clearGiftStackAdminPreview()",scope);
   assert.equal(list.children.length,0);
 });
@@ -139,4 +152,31 @@ test("non-Winter links are labeled as sample collections and never as delivered 
     assert.equal(row.confirmations.recipient.link.kind,"collection");
     assert.match(row.confirmations.recipient.body.join(" "),/not a delivered or personalized card/);
   }
+});
+
+test("only projects tracking fixture for saved paid sandbox rehearsals",async()=>{
+  const empty=kit([]);
+  const emptyData=await (await empty.handler(req(),preview)).json();
+  assert.equal(emptyData.tracking,null);
+  assert.equal(empty.trackingLoaded(),0);
+
+  const paid=kit([[prefix+hash("paid"),seeded()]]);
+  const denied=await paid.handler(req("GET",origin,""),preview);
+  assert.equal(denied.status,401);
+  assert.equal(paid.trackingLoaded(),0);
+  const data=await (await paid.handler(req(),preview)).json();
+  assert.equal(paid.trackingLoaded(),1);
+  assert.equal(data.tracking.mode,"simulation");
+  assert.equal(data.tracking.realShipment,false);
+  const scenarios=Object.fromEntries(data.tracking.scenarios.map(row=>[row.scenario,row]));
+  assert.deepEqual(scenarios.normal.events.map(row=>row.status),["demo_shipped","demo_delivered"]);
+  assert.equal(scenarios.duplicate.events[1].outcome,"duplicate_ignored");
+  assert.equal(scenarios["out-of-order"].events[1].outcome,"out_of_order_ignored");
+  assert.equal(scenarios["out-of-order"].finalStatus,"demo_delivered");
+  assert.equal(scenarios.malformed.finalStatus,"demo_waiting");
+  const encoded=JSON.stringify(data.tracking);
+  assert(!encoded.includes("must-not-leak"));
+  assert(!encoded.includes("demoTrackingReference"));
+  assert(!encoded.includes("rawUrl"));
+  assert(!encoded.includes("2026-12-07T"));
 });

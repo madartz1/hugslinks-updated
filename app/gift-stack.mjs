@@ -18,6 +18,9 @@ const form = get("gift-form");
 const packageSelect = get("packageId");
 const card = get("cardId");
 const result = get("test-result");
+const sampleTracking = get("sample-tracking");
+const sampleTrackingSteps = get("sample-tracking-steps");
+let selectionRevision = 0;
 const status = get("test-status");
 const requested = new URLSearchParams(location.search);
 const stripeReceiptStorage = "hugslinks-gift-sandbox-receipt-v1";
@@ -55,6 +58,7 @@ function make(tag, text, attrs = {}) {
   return el;
 }
 function updateOptions() {
+  selectionRevision += 1;
   const pkg = packages.find(p => p.id === packageSelect.value);
   get("apparel-size").hidden = !pkg.size;
   get("size").disabled = !pkg.size;
@@ -226,25 +230,48 @@ function busy(active) {
   get("run-preview").disabled = active;
   get("stripe-preview").disabled = active || !hasSupplierMatch();
 }
+function renderSampleTracking(order) {
+  // Rehearsal milestones, never live carrier data. Only reveal them for a
+  // successful fixture response from the no-charge deploy-preview simulation.
+  sampleTracking.hidden = true;
+  sampleTracking.open = false;
+  sampleTrackingSteps.replaceChildren();
+  if (order?.status !== "simulated_shipped" || order.tracking?.status !== "simulated" ||
+      !/^TRACK-DEMO-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(order.tracking.reference ?? "")) return;
+  const rehearsal = order.tracking.rehearsal;
+  if (rehearsal?.sampleOnly !== true || rehearsal.status !== "demo_delivered" ||
+      !Array.isArray(rehearsal.events) || rehearsal.events.length !== 2 ||
+      rehearsal.events[0] !== "shipment_sent" || rehearsal.events[1] !== "shipment_delivered") return;
+  const labels = {
+    shipment_sent:"Demo shipment sent",
+    shipment_delivered:"Demo shipment delivered",
+  };
+  sampleTrackingSteps.replaceChildren(...rehearsal.events.map(event => make("li",labels[event])));
+  sampleTracking.hidden = false;
+}
 form.addEventListener("submit",async event => {
   event.preventDefault();
   const input = Object.fromEntries(new FormData(form));
+  const requestRevision = selectionRevision;
   result.hidden = true;
+  renderSampleTracking(null);
   status.textContent = "Running a simulation. No payment or order will be placed.";
   busy(true);
   try {
     const data = await requestPreview("/.netlify/functions/gift-stack-preview",input);
+    if (requestRevision !== selectionRevision) return;
     if (data.mode !== "simulation" || data.testOnly !== true || !Array.isArray(data.order?.stages)) throw new Error("The service did not return a verified simulation result.");
     const order = data.order;
     get("test-summary").textContent = `Demo order ${order.id} · ${String(order.status).replaceAll("-"," ").replaceAll("_"," ")}`;
     const steps = order.stages.map(step => make("li",`${step.label}: ${String(step.status).replaceAll("-"," ").replaceAll("_"," ")}`));
     if (order.tracking?.reference) steps.push(make("li",`Demo tracking reference: ${order.tracking.reference}`));
     get("test-steps").replaceChildren(...steps);
+    renderSampleTracking(order);
     status.textContent = "Simulation finished. No real charge or shipment.";
     result.hidden = false;
     get("result-heading").focus();
   } catch (error) {
-    status.textContent = error.message;
+    if (requestRevision === selectionRevision) status.textContent = error.message;
   } finally { busy(false); }
 });
 get("stripe-preview").addEventListener("click",async () => {

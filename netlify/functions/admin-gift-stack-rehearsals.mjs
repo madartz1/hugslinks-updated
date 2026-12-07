@@ -5,6 +5,28 @@ const SITE_ID = "87e6d732-ba69-413e-a912-35550c6e5106";
 const PREVIEW_HOST = /^deploy-preview-[1-9][0-9]*--hugslinks-web-build\.netlify\.app$/;
 const PACKAGES = new Set(["little-hug","wear-a-hug","carry-a-hug","warm-hug","comfort-hug","ultimate-hug","tumbler-hug"]);
 const CARDS = new Set(["winter-hug","thinking-of-you","encouragement"]);
+const TRACKING_SCENARIOS = ["normal","duplicate","out-of-order","malformed"];
+const TRACKING_STATES = new Set(["demo_waiting","demo_shipped","demo_delivered"]);
+const TRACKING_TYPES = new Set(["shipment_sent","shipment_delivered","invalid_event"]);
+const TRACKING_OUTCOMES = new Set(["applied","duplicate_ignored","out_of_order_ignored","malformed_rejected","signature_rejected"]);
+async function previewTracking() {
+  const { shipmentFixture } = await import("./_gift-stack/tracking.mjs");
+  return shipmentFixture;
+}
+function projectTracking(run) {
+  const scenarios = TRACKING_SCENARIOS.flatMap(scenario=>{
+    const sample = run(scenario);
+    if (sample?.mode!=="simulation" || sample.realShipment!==false || sample.liveEventAccepted!==false ||
+        !TRACKING_STATES.has(sample.status) || !Array.isArray(sample.events)) return [];
+    const events = sample.events.slice(0,12).flatMap(event=>{
+      if (!TRACKING_TYPES.has(event?.type) || !TRACKING_OUTCOMES.has(event.outcome) || !TRACKING_STATES.has(event.status)) return [];
+      return [{ type:event.type, outcome:event.outcome, status:event.status }];
+    });
+    return [{ scenario, finalStatus:sample.status, events }];
+  });
+  return { mode:"simulation", realShipment:false, scenarios };
+}
+
 const MAX_SCANNED = 100;
 const MAX_RETURNED = 25;
 const hash = value => createHash("sha256").update(value).digest();
@@ -76,7 +98,7 @@ async function openPreviewStore(origin) {
   return { prefix:rehearsalPrefix(origin), store:await rehearsalStore() };
 }
 
-export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () => process.env.HUGS_ADMIN_TOKEN } = {}) {
+export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () => process.env.HUGS_ADMIN_TOKEN, loadTracking = previewTracking } = {}) {
   return async (req, context) => {
     const origin = verifiedPreview(req, context);
     if (!origin) return json(404,{ok:false,error:"Gift rehearsals are available only in a deploy preview."});
@@ -85,7 +107,8 @@ export function makeAdminGiftRehearsals({ open = openPreviewStore, token = () =>
     try {
       const { store, prefix } = await open(origin);
       const result = await listRecords(store,prefix,origin);
-      return json(200,{ok:true,mode:"stripe_sandbox_rehearsal",...result});
+      const tracking = result.records.length ? projectTracking(await loadTracking()) : null;
+      return json(200,{ok:true,mode:"stripe_sandbox_rehearsal",...result,tracking});
     } catch {
       return json(503,{ok:false,error:"Could not read the sandbox rehearsal log. Try again."});
     }
