@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {readSession} from "./_shared/hugs-card-links.mjs";
 import {normalizeVipEmail} from "./_shared/vip-membership.mjs";
-import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveKey} from "./_shared/vip-checkout-proof.mjs";
+import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveStripeKey} from "./_shared/vip-checkout-proof.mjs";
 
 export default async (req,context) => {
   if (req.method !== "POST") {
@@ -69,7 +69,7 @@ export default async (req,context) => {
       order_id.startsWith("HUG-TEST-");
 
     const vipSecret=vipAccountSecret(process.env),bearer=req.headers.get("authorization")||"";
-    const requestedVip=!isTestOrder&&vipLaunchEnabled(process.env)&&vipLiveKey(process.env.STRIPE_SECRET_KEY)&&
+    const requestedVip=!isTestOrder&&vipLaunchEnabled(process.env)&&vipLiveStripeKey(process.env)&&
       productionVipRequest(req,context,process.env)&&req.headers.get("origin")==="https://hugslinks.com"&&vipSecret&&
       bearer.startsWith("Bearer ")&&bearer.length<=8192&&data.vipTermsAccepted===true;
     const verified=requestedVip?normalizeVipEmail(readSession(bearer.slice(7),vipSecret)):null;
@@ -134,7 +134,7 @@ export default async (req,context) => {
 
     if(binding){
       order.vip_checkout=true;
-      const stripe=new Stripe(process.env.STRIPE_SECRET_KEY);
+      const stripe=new Stripe(vipLiveStripeKey(process.env));
       const session=await stripe.checkout.sessions.create({
         mode:"payment",client_reference_id:effectiveId,customer_email:verified,
         metadata:{hugs_product_type:"nyc-personalized-vip",order_id:effectiveId,hugs_vip_v1:binding},

@@ -1,12 +1,12 @@
 import {readSession} from "./_shared/hugs-card-links.mjs";
 import {normalizeVipEmail} from "./_shared/vip-membership.mjs";
-import {issueVipProof,productionVipRequest,vipAccountSecret,vipLiveKey,vipLaunchEnabled} from "./_shared/vip-checkout-proof.mjs";
+import {issueVipProof,productionVipRequest,vipAccountSecret,vipLiveStripeKey,vipLaunchEnabled} from "./_shared/vip-checkout-proof.mjs";
 
 const reply=(status,body)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});
 export function makeBinding({env=process.env,verify=readSession,now=Date.now}={}){
  return async (req,context)=>{
   if(req.method!=="POST")return reply(405,{error:"Method not allowed."});
-  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||!vipLiveKey(env.STRIPE_SECRET_KEY))return reply(404,{error:"VIP checkout binding unavailable."});
+  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||!vipLiveStripeKey(env))return reply(404,{error:"VIP checkout binding unavailable."});
   const secret=vipAccountSecret(env),token=req.headers.get("authorization")||"";
   if(!secret||!token.startsWith("Bearer ")||token.length>8192)return reply(401,{error:"Verify your HUGS Cards account first."});
   const email=normalizeVipEmail(verify(token.slice(7),secret,now()));

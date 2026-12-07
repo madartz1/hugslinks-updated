@@ -1,7 +1,7 @@
 // Historical routes now share one verified paid-card issuer. Legacy member records are read-only.
 import Stripe from "stripe";
 import {makeVipPurchaseHook} from "./_shared/vip-purchase-hook.mjs";
-import {productionVipRequest,vipLaunchEnabled,vipLiveKey} from "./_shared/vip-checkout-proof.mjs";
+import {productionVipRequest,vipLaunchEnabled,vipLiveStripeKey} from "./_shared/vip-checkout-proof.mjs";
 
 const reply=(status,body)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 const limit=1024*1024;
@@ -20,12 +20,12 @@ async function body(req){
 export function makeVipWebhook({env=process.env,client=key=>new Stripe(key),award=makeVipPurchaseHook({env})}={}){
  return async (req,context)=>{
   if(req.method!=="POST")return reply(405,{error:"Method not allowed."});
-  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||!vipLiveKey(env.STRIPE_SECRET_KEY)||
+  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||!vipLiveStripeKey(env)||
     !/^whsec_[A-Za-z0-9]+$/.test(env.HUGS_333_STRIPE_WEBHOOK_SECRET||""))return reply(404,{error:"VIP checkout activation unavailable."});
   const sig=req.headers.get("stripe-signature");
   if(!sig)return reply(400,{error:"Signature required."});
   let event,stripe;
-  try {stripe=client(env.STRIPE_SECRET_KEY);event=stripe.webhooks.constructEvent(await body(req),sig,env.HUGS_333_STRIPE_WEBHOOK_SECRET);}
+  try {stripe=client(vipLiveStripeKey(env));event=stripe.webhooks.constructEvent(await body(req),sig,env.HUGS_333_STRIPE_WEBHOOK_SECRET);}
   catch{return reply(400,{error:"Invalid signature."});}
   try{
    const result=await award(event,stripe);
