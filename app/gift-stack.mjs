@@ -104,14 +104,22 @@ function updateOptions() {
   link.href = direct;
   link.textContent = card.value === "winter-hug" ? "Preview the selected digital card" : "Browse the matching card collection";
 }
+for (const pkg of packages) packageSelect.append(make("option",pkg.title,{value:pkg.id}));
+const packageGroups = {
+  "warm-hug":{list:"featured-gift-list",badge:"MOST COMPLETE TEST",action:"Try Warm HUG in preview"},
+  "little-hug":{list:"supplier-gift-list",badge:"VERIFIED PRINTFUL MOCKUP",action:"Choose package"},
+  "wear-a-hug":{list:"supplier-gift-list",badge:"VERIFIED PRINTFUL MOCKUP",action:"Choose package"},
+};
 for (const pkg of packages) {
-  packageSelect.append(make("option",pkg.title,{value:pkg.id}));
+  const tier = packageGroups[pkg.id] ?? {list:"concept-gift-list",badge:"CONCEPT ONLY",action:"Simulate package"};
   const art = make("div","",{class:"product-art"});
   for (const image of pkg.images) {
     const official=officialMockups.has(image);
     art.append(make("img","",{src:`/assets/gift-stack/${image}${official?"-printful":""}.webp`,alt:`${headings[image]} ${official?"Printful":"concept"} mockup`,loading:"lazy",decoding:"async"}));
   }
-  const button = make("button","Choose package",{type:"button",class:"choose","aria-label":`Choose ${pkg.title}`});
+  const button = make("button",tier.action,{type:"button",class:"choose",
+    "aria-label":tier.action==="Choose package" ? `Choose ${pkg.title}` :
+      tier.list==="concept-gift-list" ? `Simulate package: ${pkg.title}` : tier.action});
   button.addEventListener("click",() => {
     packageSelect.value = pkg.id;
     updateOptions();
@@ -120,9 +128,22 @@ for (const pkg of packages) {
     get("test-order").scrollIntoView({block:"start"});
     get("builder-heading").focus({preventScroll:true});
   });
-  const tile = make("article","",{class:"package"});
-  tile.append(art,make("h3",pkg.title),make("p",pkg.desc),button);
-  get("package-list").append(tile);
+  const featured = tier.list==="featured-gift-list";
+  const tile = make("article","",{class:featured ? "package package-featured" : "package"});
+  const description = make("div","",{class:"package-description"});
+  description.append(make("span",tier.badge,{class:"label package-badge"}),make("h4",pkg.title),make("p",pkg.desc));
+  if (featured) {
+    const proof = make("ul","",{class:"gift-proof"});
+    proof.append(
+      make("li","Stripe sandbox payment verified; the private Winter HUG card opened without sign-in."),
+      make("li","Sender and recipient emails arrived in a separate, deliberately sent preview test."),
+      make("li","Printful accepted the approved mug and tee in a separate unpaid draft, which was then archived."),
+    );
+    description.append(proof,make("p","Checkout did not send the test emails, create the Printful draft, or trigger printing or shipping.",{class:"hint"}));
+  }
+  description.append(button);
+  tile.append(art,description);
+  get(tier.list).append(tile);
 }
 if (packages.some(p => p.id === requested.get("package"))) packageSelect.value = requested.get("package");
 if (Object.hasOwn(cardLinks,requested.get("card"))) card.value = requested.get("card");
