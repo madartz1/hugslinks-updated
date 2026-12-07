@@ -28,6 +28,7 @@ export function issueVipPaymentLinkReference(key,{paymentLink,nonce,email,termsA
 }
 export const vipLaunchEnabled=env=>env.HUGS_VIP_3333_ENABLED==="true";
 export const vipLiveKey=key=>typeof key==="string"&&/^(sk|rk)_live_[A-Za-z0-9_-]+$/.test(key);
+export const vipLiveStripeKey=env=>[env.HUGS_VIP_LIVE_STRIPE_KEY,env.STRIPE_SECRET_KEY].find(vipLiveKey)||"";
 export const vipAccountSecret=env=>env.HUGS_CARDS_AUTH_SECRET||env.HL_STUDIO_AUTH_SECRET||"";
 export const vipDatabaseUrl=env=>env.HUGS_VIP_DATABASE_URL||"";
 export function productionVipRequest(request,context,env){

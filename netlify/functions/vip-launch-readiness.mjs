@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {productionVipRequest,vipLiveKey,vipAccountSecret,vipCardPaymentLink} from './_shared/vip-checkout-proof.mjs';
+import {productionVipRequest,vipLiveKey,vipLiveStripeKey,vipAccountSecret,vipCardPaymentLink} from './_shared/vip-checkout-proof.mjs';
 import {getStore} from '@netlify/blobs';
 import {planVipReconciliation,readVipLegacySources} from '../../scripts/vip-legacy-reconciliation.mjs';
 const digest=s=>createHash('sha256').update(s).digest();
@@ -15,14 +15,16 @@ export default async (request,context)=>{
  signingSecret:/^whsec_[A-Za-z0-9]+$/.test(e.HUGS_333_STRIPE_WEBHOOK_SECRET||''),trimmedSigningSecret:/^whsec_[A-Za-z0-9]+$/.test(e.HUGS_333_STRIPE_WEBHOOK_SECRET?.trim()||''),
  accountSigningConfigured:Boolean(vipAccountSecret(e)),paymentLinkConfigured:Boolean(vipCardPaymentLink(e)),databaseConfigured:Boolean(e.HUGS_VIP_DATABASE_URL)};
  result.mainKeyConfigured=Boolean(e.STRIPE_SECRET_KEY);
+ result.vipLiveKeyAvailable=Boolean(vipLiveStripeKey(e));
  result.alternateLiveKey=vipLiveKey(e.HL_STUDIO_STRIPE_SECRET_KEY?.trim());
  result.alternateMatchesCheckout=false;
- if(result.productionContext&&result.alternateLiveKey&&vipCardPaymentLink(e)){
+ result.vipLiveKeyMatchesCheckout=false;
+ if(result.productionContext&&result.vipLiveKeyAvailable&&vipCardPaymentLink(e)){
   try{
-   const stripe=await fetch('https://api.stripe.com/v1/payment_links/'+vipCardPaymentLink(e),{headers:{Authorization:'Bearer '+e.HL_STUDIO_STRIPE_SECRET_KEY.trim()},signal:AbortSignal.timeout(3500)});
+   const stripe=await fetch('https://api.stripe.com/v1/payment_links/'+vipCardPaymentLink(e),{headers:{Authorization:'Bearer '+vipLiveStripeKey(e)},signal:AbortSignal.timeout(3500)});
    if(stripe.ok){
     const row=await stripe.json();
-    result.alternateMatchesCheckout=row.active===true&&row.livemode===true&&row.url==='https://buy.stripe.com/cNi4gy1yA0s00e30488ww04';
+    result.vipLiveKeyMatchesCheckout=row.active===true&&row.livemode===true&&row.url==='https://buy.stripe.com/cNi4gy1yA0s00e30488ww04';
    }
   }catch{}
  }

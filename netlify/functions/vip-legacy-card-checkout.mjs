@@ -1,13 +1,13 @@
 import Stripe from 'stripe';
 import {randomBytes} from 'node:crypto';
 import {readSession} from './_shared/hugs-card-links.mjs';
-import {issueVipPaymentLinkReference,productionVipRequest,VIP_LEGACY_CARD_URL,vipAccountSecret,vipCardPaymentLink,vipLaunchEnabled,vipLiveKey} from './_shared/vip-checkout-proof.mjs';
+import {issueVipPaymentLinkReference,productionVipRequest,VIP_LEGACY_CARD_URL,vipAccountSecret,vipCardPaymentLink,vipLaunchEnabled,vipLiveStripeKey} from './_shared/vip-checkout-proof.mjs';
 const json=(status,body)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
 export function makeLegacyVipCheckout({env=process.env,client=key=>new Stripe(key),read=readSession,nonce=()=>randomBytes(12).toString('hex')}={}){
  return async (req,context)=>{
   if(req.method!=='POST')return json(405,{ok:false});
   const paymentLink=vipCardPaymentLink(env);
-  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||req.headers.get('origin')!=='https://hugslinks.com'||!vipLiveKey(env.STRIPE_SECRET_KEY)||!paymentLink)return json(404,{ok:false});
+  if(!vipLaunchEnabled(env)||!productionVipRequest(req,context,env)||req.headers.get('origin')!=='https://hugslinks.com'||!vipLiveStripeKey(env)||!paymentLink)return json(404,{ok:false});
   const auth=req.headers.get('authorization')||'',secret=vipAccountSecret(env);
   const email=secret&&auth.startsWith('Bearer ')&&auth.length<=8192?read(auth.slice(7),secret):null;
   if(!email)return json(401,{ok:false});
@@ -17,7 +17,7 @@ export function makeLegacyVipCheckout({env=process.env,client=key=>new Stripe(ke
   const reference=issueVipPaymentLinkReference(secret,{paymentLink,nonce:nonce(),email,termsAccepted:payload?.vipTermsAccepted,termsVersion:payload?.vipTermsVersion});
   if(!reference)return json(400,{ok:false});
   try{
-   const stripe=client(env.STRIPE_SECRET_KEY);
+   const stripe=client(vipLiveStripeKey(env));
    const [link,lines]=await Promise.all([stripe.paymentLinks.retrieve(paymentLink),stripe.paymentLinks.listLineItems(paymentLink,{limit:2})]);
    const item=lines.data?.[0];
    if(link.id!==paymentLink||link.livemode!==true||link.active!==true||link.url!==VIP_LEGACY_CARD_URL||lines.has_more||lines.data?.length!==1||

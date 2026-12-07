@@ -37,7 +37,8 @@
       <div class="member-kicker">HUGS VIP • FOUNDING 3,333</div>
       <h1>Become one of the <span>Founding 3,333.</span></h1>
       <p class="member-lead">The first 3,333 qualifying customers who purchase a paid HUGS Card earn free VIP founding membership. Free promotional cards do not qualify. Existing founding members retain their membership. You must be 18 or older, use a verified HUGS Cards account, and accept the <a href="/member-terms.html">membership terms</a>. Future benefits are subject to availability.</p>
-      <div class="member-actions"><a class="member-primary" href="/app/#collection">Choose a paid HUGS Card</a><a class="member-secondary" href="member-vault.html">Members Vault</a><a class="member-secondary" href="/app/#saved">My Cards</a><a class="member-secondary" href="art-community.html">Explore HUGS Art</a></div><figure style="max-width:740px;margin:28px 0"><img src="/assets/founding-vip-3333.webp" alt="HUGSLinks Founding 3,333 credential with a blank member-number panel" width="1536" height="1024" style="width:100%;height:auto;border-radius:20px"><figcaption>Sample artwork. Verified members see their number in My Cards.</figcaption></figure>
+      <p id="vip-enrollment-status" role="status">New VIP enrollment is not open yet. Existing members can still access their membership.</p>
+      <div class="member-actions"><a class="member-primary" id="vip-purchase-link" href="/app/#collection">Shop HUGS Cards</a><a class="member-secondary" href="member-vault.html">Members Vault</a><a class="member-secondary" href="/app/#saved">My Cards</a><a class="member-secondary" href="art-community.html">Explore HUGS Art</a></div><figure style="max-width:740px;margin:28px 0"><img src="/assets/founding-vip-3333.webp" alt="HUGSLinks Founding 3,333 credential with a blank member-number panel" width="1536" height="1024" style="width:100%;height:auto;border-radius:20px"><figcaption>Sample artwork. Verified members see their number in My Cards.</figcaption></figure>
     </div>
   </section>
 
@@ -88,5 +89,12 @@
   </div>
 </footer>
 <script src="live-help-config.js"></script><script src="script.js"></script>
+<script>
+fetch("/.netlify/functions/vip-enrollment-status",{cache:"no-store"}).then(response=>response.ok?response.json():null).then(status=>{
+ if(status?.open!==true)return;
+ document.querySelector("#vip-enrollment-status").textContent="VIP enrollment is open for qualifying paid card purchases.";
+ document.querySelector("#vip-purchase-link").textContent="Choose a paid HUGS Card";
+}).catch(()=>{});
+</script>
 </body>
 </html>

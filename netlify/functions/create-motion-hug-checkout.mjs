@@ -2,14 +2,13 @@ import Stripe from "stripe";
 import { getStore } from "@netlify/blobs";
 import {readSession} from "./_shared/hugs-card-links.mjs";
 import {normalizeVipEmail} from "./_shared/vip-membership.mjs";
-import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveKey} from "./_shared/vip-checkout-proof.mjs";
+import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveStripeKey} from "./_shared/vip-checkout-proof.mjs";
 import { ANNIVERSARY_PAGE,ANNIVERSARY_SLUG,clean,hashSecret,json,ORDER_STORE,publicCard,readCards } from "../function-libs/_motion-hugs.mjs";
 
 export default async (request,context)=>{
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
   try{
     if(!process.env.STRIPE_SECRET_KEY)return json({ok:false,error:"Checkout is not configured."},503);
-    const stripe=new Stripe(process.env.STRIPE_SECRET_KEY);
     const body=await request.json();
     const slug=String(body?.card_slug||"").trim().toLowerCase();
     const email=String(body?.customer_email||"").trim().toLowerCase().slice(0,254);
@@ -31,7 +30,7 @@ export default async (request,context)=>{
     const orderId="MOTION-"+new Date().getFullYear()+"-"+crypto.randomUUID().replaceAll("-","").slice(0,12).toUpperCase();
     const vipBearer=request.headers.get("authorization")||"";
     const vipSecret=vipAccountSecret(process.env);
-    const vipAccount=vipLaunchEnabled(process.env)&&vipLiveKey(process.env.STRIPE_SECRET_KEY)&&
+    const vipAccount=vipLaunchEnabled(process.env)&&vipLiveStripeKey(process.env)&&
       productionVipRequest(request,context,process.env)&&vipSecret&&vipBearer.startsWith("Bearer ")&&vipBearer.length<=8192
       ?normalizeVipEmail(readSession(vipBearer.slice(7),vipSecret)):null;
     const vipBinding=(!email||email===vipAccount)&&(card.currency||"usd")==="usd"?issueVipProof(vipSecret,{
@@ -57,6 +56,7 @@ export default async (request,context)=>{
     };
     const store=getStore({name:ORDER_STORE,consistency:"strong"});
     await store.setJSON(orderId,order);
+    const stripe=new Stripe(vipBinding?vipLiveStripeKey(process.env):process.env.STRIPE_SECRET_KEY);
     const session=await stripe.checkout.sessions.create({
       mode:"payment",...(isAnniversary ? {payment_method_types:["card"]} : {}),client_reference_id:orderId,customer_email:buyerEmail||undefined,line_items:[lineItem],
       metadata:{hugs_product_type:"motion-story",order_id:orderId,card_slug:card.slug,...(vipBinding?{hugs_vip_v1:vipBinding}:{})},
