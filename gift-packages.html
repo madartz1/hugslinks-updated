@@ -71,6 +71,15 @@
 <div class="test-actions"><button class="primary" type="submit" id="run-preview">Run simulated checkout</button><button class="choose" type="button" id="stripe-preview">Open Stripe sandbox</button></div>
 </form>
 <p id="test-status" role="status" aria-live="polite"></p>
+<section id="automatic-handoff-proof" class="notice handoff-proof" aria-labelledby="automatic-handoff-heading" hidden>
+<h3 id="automatic-handoff-heading">Automatic handoff verified in sandbox</h3>
+<ol>
+<li>Stripe sandbox payment verified.</li>
+<li>Exactly one simulated supplier order recorded: <code id="automatic-handoff-order"></code></li>
+<li>Synthetic tracking linked to that order: <code id="automatic-handoff-tracking"></code></li>
+</ol>
+<p class="hint">This test did not contact a supplier, ship a package, or send an email. The tracking reference is for the sandbox only.</p>
+</section>
 <div id="recipient-test-action" class="notice" hidden>
 <a id="recipient-test-link" class="choose" rel="noreferrer">Open private recipient test</a>
 <p class="hint">The sample link opens without sign-in until it expires. No card was emailed and no merchandise ships.</p>

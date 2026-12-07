@@ -59,7 +59,7 @@ function make(tag, text, attrs = {}) {
 }
 function updateOptions() {
   selectionRevision += 1;
-  hideRecipientTest();
+  hideRehearsalResults();
   const pkg = packages.find(p => p.id === packageSelect.value);
   get("apparel-size").hidden = !pkg.size;
   get("size").disabled = !pkg.size;
@@ -276,7 +276,7 @@ form.addEventListener("submit",async event => {
   const input = Object.fromEntries(new FormData(form));
   const requestRevision = selectionRevision;
   result.hidden = true;
-  hideRecipientTest();
+  hideRehearsalResults();
   renderSampleTracking(null);
   status.textContent = "Running a simulation. No payment or order will be placed.";
   busy(true);
@@ -300,7 +300,7 @@ form.addEventListener("submit",async event => {
 get("stripe-preview").addEventListener("click",async () => {
   if (!hasSupplierMatch()) return;
   result.hidden = true;
-  hideRecipientTest();
+  hideRehearsalResults();
   status.textContent = "Checking for Stripe sandbox checkout. Use test details only.";
   busy(true);
   try {
@@ -329,6 +329,27 @@ function hideRecipientTest() {
   get("recipient-test-link").removeAttribute("href");
   get("recipient-test-action").hidden = true;
 }
+function hideRehearsalResults() {
+  hideRecipientTest();
+  get("automatic-handoff-proof").hidden = true;
+  get("automatic-handoff-order").textContent = "";
+  get("automatic-handoff-tracking").textContent = "";
+}
+function showAutomaticHandoff(proof) {
+  const order = proof?.simulatedSupplierReference;
+  const tracking = proof?.tracking;
+  if (proof?.mode !== "sandbox_simulation" || proof.status !== "simulated_delivered" ||
+      proof.paidSandboxVerified !== true || proof.supplierOrderCount !== 1 ||
+      proof.supplierApiCalled !== false || proof.physicalShipment !== false ||
+      proof.realTrackingCreated !== false || proof.emailSent !== false ||
+      typeof order !== "string" || !/^SIM-GIFT-[A-F0-9]{16}$/.test(order) ||
+      tracking?.status !== "demo_delivered" || tracking.reference !== "TRACK-DEMO-" + order.slice(-16) ||
+      !Array.isArray(tracking.eventTypes) || tracking.eventTypes.length !== 2 ||
+      tracking.eventTypes[0] !== "shipment_sent" || tracking.eventTypes[1] !== "shipment_delivered") return;
+  get("automatic-handoff-order").textContent = order;
+  get("automatic-handoff-tracking").textContent = tracking.reference;
+  get("automatic-handoff-proof").hidden = false;
+}
 async function checkSandboxResult() {
   let receipt;
   try { receipt=sessionStorage.getItem(stripeReceiptStorage); } catch { /* no storage */ }
@@ -337,17 +358,19 @@ async function checkSandboxResult() {
     return;
   }
   let stillChecking=true;
+  const requestRevision=selectionRevision;
   for (const id of ["packageId","cardId","size","phoneModel","scenario","run-preview","stripe-preview"])
     get(id).addEventListener("click",()=>{stillChecking=false},{once:true});
   for (let i=0;i<6 && stillChecking;i++) {
     try {
       const data=await requestPreview("/.netlify/functions/gift-stack-stripe-checkout",{receipt});
-      if (!stillChecking) return;
+      if (!stillChecking || requestRevision!==selectionRevision) return;
       if (data.mode==="sandbox" && data.state==="fulfillment_rehearsal_recorded" &&
           data.physicalShipment===false && data.paidSupplierOrder===false && data.emailSent===false &&
           /^DEMO-[A-F0-9]{12}$/.test(data.rehearsalReference ?? "")) {
         const captured = data.sandboxConfirmationCount === 2 && data.messagesSent === false ? " Two test confirmations captured. Neither was sent." : "";
-        status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No supplier order, shipment, or card was sent.${captured}`;
+        status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No real supplier order, shipment, or email was sent.${captured}`;
+        showAutomaticHandoff(data.automaticHandoff);
         showRecipientTest(data.recipientPreview);
         return;
       }
@@ -355,6 +378,6 @@ async function checkSandboxResult() {
     } catch { if (i===5) break; }
     if (i<5) await new Promise(done=>setTimeout(done,1800));
   }
-  if (stillChecking) status.textContent = "The signed payment result is not verified yet. Reload this page to check again. No order will ship.";
+  if (stillChecking && requestRevision===selectionRevision) status.textContent = "The signed payment result is not verified yet. Reload this page to check again. No order will ship.";
 }
 if (requested.get("stripe_preview")==="completed") void checkSandboxResult();
