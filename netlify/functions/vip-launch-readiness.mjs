@@ -5,10 +5,10 @@ import {planVipReconciliation,readVipLegacySources} from '../../scripts/vip-lega
 const digest=s=>createHash('sha256').update(s).digest();
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'};
 export default async (request,context)=>{
- const exp=Date.parse('2026-12-07T08:00:00Z');
+ const exp=Date.parse('2026-12-08T01:00:00Z');
  const url=new URL(request.url);
  const token=(request.headers.get('authorization')||'').replace(/^Bearer /,'');
- if(request.method!=='POST'||Date.now()>=exp||!timingSafeEqual(digest(token),Buffer.from('2d9f7ae9387004d77597ba899cd8546b72f3a5803bc703bf4a7c180af111244b','hex')))return Response.json({}, {status:404,headers});
+ if(request.method!=='POST'||url.protocol!=='https:'||url.hostname!=='hugslinks.com'||context?.deploy?.context!=='production'||Date.now()>=exp||!timingSafeEqual(digest(token),Buffer.from('4bf909b4771e0a44ea2ef2f6c2d3e361a2c2639114b09ad8db510aedd03f3ca7','hex')))return Response.json({}, {status:404,headers});
  const e=process.env;
  const result={launchFlag:e.HUGS_VIP_3333_ENABLED==='true',hostMatches:url.hostname==='hugslinks.com',https:url.protocol==='https:',productionContext:context?.deploy?.context==='production',originGuard:productionVipRequest(request,context,e),
  buildContextOk:!e.CONTEXT||e.CONTEXT==='production',liveKey:vipLiveKey(e.STRIPE_SECRET_KEY),trimmedLiveKey:vipLiveKey(e.STRIPE_SECRET_KEY?.trim()),
@@ -25,12 +25,16 @@ export default async (request,context)=>{
    if(stripe.ok){
     const row=await stripe.json();
     result.vipLiveKeyMatchesCheckout=row.active===true&&row.livemode===true&&row.url==='https://buy.stripe.com/cNi4gy1yA0s00e30488ww04';
+    if(result.vipLiveKeyMatchesCheckout){
+     const items=await fetch('https://api.stripe.com/v1/payment_links/'+vipCardPaymentLink(e)+'/line_items?limit=2',{headers:{Authorization:'Bearer '+vipLiveStripeKey(e)},signal:AbortSignal.timeout(3500)});
+     if(items.ok){const {data,has_more}=await items.json(); const x=data?.[0]; result.vipLineItemMatches=data?.length===1&&!has_more&&x.quantity===1&&x.price?.type==='one_time'&&x.price?.currency==='usd'&&x.price?.unit_amount===699;}
+    }
    }
   }catch{}
  }
  if(result.productionContext&&url.searchParams.get('check')==='inventory'){
   const audit=planVipReconciliation(await readVipLegacySources(name=>getStore({name,consistency:'strong'})));
-  result.inventory={ready:audit.ready,counts:audit.counts,sourceCounts:audit.sourceCounts};
+  result.inventory={ready:audit.ready,counts:audit.counts,sourceCounts:audit.sourceCounts, fingerprint:audit.ready ? audit.fingerprint : null};
  }
  return Response.json(result,{headers});
 };
