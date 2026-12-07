@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { printfulItems } from '../../../app/gift-printful-catalog.mjs';
+import { buildConfirmationSink, readConfirmationSink } from './confirmation-preview.mjs';
 
 export const SITE_ID = '87e6d732-ba69-413e-a912-35550c6e5106';
 export const LIVE_MODES_BLOCKED = Object.freeze({ mode: 'sandbox', paidSupplierOrder: false, emailSent: false, physicalShipment: false });
@@ -39,8 +40,10 @@ export function issueReceipt(config, selection, attemptId) {
 export function rehearsalPrefix(origin) { return 'stripe-preview-v1/'+hash(origin)+'/'; }
 export function receiptKey(origin, receipt) { return rehearsalPrefix(origin)+hash(receipt); }
 export function publicRehearsal(record) {
+  const captured=readConfirmationSink(record);
   return {state:'fulfillment_rehearsal_recorded',rehearsalReference:record.reference,
-    supplierSubmission:false,physicalShipment:false,cardDelivered:false,trackingCreated:false};
+    supplierSubmission:false,physicalShipment:false,cardDelivered:false,trackingCreated:false,
+    ...(captured ? {sandboxConfirmationCount:2,messagesSent:false} : {})};
 }
 export async function rehearsalStore() {
   const { getStore } = await import('@netlify/blobs');
@@ -55,6 +58,9 @@ export async function recordRehearsal(store, origin, {receipt,sessionId,selectio
     sessionHash,previewOrigin:origin,selection,status:'draft_rehearsed_not_submitted',supplier:'printful',
     supplierOrderCreated:false,physicalShipment:false,cardDelivered:false,trackingCreated:false,
     createdAt:new Date(now()).toISOString()};
+  const confirmationSink=buildConfirmationSink(proposed);
+  if (confirmationSink) proposed.confirmationSink=confirmationSink;
+  // Capture the two no-network messages atomically with the verified order; retries cannot append duplicates.
   await store.setJSON(key,proposed,{onlyIfNew:true});
   const saved=await store.get(key,{type:'json'});
   if (saved?.schema!==1 || saved.sessionHash!==sessionHash ||

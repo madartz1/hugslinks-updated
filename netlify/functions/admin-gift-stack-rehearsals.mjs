@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { confirmationDrafts } from "./_gift-stack/confirmation-preview.mjs";
+import { confirmationDrafts, readConfirmationSink } from "./_gift-stack/confirmation-preview.mjs";
 
 const SITE_ID = "87e6d732-ba69-413e-a912-35550c6e5106";
 const PREVIEW_HOST = /^deploy-preview-[1-9][0-9]*--hugslinks-web-build\.netlify\.app$/;
@@ -64,7 +64,9 @@ function projectRecord(record, origin) {
     reference:record.reference, packageId:record.selection.sku, cardId:record.selection.cardId,
     createdAt:record.createdAt, status:"not_submitted", supplier:"printful"
   };
-  return {...safe, confirmations:confirmationDrafts(safe)};
+  const captured = readConfirmationSink(record);
+  return {...safe, confirmations:captured?.messages ?? confirmationDrafts(safe),
+    ...(captured ? { confirmationMode:captured.mode } : {})};
 }
 async function listRecords(store, prefix, origin) {
   const keys = new Set();

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import { makeCheckout } from '../netlify/functions/gift-stack-stripe-checkout.mjs';
 import { makeWebhook } from '../netlify/functions/gift-stack-stripe-webhook.mjs';
-import { SITE_ID,quote } from '../netlify/functions/_gift-stack/stripe.mjs';
+import { makeAdminGiftRehearsals } from '../netlify/functions/admin-gift-stack-rehearsals.mjs';
+import { SITE_ID,quote,rehearsalPrefix } from '../netlify/functions/_gift-stack/stripe.mjs';
 
 const origin='https://deploy-preview-80--hugslinks-web-build.netlify.app';
 const context={site:{id:SITE_ID}};
@@ -20,7 +21,11 @@ function harness() {
       assert.deepEqual(options,{onlyIfNew:true});
       if (!records.has(k)) records.set(k,structuredClone(v));
     },
-    get:async(k,options)=>{assert.deepEqual(options,{type:'json'});return records.get(k)??null;}
+    get:async(k,options)=>{assert.equal(options.type,'json');return records.get(k)??null;},
+    async *list({prefix,paginate}) {
+      assert.equal(paginate,true);
+      yield {blobs:[...records.keys()].filter(key=>key.startsWith(prefix)).map(key=>({key}))};
+    }
   });
   const sig=body=>'t=1,v1='+createHmac('sha256',env.GIFT_STRIPE_SANDBOX_WEBHOOK_SECRET).update('1.'+body).digest('hex');
   const client=()=>({
@@ -74,7 +79,10 @@ test('only signed paid events atomically record one rehearsal and reveal sanitiz
   assert.equal((await callWebhook(event(metadata,{},'checkout.session.async_payment_failed'))).status,200);
   assert.equal((await callWebhook(event({...metadata,variant_ids:'9999'}))).status,400);
   assert.equal(records.size,0);
-  const confirmations=await Promise.all([callWebhook(event(metadata)),callWebhook(event(metadata,{},'checkout.session.async_payment_succeeded'))]);
+  const bait={customer_details:{email:'ignore-payer@example.invalid',address:{line1:'ignore-address'}},
+    customer_email:'ignore-payer@example.invalid',receipt_url:'https://example.invalid/never-copy'};
+  const confirmations=await Promise.all([callWebhook(event({...metadata,recipient_email:'ignore-recipient@example.invalid'},bait)),
+    callWebhook(event(metadata,bait,'checkout.session.async_payment_succeeded'))]);
   for (const confirmation of confirmations) assert.equal(confirmation.status,200);
   assert.equal(records.size,1);
   const record=records.values().next().value;
@@ -82,11 +90,25 @@ test('only signed paid events atomically record one rehearsal and reveal sanitiz
   assert.equal(record.supplierOrderCreated,false);
   assert.equal(record.cardDelivered,false);
   assert.equal(record.physicalShipment,false);
+  const sink=record.confirmationSink;
+  assert.equal(sink.mode,'sandbox_no_network');
+  assert.equal(sink.messagesSent,false);
+  assert.deepEqual(Object.keys(sink.messages),['sender','recipient']);
+  assert.equal(sink.messages.sender.state,'not_sent');
+  assert.equal(sink.messages.recipient.state,'not_sent');
+  assert.match(sink.messages.sender.body[0],/verified for Warm HUG/);
+  assert.equal(sink.messages.recipient.link.path,'/app/winter-hug.html');
+  assert.doesNotMatch(JSON.stringify(sink),/ignore-|example\.invalid|receipt_url|cs_test_fixture/);
+  assert.doesNotMatch(JSON.stringify(sink.messages.recipient),/reference|payment|Stripe|\$|amount|payer/i);
   assert.equal(JSON.stringify(record).includes(receipt),false);
   const listed=await (await find()).json();
   assert.match(listed.rehearsalReference,/^DEMO-[A-F0-9]{12}$/);
   assert.equal(listed.state,'fulfillment_rehearsal_recorded');
   assert.equal(listed.physicalShipment,false);
+  assert.equal(listed.sandboxConfirmationCount,2);
+  assert.equal(listed.messagesSent,false);
+  assert(!JSON.stringify(listed).includes('/app/winter-hug.html'));
+  assert(!Object.hasOwn(listed,'confirmations'));
   assert.equal(Object.hasOwn(listed,'selection'),false);
   assert.equal((await checkout(req({receipt},{origin:'https://example.com'}),context)).status,403);
   assert.equal((await callWebhook(event(metadata,{id:'cs_test_other'}))).status,503);
@@ -106,4 +128,27 @@ test('durability failures retry and historical signed events still verify withou
   const response=await failure(req(body,{'stripe-signature':sig}),context);
   assert.equal(response.status,503);
   assert.equal((await response.json()).error,'rehearsal_persistence_failed');
+});
+
+test('capture is owner-only, Warm/Winter only, and absent for historical records',async()=>{
+  const {checkout,callWebhook,attempts,records,event,store}=harness();
+  await checkout(req(valid),context);
+  await callWebhook(event(attempts[0].params.metadata));
+  await checkout(req({...valid,sku:'little-hug',size:undefined}),context);
+  await callWebhook(event(attempts[1].params.metadata,{id:'cs_test_fixtureother'}));
+  assert.equal(records.size,2);
+  assert.equal([...records.values()].filter(row=>row.confirmationSink).length,1);
+  const prefix=rehearsalPrefix(origin);
+  const admin=makeAdminGiftRehearsals({open:async()=>({store:store(),prefix}),
+    token:()=> 'mock-owner-token',loadTracking:async()=>()=>null});
+  const adminCtx={site:{id:SITE_ID},deploy:{context:'deploy-preview'}};
+  assert.equal((await admin(new Request(origin+'/admin'),adminCtx)).status,401);
+  const adminRequest=()=>new Request(origin+'/admin',{headers:{authorization:'Bearer mock-owner-token'}});
+  const {records:projected}=await (await admin(adminRequest(),adminCtx)).json();
+  assert.equal(projected.find(row=>row.packageId==='warm-hug').confirmationMode,'sandbox_no_network');
+  assert.equal(projected.find(row=>row.packageId==='warm-hug').confirmations.recipient.link.kind,'card');
+  assert(!Object.hasOwn(projected.find(row=>row.packageId==='little-hug'),'confirmationMode'));
+  delete [...records.values()].find(row=>row.selection.sku==='warm-hug').confirmationSink;
+  const {records:legacy}=await (await admin(adminRequest(),adminCtx)).json();
+  assert(!Object.hasOwn(legacy.find(row=>row.packageId==='warm-hug'),'confirmationMode'));
 });

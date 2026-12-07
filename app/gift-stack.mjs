@@ -325,7 +325,8 @@ async function checkSandboxResult() {
       if (data.mode==="sandbox" && data.state==="fulfillment_rehearsal_recorded" &&
           data.physicalShipment===false && data.paidSupplierOrder===false && data.emailSent===false &&
           /^DEMO-[A-F0-9]{12}$/.test(data.rehearsalReference ?? "")) {
-        status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No supplier order, shipment, or card was sent.`;
+        const captured = data.sandboxConfirmationCount === 2 && data.messagesSent === false ? " Two test confirmations captured. Neither was sent." : "";
+        status.textContent = `Sandbox payment verified. Fulfillment rehearsal ${data.rehearsalReference} recorded. No supplier order, shipment, or card was sent.${captured}`;
         showRecipientTest(data.recipientPreview);
         return;
       }

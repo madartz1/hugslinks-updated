@@ -4852,12 +4852,12 @@ g("giftStackAdminRun").addEventListener("click", async () => {
 });
 
 
-function appendGiftConfirmationDraft(parent, audience, draft){
+function appendGiftConfirmationDraft(parent, audience, draft, captured){
   if (draft?.state !== "not_sent" || typeof draft.subject !== "string" ||
       !Array.isArray(draft.body) || !draft.body.every(line=>typeof line==="string")) return;
   const disclosure = document.createElement("details");
   const summary = document.createElement("summary");
-  summary.textContent = audience + " confirmation draft · Not sent";
+  summary.textContent = audience + (captured ? " sandbox confirmation · Not sent" : " confirmation draft · Not sent");
   disclosure.append(summary);
   giftStackAdminLine(disclosure,"Subject:",draft.subject);
   for (const line of draft.body) {
@@ -4957,8 +4957,11 @@ g("giftStackRehearsalRefresh").addEventListener("click", async () => {
       giftStackAdminLine(card,"Supplier:", "Printful · not submitted");
       const timestamp = Date.parse(record.createdAt);
       if (Number.isFinite(timestamp)) giftStackAdminLine(card,"Recorded:",new Date(timestamp).toLocaleString());
-      appendGiftConfirmationDraft(card,"Sender",record.confirmations?.sender);
-      appendGiftConfirmationDraft(card,"Recipient",record.confirmations?.recipient);
+
+      const captured=record.confirmationMode==="sandbox_no_network";
+      if (captured) giftStackAdminLine(card,"Test outbox:","2 messages captured automatically. None sent.");
+      appendGiftConfirmationDraft(card,"Sender",record.confirmations?.sender,captured);
+      appendGiftConfirmationDraft(card,"Recipient",record.confirmations?.recipient,captured);
       appendGiftTrackingRehearsal(card,data.tracking);
       view.append(card);
     }

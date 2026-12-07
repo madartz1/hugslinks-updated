@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 const bundles = Object.freeze({
   "little-hug":"A Little HUG","wear-a-hug":"Wear a HUG","carry-a-hug":"Carry a HUG",
   "warm-hug":"Warm HUG","comfort-hug":"Comfort HUG","ultimate-hug":"Ultimate HUG","tumbler-hug":"Tumbler HUG"
@@ -35,4 +37,30 @@ export function confirmationDrafts(record) {
       link:{ path:card.path, kind:card.kind, label:card.label }
     }
   };
+}
+
+export function buildConfirmationSink(record) {
+  if (record?.schema!==1 || record.status!=="draft_rehearsed_not_submitted" ||
+      record.selection?.sku!=="warm-hug" || record.selection.cardId!=="winter-hug") return null;
+  const drafts=confirmationDrafts({status:"not_submitted",reference:record.reference,
+    packageId:record.selection.sku,cardId:record.selection.cardId});
+  if (!drafts) return null;
+  return {
+    schema:1, mode:"sandbox_no_network", messagesSent:false,
+    messages:{
+      sender:{...drafts.sender,subject:"[Sandbox] Your HUGSLinks gift confirmation"},
+      recipient:{...drafts.recipient,subject:"[Sandbox] A Winter HUG from HUGSLinks",
+        body:[
+          "A Winter HUG for You is ready to preview.",
+          "The link opens the public sample card, not a personalized delivery.",
+          "This test message was not sent. No physical gift is on its way."
+        ]}
+    }
+  };
+}
+
+export function readConfirmationSink(record) {
+  // Never return untrusted blob fields; reconstruct the canonical copy.
+  const expected=buildConfirmationSink(record);
+  return expected && isDeepStrictEqual(record.confirmationSink,expected) ? expected : null;
 }
