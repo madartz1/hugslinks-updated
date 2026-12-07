@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { printfulItems } from '../../../app/gift-printful-catalog.mjs';
 import { buildConfirmationSink, readConfirmationSink } from './confirmation-preview.mjs';
+import {buildAutomaticHandoff,publicAutomaticHandoff} from './automatic-handoff.mjs';
 
 export const SITE_ID = '87e6d732-ba69-413e-a912-35550c6e5106';
 export const LIVE_MODES_BLOCKED = Object.freeze({ mode: 'sandbox', paidSupplierOrder: false, emailSent: false, physicalShipment: false });
@@ -41,15 +42,17 @@ export function rehearsalPrefix(origin) { return 'stripe-preview-v1/'+hash(origi
 export function receiptKey(origin, receipt) { return rehearsalPrefix(origin)+hash(receipt); }
 export function publicRehearsal(record) {
   const captured=readConfirmationSink(record);
+  const automaticHandoff=publicAutomaticHandoff(record);
   return {state:'fulfillment_rehearsal_recorded',rehearsalReference:record.reference,
     supplierSubmission:false,physicalShipment:false,cardDelivered:false,trackingCreated:false,
-    ...(captured ? {sandboxConfirmationCount:2,messagesSent:false} : {})};
+    ...(captured ? {sandboxConfirmationCount:2,messagesSent:false} : {}),
+    ...(automaticHandoff ? {automaticHandoff} : {})};
 }
 export async function rehearsalStore() {
   const { getStore } = await import('@netlify/blobs');
   return getStore({name:'gift-stack-sandbox-rehearsals',consistency:'strong'});
 }
-export async function recordRehearsal(store, origin, {receipt,sessionId,selection}, now = Date.now) {
+export async function recordRehearsal(store, origin, {receipt,sessionId,selection}, now = Date.now,{allowAutomatic=false}={}) {
   // Stripe retries and different verified event types can refer to the same paid session.
   // A single atomic conditional write preserves the first rehearsal; no supplier is ever called.
   const sessionHash=hash(sessionId);
@@ -60,9 +63,15 @@ export async function recordRehearsal(store, origin, {receipt,sessionId,selectio
     createdAt:new Date(now()).toISOString()};
   const confirmationSink=buildConfirmationSink(proposed);
   if (confirmationSink) proposed.confirmationSink=confirmationSink;
+  // Apply this only within the verified webhook and exact preview scope. The simulated order
+  // and two correlated tracking events are committed as part of the same atomic insert.
+  if(allowAutomatic){
+    const automaticHandoff=buildAutomaticHandoff(proposed);
+    if(automaticHandoff)proposed.automaticHandoff=automaticHandoff;
+  }
   // Capture the two no-network messages atomically with the verified order; retries cannot append duplicates.
   await store.setJSON(key,proposed,{onlyIfNew:true});
-  const saved=await store.get(key,{type:'json'});
+  const saved=await store.get(key,{type:'json',consistency:'strong'});
   if (saved?.schema!==1 || saved.sessionHash!==sessionHash ||
       saved.status!=='draft_rehearsed_not_submitted') throw new Error('rehearsal_not_verified');
   return publicRehearsal(saved);
