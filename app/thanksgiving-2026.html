@@ -108,7 +108,7 @@
 #selected-cover,#cards .cover img{object-fit:contain;object-position:center;aspect-ratio:3/4}
 #page-controls,#final-mission{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
 </style>
-</head>
+<script src="/app/vip-checkout-opt-in.js"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
   <main>
@@ -387,17 +387,19 @@
     for (const id of ["recipient", "sender", "color"]) byId(id).addEventListener("input", updatePreview);
     renderCards();
 
-    const sandbox = location.hostname === "hugslinks-card-app.netlify.app";
+    const sandbox = ["hugslinks.com","hugslinks-card-app.netlify.app"].includes(location.hostname);
     const endpoint = "https://hugslinks-card-app.netlify.app/.netlify/functions/thanksgiving-live";
     const sendForm = byId("send-hug");
+    window.HugsVipCheckout?.mount(sendForm,sendForm.querySelector("button[type=submit]"));
     const hash = new URLSearchParams(location.hash.slice(1));
     const session = new URLSearchParams(location.search).get("session_id");
 
     async function sandboxRequest(body, query = "") {
+      const vip=window.HugsVipCheckout?.optIn(sendForm,body||{})||{headers:{},fields:{}};
       const response = await fetch(endpoint + query, body ? {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        headers: { "Content-Type": "application/json", ...vip.headers },
+        body: JSON.stringify({...body,...vip.fields})
       } : {headers:{Authorization:"Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);

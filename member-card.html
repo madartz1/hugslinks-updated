@@ -1,7 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My HUGS Original Card | HUGSLinks</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="styles.css"><style>
-body{margin:0;background:radial-gradient(circle at 50% 20%,#123b65,#020914 60%);color:#fff}.wrap{min-height:100vh;display:grid;place-items:center;padding:34px 16px}.holder{width:min(900px,100%)}.member-card{position:relative;overflow:hidden;width:100%;aspect-ratio:1.586;border-radius:32px;padding:clamp(22px,5vw,48px);border:3px solid #d69a32;background:radial-gradient(circle at 78% 28%,rgba(47,158,231,.36),transparent 34%),linear-gradient(135deg,#030b16,#092e55 62%,#020914);box-shadow:0 30px 80px #000,0 0 34px rgba(47,158,231,.28);display:flex;flex-direction:column;justify-content:space-between}.member-card:after{content:"";position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 43%,rgba(255,255,255,.12) 49%,transparent 55%);transform:rotate(8deg);pointer-events:none}.wordmark{font-size:clamp(1.8rem,5vw,3.8rem);font-weight:950}.wordmark span,.number{color:#f2b84b}.mission{font-size:.7rem;letter-spacing:.16em;color:#a9c8e1}.member-title{letter-spacing:.18em;font-weight:900;color:#8bdcff;font-size:clamp(.65rem,1.7vw,1rem)}.number{font-size:clamp(3rem,12vw,7.8rem);font-weight:950;line-height:.9}.name{margin-top:9px;font-size:clamp(1rem,3vw,1.5rem);font-weight:850}.tag{font-style:italic;font-size:clamp(1rem,2.5vw,1.5rem)}.status{text-align:center;color:#a9c0d3;margin:18px}.error{color:#ffd36d}.vault-link{display:none;text-align:center;margin-top:18px;color:#72cfff;font-weight:900}
-</style></head><body><main class="wrap"><div class="holder"><section class="member-card" id="card" hidden><div><div class="wordmark">Hugs<span>Links</span></div><div class="mission">HELP UNDER GOOD SERVICE</div></div><div><div class="member-title">HUGS ORIGINAL • FOUNDING MEMBER</div><div class="number" id="number">---/333</div><div class="name" id="name"></div></div><div class="tag">Give a Hug. Get a Hug.</div></section><p class="status" id="status">Verifying your HUGS Original membership…</p><a class="vault-link" id="vaultLink" href="member-vault.html">Return to Members Vault</a></div></main><script>
-(async()=>{const status=document.getElementById("status"),token=new URLSearchParams(location.search).get("token");if(!token){status.innerHTML='<span class="error">A private member-card link is required.</span>';return}try{const response=await fetch("/.netlify/functions/member-card?token="+encodeURIComponent(token),{cache:"no-store"}),data=await response.json();if(!data.ok)throw new Error();document.getElementById("number").textContent=data.member.displayNumber;document.getElementById("name").textContent=data.member.name;document.getElementById("card").hidden=false;status.textContent="ACCESS GRANTED • MEMBERS VAULT";const v=document.getElementById("vaultLink");v.href="member-vault.html?token="+encodeURIComponent(token);v.style.display="block"}catch(e){status.innerHTML='<span class="error">We could not verify this member card.</span>'}})();
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My HUGSLinks Founding Member Card</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 20%,#123b65,#020914 64%);color:#fff;font:16px system-ui,sans-serif}.wrap{min-height:100vh;display:grid;place-items:center;padding:28px 14px}.holder{width:min(900px,100%)}.member-card[hidden],a[hidden],.issue[hidden]{display:none}.art{position:relative;margin:0;overflow:hidden;border-radius:clamp(8px,2vw,24px);border:1px solid #d69a32;box-shadow:0 22px 55px #000b}.art img{display:block;width:100%;height:auto}.number{position:absolute;left:59.7%;top:76.4%;transform:translate(-50%,-50%);margin:0;color:#ffcf64;font-size:clamp(.85rem,5vw,3.1rem);font-weight:900;line-height:1;letter-spacing:.025em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 2px 6px #020914}.name,.issue,.status{text-align:center;overflow-wrap:anywhere}.name{margin:18px 0 0;font-size:clamp(1.05rem,3vw,1.5rem);font-weight:750}.issue,.status{margin:9px 0 0;color:#b9d0e5}.status.error{color:#ffd36d}.vault-link{display:block;text-align:center;margin-top:18px;color:#82d5ff;font-weight:800}
+</style></head><body><main class="wrap"><div class="holder">
+<section class="member-card" id="card" aria-label="Verified HUGSLinks founding member credential" hidden>
+<figure class="art"><img src="/assets/founding-vip-3333.webp" alt="HUGSLinks 3,333 Founding Members Vault card" width="1536" height="1024"><p aria-label="Member number" class="number" id="number"></p></figure>
+<p class="name" id="name"></p><p class="issue" id="issue" hidden></p></section>
+<p class="status" id="status" role="status">Verifying your HUGS VIP membership…</p><a class="vault-link" id="vaultLink" href="member-vault.html" hidden>Return to Members Vault</a><a class="vault-link" href="/app/#account" id="memberSignIn" hidden>Sign in to HUGS Cards</a><a class="vault-link" href="/app/#saved">Go to My Cards</a></div></main>
+<script>
+(async()=>{
+const el=id=>document.getElementById(id),token=new URLSearchParams(location.search).get("token");
+const fail=msg=>{el("status").classList.add("error");el("status").textContent=msg;};
+const accountMode=!token&&location.hash==="#account";
+const signIn=()=>{el("memberSignIn").hidden=false;fail("Sign in to HUGS Cards to open your verified member card.");};
+let session;
+if(accountMode){try{session=JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session;}catch{}if(typeof session!=="string"||!session){signIn();return;}}
+if(!token&&!accountMode){fail("A private member-card link is required.");return;}
+try{
+ const query=accountMode?"account=1":"token="+encodeURIComponent(token);
+ const response=await fetch("/.netlify/functions/member-card?"+query,{cache:"no-store",referrerPolicy:"no-referrer",...(accountMode?{headers:{Authorization:"Bearer "+session}}:{})});
+ if(accountMode&&[401,403].includes(response.status)){signIn();return;}
+ if(!response.ok)throw new Error();
+ const data=await response.json(),member=data.member,number=Number(member?.number);
+ if(!data.ok||!Number.isInteger(number)||number<1||number>3333)throw new Error();
+ const shown=String(number).padStart(4,"0")+" / 3333";el("number").textContent=shown;el("number").setAttribute("aria-label","Member number "+shown);
+ el("name").textContent=typeof member.name==="string"?member.name:"";
+ if(member.createdAt){const date=new Date(member.createdAt);if(!Number.isNaN(date.valueOf())){el("issue").textContent="Issued "+new Intl.DateTimeFormat(undefined,{dateStyle:"long",timeZone:"UTC"}).format(date);el("issue").hidden=false;}}
+ el("card").hidden=false;el("status").textContent="Verified founding member";const link=el("vaultLink");link.href=accountMode?"member-vault.html":"member-vault.html?token="+encodeURIComponent(token);link.hidden=false;
+}catch{fail("We could not verify this member card.");}
+})();
 </script></body></html>

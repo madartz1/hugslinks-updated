@@ -97,7 +97,7 @@
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css">
-</head>
+<script src="/app/vip-checkout-opt-in.js"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasions">Back to Occasions</a></header>
   <main>
@@ -403,6 +403,7 @@
     if (location.origin === "https://hugslinks.com") {
       const endpoint = "https://hugslinks-card-app.netlify.app/.netlify/functions/thinking-of-you-live";
       const sendForm = byId("send-hug");
+      window.HugsVipCheckout?.mount(sendForm,sendForm.querySelector("button[type=submit]"));
       const delivery = byId("delivery-result");
       const status = byId("delivery-status");
       const retry = byId("retry-delivery");
@@ -412,10 +413,11 @@
       async function request(body, token) {
         const url = new URL(endpoint);
         if (token) url.searchParams.set("hug", token);
+        const vip=window.HugsVipCheckout?.optIn(sendForm,body||{})||{headers:{},fields:{}};
         const response = await fetch(url, body ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
+          headers: { "Content-Type": "application/json", ...vip.headers },
+          body: JSON.stringify({...body,...vip.fields})
         } : {headers: {Authorization: "Bearer "+(JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session||"")}});
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "This step could not be completed.");

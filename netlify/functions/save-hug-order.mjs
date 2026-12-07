@@ -1,6 +1,11 @@
 import { getStore } from "@netlify/blobs";
+import Stripe from "stripe";
+import {randomUUID} from "node:crypto";
+import {readSession} from "./_shared/hugs-card-links.mjs";
+import {normalizeVipEmail} from "./_shared/vip-membership.mjs";
+import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveKey} from "./_shared/vip-checkout-proof.mjs";
 
-export default async (req) => {
+export default async (req,context) => {
   if (req.method !== "POST") {
     return new Response(
       JSON.stringify({
@@ -52,6 +57,8 @@ export default async (req) => {
       );
     }
 
+    // Existing public drafts may not write into the server-generated VIP namespace.
+    if(typeof order_id!=="string"||order_id.startsWith("HUG-VIP-"))return Response.json({error:"Invalid order ID."},{status:400});
     const store = getStore({
       name: "hugs-orders",
       consistency: "strong"
@@ -61,8 +68,18 @@ export default async (req) => {
       test_mode === true ||
       order_id.startsWith("HUG-TEST-");
 
+    const vipSecret=vipAccountSecret(process.env),bearer=req.headers.get("authorization")||"";
+    const requestedVip=!isTestOrder&&vipLaunchEnabled(process.env)&&vipLiveKey(process.env.STRIPE_SECRET_KEY)&&
+      productionVipRequest(req,context,process.env)&&req.headers.get("origin")==="https://hugslinks.com"&&vipSecret&&
+      bearer.startsWith("Bearer ")&&bearer.length<=8192&&data.vipTermsAccepted===true;
+    const verified=requestedVip?normalizeVipEmail(readSession(bearer.slice(7),vipSecret)):null;
+    const vipId=verified?"HUG-VIP-"+randomUUID().replaceAll("-","").toUpperCase():null;
+    const binding=vipId&&verified===normalizeVipEmail(customer_email)?issueVipProof(vipSecret,{
+      flow:"nyc-personalized-vip",orderId:vipId,amountCents:1699,email:verified,termsAccepted:data.vipTermsAccepted,termsVersion:data.vipTermsVersion
+    }):null;
+    const effectiveId=binding?vipId:order_id;
     const order = {
-      order_id,
+      order_id:effectiveId,
 
       test_mode:
         isTestOrder,
@@ -115,10 +132,22 @@ export default async (req) => {
         new Date().toISOString()
     };
 
-    await store.setJSON(
-      order_id,
-      order
-    );
+    if(binding){
+      order.vip_checkout=true;
+      const stripe=new Stripe(process.env.STRIPE_SECRET_KEY);
+      const session=await stripe.checkout.sessions.create({
+        mode:"payment",client_reference_id:effectiveId,customer_email:verified,
+        metadata:{hugs_product_type:"nyc-personalized-vip",order_id:effectiveId,hugs_vip_v1:binding},
+        line_items:[{quantity:1,price_data:{currency:"usd",unit_amount:1699,product_data:{name:"NYC Ride Personalized HUGS Card"}}}],
+        success_url:"https://hugslinks.com/personalize-nyc-ride.html?checkout=returned",
+        cancel_url:"https://hugslinks.com/personalize-nyc-ride.html?checkout=cancelled"
+      });
+      if(session.livemode!==true||new URL(session.url).origin!=="https://checkout.stripe.com")throw Error("Live checkout unavailable.");
+      order.stripe_session_id=session.id;
+      await store.setJSON(effectiveId,order,{onlyIfNew:true});
+      return Response.json({success:true,order_id:effectiveId,checkout_url:session.url},{headers:{"Cache-Control":"no-store"}});
+    }
+    await store.setJSON(order_id,order);
 
     console.log(
       "HUG order saved:",

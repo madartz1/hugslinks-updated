@@ -90,7 +90,7 @@
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css">
-</head>
+<script src="/app/vip-checkout-opt-in.js"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#holidays">Back to Holidays</a></header>
   <main>
@@ -461,6 +461,7 @@
     }
     renderCards();
     const checkoutForm=byId("genz-checkout");
+    window.HugsVipCheckout?.mount(checkoutForm,checkoutForm.querySelector("button[type=submit]"));
     const checkoutNotice=document.createElement("div");
     checkoutNotice.setAttribute("role","status");
     gallery.before(checkoutNotice);
@@ -471,10 +472,11 @@
     const readAccount=()=>{try{return JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")}catch{return null}};
     async function request(body,token){
       const url=new URL(endpoint);
-      const headers={};
+      const vip=window.HugsVipCheckout?.optIn(checkoutForm,body||{})||{headers:{},fields:{}};
+      const headers={...vip.headers};
       if(body)headers["Content-Type"]="application/json";
       if(token){url.searchParams.set("hug",token);headers.Authorization="Bearer "+(readAccount()?.session||"");}
-      const response=await fetch(url,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined,cache:"no-store"});
+      const response=await fetch(url,{method:body?"POST":"GET",headers,body:body?JSON.stringify({...body,...vip.fields}):undefined,cache:"no-store"});
       const result=await response.json();if(!response.ok)throw Error(result.error||"Unable to complete this step.");return result;
     }
     if(location.origin==="https://hugslinks.com"){

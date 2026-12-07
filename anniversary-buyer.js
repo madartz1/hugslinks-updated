@@ -32,10 +32,10 @@ function preview(card) {
   show("preview");
 }
 
-async function post(endpoint, payload) {
+async function post(endpoint, payload, extraHeaders={}) {
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...extraHeaders },
     body: JSON.stringify(payload)
   });
   const result = await response.json();
@@ -69,18 +69,22 @@ form.onsubmit = event => {
   preview(draft);
 };
 
+const vipControl=get("checkout").parentElement;
+window.HugsVipCheckout?.mount(vipControl,get("checkout"));
 get("checkout").onclick = async () => {
   const button = get("checkout");
   button.disabled = true;
   status.textContent = "Opening secure checkout…";
   try {
+    const vip=window.HugsVipCheckout?.optIn(vipControl)||{headers:{},fields:{}};
     const result = await post(cardApp, {
       action: "checkout",
+      ...vip.fields,
       recipient_name: draft.recipient,
       recipient_email: draft.recipient_email,
       sender_name: draft.sender,
       message: draft.message
-    });
+    },vip.headers);
     const destination = new URL(result.checkout_url);
     if (destination.origin !== "https://checkout.stripe.com") throw new Error("Unable to open checkout.");
     location.assign(destination.href);
