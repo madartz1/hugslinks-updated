@@ -4,14 +4,11 @@ import {cents} from "./_gift-stack/printful-preflight.mjs";
 
 const ORIGIN="https://deploy-preview-80--hugslinks-web-build.netlify.app";
 const SITE_ID="87e6d732-ba69-413e-a912-35550c6e5106";
-const registryDeployId="6b15cd8a718f7694e825aad9";
 const MAX_AUTH_MS=15*60*1000;
 const EXTERNAL_ID="hl-p80-warm-hug-draft-v1";
 const STORE_NAME="hugslinks\u0027s Store";
-// Official V1 default creates a draft. Omit confirm and update_existing entirely.
-const CREATE_URL="https://api.printful.com/orders";
 const ORDER_BASE="https://api.printful.com/orders/";
-const DELETE_BASE="https://api.printful.com/v2/orders/";
+const V2_BASE="https://api.printful.com/v2/orders/";
 const FIND_URL=ORDER_BASE+"@"+EXTERNAL_ID;
 const ATTEMPT=EXTERNAL_ID+"/create",CLEANUP=EXTERNAL_ID+"/cleanup";
 const itemSpecs=Object.freeze([
@@ -19,7 +16,7 @@ const itemSpecs=Object.freeze([
  {key:"mug",variant:1320,type:"default",w:2700,h:1050,dpi:300}
 ]);
 const recipient=Object.freeze({name:"HUGSLinks Draft Test",address1:"19749 Dearborn St",city:"Chatsworth",state_code:"CA",country_code:"US",zip:"91311"});
-const actions=new Set(["create-approved-draft","read-approved-draft","cleanup-approved-draft"]);
+const actions=new Set(["read-approved-draft"]);
 const int=n=>Number.isSafeInteger(n)&&n>0;
 const idShape=/^[1-9][0-9]{0,14}$/;
 const body=(status,data,extra={})=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff",Vary:"Authorization",...extra}});
@@ -42,28 +39,15 @@ function auth(req,grant){
  return !!match&&timingSafeEqual(createHash("sha256").update(match[1]).digest(),Buffer.from(grant.operatorTokenSha256,"hex"));
 }
 function supplier(fetcher,token,storeId){
- return async (url,method="GET",value)=>{
+ return async url=>{
   try{
-   const r=await fetcher(url,{method,redirect:"error",signal:AbortSignal.timeout(5500),
-    headers:{Authorization:"Bearer "+token,...(storeId?{"X-PF-Store-Id":storeId}:{}),Accept:"application/json",...(value?{"Content-Type":"application/json"}:{})},
-    ...(value?{body:JSON.stringify(value)}:{})});
+   const r=await fetcher(url,{method:"GET",redirect:"error",signal:AbortSignal.timeout(5500),
+    headers:{Authorization:"Bearer "+token,...(storeId?{"X-PF-Store-Id":storeId}:{}),Accept:"application/json"}});
    if(!r.ok||r.status===204)return {code:r.status};
    let parsed;try{parsed=await r.json();}catch{return {code:r.status};}
-   return {code:r.status,data:parsed?.result,paging:parsed?.paging};
+   return {code:r.status,data:url.startsWith(V2_BASE)?parsed?.data:parsed?.result,paging:parsed?.paging};
   }catch{return {code:0};}
  };
-}
-async function registeredIds(){
- const {getDeployStore}=await import("@netlify/blobs");
- const name="gift-artwork-private-v1", readOpts={type:"json",consistency:"strong"};
- const current=getDeployStore({name,consistency:"strong"});
- const fixed=()=>getDeployStore(name,{deployID:registryDeployId,siteID:SITE_ID,consistency:"strong"});
- const normalize=r=>r?.state==="accepted"&&int(r.id)?r.id:null;
- return Object.fromEntries(await Promise.all(itemSpecs.map(async ({key})=>{
-  const path="register/"+key;
-  const get=store=>Promise.resolve().then(()=>store().get(path,readOpts)).catch(()=>null);
-  return [key,normalize(await get(()=>current))??normalize(await get(fixed))];
- })));
 }
 async function openDraftLedger(){
  const {getStore}=await import("@netlify/blobs");
@@ -101,7 +85,23 @@ function safeEvidence(e){
   costs:amounts&&Object.values(amounts).some(x=>x!==null)?{currency:"USD",...amounts}:null,
   confirmationRequested:false,fulfillmentRequested:false,paymentRequested:false,emailsRequested:false};
 }
-function recordOK(r){return r?.schema===1&&(r.state==="draft_verified"&&int(r?.orderId)||r.state==="create_uncertain")&&int(r?.fileIds?.tee)&&int(r?.fileIds?.mug);}
+const readStatus=new Set(["draft","failed","pending","inprocess","onhold","partial","fulfilled","cancelled","canceled","archived","removed","deleted"]);
+const shipmentState=value=>Array.isArray(value)?(value.length?"present":"none"):"not_reported";
+function lookupState(code){return code===404?"not_found":code===401||code===403?"access_denied":code===200?"found":"unavailable";}
+function projectRead(r,id,storeId){
+ const lookup=lookupState(r.code);
+ if(lookup!=="found")return {lookup};
+ const x=r.data;
+ if(!x||x.id!==id||x.external_id!=null&&x.external_id!==EXTERNAL_ID||
+   (x.store??x.store_id)!=null&&String(x.store??x.store_id)!==storeId)return {lookup:"identity_not_verified"};
+ const status=readStatus.has(x.status)?(x.status==="canceled"?"cancelled":x.status):"unrecognized";
+ return {lookup:"found",status,shipments:shipmentState(x.shipments)};
+}
+function shipmentProjection(r){
+ const lookup=lookupState(r.code);
+ if(lookup!=="found")return {lookup};
+ return {lookup,shipments:shipmentState(r.data)};
+}
 async function resolveStore(fetcher,token,configured){
  const r=await supplier(fetcher,token,null)("https://api.printful.com/stores");
  if(r.code!==200||!Array.isArray(r.data)||r.paging?.offset>0||
@@ -111,12 +111,7 @@ async function resolveStore(fetcher,token,configured){
  const id=String(found[0].id);
  return (!configured||configured===id)?id:null;
 }
-function printFileMatches(result,spec,id){
- const f=result.data;
- return result.code===200&&f?.id===id&&f.status==="ok"&&f.mime_type==="image/png"&&
-  Number(f.width)===spec.w&&Number(f.height)===spec.h&&Number(f.dpi)>=spec.dpi;
-}
-export function makeGiftDraftTest({env=process.env,now=Date.now,openLedger=openDraftLedger,readFileIds=registeredIds,fetcher=globalThis.fetch}={}){
+export function makeGiftDraftTest({env=process.env,now=Date.now,openLedger=openDraftLedger,fetcher=globalThis.fetch}={}){
  return async (req,context)=>{
   if(new URL(req.url).origin!==ORIGIN||context?.site?.id!==SITE_ID||context?.deploy?.context!=="deploy-preview")
    return body(404,{error:"not_available"});
@@ -134,64 +129,32 @@ export function makeGiftDraftTest({env=process.env,now=Date.now,openLedger=openD
   }catch{return body(400,{error:"fixed_action_required"});}
   const token=env.PRINTFUL_API_TOKEN?.trim(),configuredId=env.PRINTFUL_STORE_ID?.trim();
   if(!token||/[\r\n]/.test(token)||configuredId&&!idShape.test(configuredId))return body(503,{error:"preview_supplier_not_configured"});
-  if(action==="cleanup-approved-draft"&&!grant.allowCleanup)return body(403,{error:"cleanup_not_authorized"});
   try{
    const store=await openLedger(), prior=await read(store,ATTEMPT);
-   if(action==="create-approved-draft"&&prior)return body(409,{error:"one_shot_already_claimed",ledgerState:safeState.has(prior.state)?prior.state:"create_uncertain"});
    const storeId=await resolveStore(fetcher,token,configuredId);
    if(!storeId||prior&&prior.storeId!==storeId)return body(409,{error:"named_supplier_store_not_verified"});
    const request=supplier(fetcher,token,storeId);
-   if(action==="read-approved-draft"){
     if(!prior)return body(404,{error:"draft_not_attempted"});
-    const r=await request(FIND_URL);
-    if(prior.state==="draft_deleted"&&r.code===404)return body(200,{...safeEvidence(),draftStatus:"deleted",ledgerState:"draft_deleted",cleanupVerified:true});
-    const found=evidence(r.data,storeId,prior.fileIds);
-    return found&&(!prior.orderId||prior.orderId===found.id)?body(200,{ledgerState:safeState.has(prior.state)?prior.state:"create_uncertain",...safeEvidence(found)}):
-     body(409,{error:"draft_not_verified",...safeEvidence()});
-   }
-   if(action==="cleanup-approved-draft"){
-    if(!recordOK(prior))return body(409,{error:"owned_draft_not_verified"});
-    if(await read(store,CLEANUP))return body(409,{error:"cleanup_already_claimed"});
-    const claim=await store.setJSON(CLEANUP,{schema:1,state:"cleanup_uncertain"},{onlyIfNew:true});
-    if(claim?.modified!==true)return body(409,{error:"cleanup_already_claimed"});
-    // A fresh exact lookup must still show an unconfirmed draft. V2 DELETE independently
-    // rejects charged/orders with pending payment, unlike the V1 cancellation endpoint.
-    const found=evidence((await request(FIND_URL)).data,storeId,prior.fileIds);
-    if(!found||(prior.orderId&&found.id!==prior.orderId)||found.status!=="draft"||!found.variantsVerified||now()>=grant.expiry)
-     return body(409,{error:"draft_not_safe_to_delete"});
-    const r=await request(DELETE_BASE+String(found.id),"DELETE");
-    if(r.code!==204)return body(503,{error:"cleanup_result_uncertain",...safeEvidence()});
-    // No second DELETE on uncertain verification.
-    const check=await request(ORDER_BASE+String(found.id));
-    if(check.code!==404)return body(503,{error:"cleanup_result_uncertain",...safeEvidence()});
-    await store.setJSON(CLEANUP,{schema:1,state:"draft_deleted"});
-    await store.setJSON(ATTEMPT,{...prior,orderId:found.id,state:"draft_deleted"});
-    return body(200,{...safeEvidence(found),draftStatus:"deleted",ledgerState:"draft_deleted",cleanupVerified:true});
-   }
-   const fileIds=await readFileIds();
-   if(!itemSpecs.every(spec=>int(fileIds?.[spec.key]))||fileIds.tee===fileIds.mug)
-    return body(409,{error:"registered_artwork_not_ready"});
-   const checks=await Promise.all(itemSpecs.map(spec=>request("https://api.printful.com/files/"+fileIds[spec.key])));
-   if(!checks.every((r,i)=>printFileMatches(r,itemSpecs[i],fileIds[itemSpecs[i].key])))
-    return body(409,{error:"registered_artwork_not_verified"});
-   if((await request(FIND_URL)).code!==404)return body(409,{error:"existing_draft_or_lookup_uncertain"});
-   if(now()>=grant.expiry)return body(409,{error:"approval_expired"});
-   const claim=await store.setJSON(ATTEMPT,{schema:1,state:"create_requested",fileIds,storeId},{onlyIfNew:true});
-   if(claim?.modified!==true)return body(409,{error:"one_shot_already_claimed"});
-   if(now()>=grant.expiry)return body(409,{error:"approval_expired"});
-   const data={external_id:EXTERNAL_ID,shipping:"STANDARD",recipient,items:itemSpecs.map(spec=>({
-    variant_id:spec.variant,quantity:1,files:[{id:fileIds[spec.key],type:spec.type}]
-   }))};
-   const r=await request(CREATE_URL,"POST",data);
-   let found=evidence(r.data,storeId,fileIds);
-   if(r.code>=200&&r.code<300&&(!found||!found.recognized)){
-    // A side-effect-free check is safe when the create response was incomplete.
-    found=evidence((await request(FIND_URL)).data,storeId,fileIds);
-   }
-   const result=found?.status==="draft"&&found.recognized?"draft_verified":
-    [400,401,403,422].includes(r.code)?"provider_rejected":"create_uncertain";
-   await store.setJSON(ATTEMPT,{schema:1,state:result,fileIds,storeId,...(found?{orderId:found.id}:{})});
-   return body(result==="draft_verified"?200:409,{ledgerState:result,...safeEvidence(found)});
+    const legacyExternal=await request(FIND_URL);
+    const fresh=evidence(legacyExternal.data,storeId,prior.fileIds);
+    if(fresh&&prior.orderId&&prior.orderId!==fresh.id)return body(409,{error:"draft_identity_mismatch"});
+    const known=int(prior.orderId)?prior.orderId:fresh?.id;
+    if(!int(known))return body(409,{error:"draft_not_verified",...safeEvidence()});
+    const [legacyInternal,current,shipments]=await Promise.all([
+     request(ORDER_BASE+String(known)),request(V2_BASE+String(known)),request(V2_BASE+String(known)+"/shipments")
+    ]);
+    const project=r=>projectRead(r,known,storeId);
+    const legacy=project(legacyInternal),v2=project(current),external=project(legacyExternal);
+    const shipmentRead=shipmentProjection(shipments);
+    const terminal=new Set(["deleted","removed","archived","cancelled"]);
+    const legacyTerminal=terminal.has(legacy.status)||terminal.has(external.status);
+    const v2Gone=v2.lookup==="not_found";
+    const v1Gone=legacy.lookup==="not_found"&&external.lookup==="not_found";
+    const classification=v2Gone&&(v1Gone||legacyTerminal)?"no_active_draft_legacy_record_may_remain":
+      v2Gone?"not_found_in_v2_legacy_state_needs_review":"provider_state_reported";
+    return body(200,{...safeEvidence(fresh),ledgerState:safeState.has(prior.state)?prior.state:"create_uncertain",
+     reconciliation:{classification,legacyExternal:external,legacyInternal:legacy,v2Internal:v2,v2Shipments:shipmentRead,
+      cleanupAttempted:!!await read(store,CLEANUP),cleanupVerified:prior.state==="draft_deleted"&&v2Gone&&v1Gone}});
   }catch{return body(503,{error:"one_shot_state_uncertain"});}
  };
 }
