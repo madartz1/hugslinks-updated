@@ -14,6 +14,18 @@ export default async (request,context)=>{
  buildContextOk:!e.CONTEXT||e.CONTEXT==='production',liveKey:vipLiveKey(e.STRIPE_SECRET_KEY),trimmedLiveKey:vipLiveKey(e.STRIPE_SECRET_KEY?.trim()),
  signingSecret:/^whsec_[A-Za-z0-9]+$/.test(e.HUGS_333_STRIPE_WEBHOOK_SECRET||''),trimmedSigningSecret:/^whsec_[A-Za-z0-9]+$/.test(e.HUGS_333_STRIPE_WEBHOOK_SECRET?.trim()||''),
  accountSigningConfigured:Boolean(vipAccountSecret(e)),paymentLinkConfigured:Boolean(vipCardPaymentLink(e)),databaseConfigured:Boolean(e.HUGS_VIP_DATABASE_URL)};
+ result.mainKeyConfigured=Boolean(e.STRIPE_SECRET_KEY);
+ result.alternateLiveKey=vipLiveKey(e.HL_STUDIO_STRIPE_SECRET_KEY?.trim());
+ result.alternateMatchesCheckout=false;
+ if(result.productionContext&&result.alternateLiveKey&&vipCardPaymentLink(e)){
+  try{
+   const stripe=await fetch('https://api.stripe.com/v1/payment_links/'+vipCardPaymentLink(e),{headers:{Authorization:'Bearer '+e.HL_STUDIO_STRIPE_SECRET_KEY.trim()},signal:AbortSignal.timeout(3500)});
+   if(stripe.ok){
+    const row=await stripe.json();
+    result.alternateMatchesCheckout=row.active===true&&row.livemode===true&&row.url==='https://buy.stripe.com/cNi4gy1yA0s00e30488ww04';
+   }
+  }catch{}
+ }
  if(result.productionContext&&url.searchParams.get('check')==='inventory'){
   const audit=planVipReconciliation(await readVipLegacySources(name=>getStore({name,consistency:'strong'})));
   result.inventory={ready:audit.ready,counts:audit.counts,sourceCounts:audit.sourceCounts};
