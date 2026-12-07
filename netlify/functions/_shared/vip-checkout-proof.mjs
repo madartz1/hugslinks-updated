@@ -13,6 +13,19 @@ const traditional=new Set(["all_infinity_live_v1","anytime_hugs_live_v1","birthd
 const personalized=/^HUG-VIP-[A-F0-9]{32}$/;
 const success=new Set(["checkout.session.completed","checkout.session.async_payment_succeeded"]);
 const metadataFlag="hugs_vip_v1";
+export const VIP_LEGACY_CARD_URL="https://buy.stripe.com/cNi4gy1yA0s00e30488ww04";
+export const vipCardPaymentLink=env=>/^plink_[A-Za-z0-9]{5,250}$/.test(env.HUGS_MEMBER_PAYMENT_LINK_ID||"")?env.HUGS_MEMBER_PAYMENT_LINK_ID:null;
+const paymentLinkReference=/^vip1_([1-9]\d{9})_([a-f0-9]{24})_([a-f0-9]{64})$/;
+function signPaymentLink(key,paymentLink,issued,nonce,email){
+ return createHmac("sha256",key).update(JSON.stringify([purpose,VIP_CHECKOUT_TERMS,"legacy-card-payment-link",paymentLink,699,issued,nonce,email])).digest("hex");
+}
+export function issueVipPaymentLinkReference(key,{paymentLink,nonce,email,termsAccepted,termsVersion},now=Date.now()){
+ email=normalizeVipEmail(email);
+ const issued=Math.floor(now/1000);
+ if(!key||!email||!/^plink_[A-Za-z0-9]{5,250}$/.test(paymentLink||"")||!/^[a-f0-9]{24}$/.test(nonce||"")||
+  termsAccepted!==true||termsVersion!==VIP_CHECKOUT_TERMS||!Number.isInteger(issued)||issued<1_000_000_000||issued>9_999_999_999)return null;
+ return "vip1_"+issued+"_"+nonce+"_"+signPaymentLink(key,paymentLink,issued,nonce,email);
+}
 export const vipLaunchEnabled=env=>env.HUGS_VIP_3333_ENABLED==="true";
 export const vipLiveKey=key=>typeof key==="string"&&/^(sk|rk)_live_[A-Za-z0-9_-]+$/.test(key);
 export const vipAccountSecret=env=>env.HUGS_CARDS_AUTH_SECRET||env.HL_STUDIO_AUTH_SECRET||"";
@@ -54,11 +67,11 @@ function verifiedFlow(session){
    session.client_reference_id===meta.order_id)return {flow:meta.hugs_product_type,orderId:meta.order_id};
  return null;
 }
-export function verifiedVipFromEvent(key,event){
+export function verifiedVipFromEvent(key,event,expectedPaymentLink){
  if(event?.livemode!==true||!success.has(event.type))return null;
- return verifiedVipFromSession(key,event.data?.object,event.created);
+ return verifiedVipFromSession(key,event.data?.object,event.created,expectedPaymentLink);
 }
-export function verifiedVipFromSession(key,session,paidAt){
+export function verifiedVipFromSession(key,session,paidAt,expectedPaymentLink){
  if(!key)return null;
  const sessionId=session?.id;
  const paymentIntent=typeof session?.payment_intent==="string"?session.payment_intent:session?.payment_intent?.id;
@@ -70,12 +83,25 @@ export function verifiedVipFromSession(key,session,paidAt){
  const discount=session.total_details?.amount_discount??0;
  if(!Number.isSafeInteger(original)||!Number.isSafeInteger(total)||total<=0||!Number.isSafeInteger(discount)||discount<0||
    original-total!==discount||(session.total_details?.amount_tax??0)!==0||(session.total_details?.amount_shipping??0)!==0)return null;
+ const created=session.created;
+ if(!Number.isSafeInteger(created)||!Number.isSafeInteger(paidAt)||paidAt<created)return null;
+ if(session.payment_link){
+  const actual=typeof session.payment_link==="string"?session.payment_link:session.payment_link.id;
+  const reference=paymentLinkReference.exec(session.client_reference_id||"");
+  const email=normalizeVipEmail(session.customer_details?.email);
+  const issued=Number(reference?.[1]);
+  if(!expectedPaymentLink||actual!==expectedPaymentLink||original!==699||!reference||!email||
+    (session.customer_email&&normalizeVipEmail(session.customer_email)!==email)||created<issued-60||created>issued+3600)return null;
+  const expected=signPaymentLink(key,actual,issued,reference[2],email);
+  if(!timingSafeEqual(Buffer.from(reference[3],"hex"),Buffer.from(expected,"hex")))return null;
+  return {verifiedAccountEmail:email,checkoutSessionId:sessionId,paidAmountCents:total,currency:"usd",
+   paidAt:new Date(paidAt*1000),paymentIntentId:paymentIntent};
+ }
  const descriptor=verifiedFlow(session);
  const email=normalizeVipEmail(session.customer_email),customerEmail=normalizeVipEmail(session.customer_details?.email);
  if(!descriptor||!email||(session.customer_details?.email!=null&&customerEmail!==email)||
    !permitted(descriptor.flow,descriptor.orderId,original))return null;
  const proof=typeof session.metadata?.[metadataFlag]==="string"?proofShape.exec(session.metadata[metadataFlag]):null;
- const created=session.created;
  if(!proof||!Number.isSafeInteger(created)||!Number.isSafeInteger(paidAt)||paidAt<created||
    created<Number(proof[1])-60||created>Number(proof[1])+3600)return null;
  const expected=sign(key,Number(proof[1]),{...descriptor,amountCents:original,email});

@@ -103,3 +103,30 @@ test("membership webhook rejects bad Stripe signature and preview before DB/netw
  assert.deepEqual(await result.json(),{received:true});
  assert.equal(awards,1);
 });
+
+test("original $6.99 link qualifies only with exact Stripe URL, price, live mode and signed payer binding",async()=>{
+ const {makeLegacyVipCheckout}=await import("../netlify/functions/vip-legacy-card-checkout.mjs");
+ const {VIP_LEGACY_CARD_URL}=await import("../netlify/functions/_shared/vip-checkout-proof.mjs");
+ const pl="plink_FixtureABC",verifyEnv={...env,HUGS_MEMBER_PAYMENT_LINK_ID:pl};
+ const make=(linkOverrides={},price=699)=>makeLegacyVipCheckout({env:verifyEnv,nonce:()=>"a".repeat(24),read:()=>email,client:()=>({paymentLinks:{
+  retrieve:async()=>({id:pl,livemode:true,active:true,url:VIP_LEGACY_CARD_URL,...linkOverrides}),
+  listLineItems:async()=>({data:[{quantity:1,price:{type:"one_time",currency:"usd",unit_amount:price}}],has_more:false})
+ }})});
+ const request= (accepted=true)=>new Request("https://hugslinks.com/.netlify/functions/vip-legacy-card-checkout",{method:"POST",headers:{origin:"https://hugslinks.com",authorization:"Bearer fixture"},
+  body:JSON.stringify({vipTermsAccepted:accepted,vipTermsVersion:VIP_CHECKOUT_TERMS})});
+ assert.equal((await make()(request(false))).status,400);
+ assert.equal((await make({url:VIP_LEGACY_CARD_URL+"wrong"})(request())).status,422);
+ assert.equal((await make({},700)(request())).status,422);
+ assert.equal((await make({livemode:false})(request())).status,422);
+ const response=await make()(request());
+ assert.equal(response.status,200);
+ const url=new URL((await response.json()).url);
+ assert.equal(url.origin+url.pathname,VIP_LEGACY_CARD_URL);
+ assert.deepEqual([...url.searchParams.keys()],["client_reference_id"]);
+ const ref=url.searchParams.get("client_reference_id"),created=Number(ref.split("_")[1])+1;
+ const event={...paid(),created:created+1,data:{object:{...original,created,payment_link:pl,metadata:{},customer_email:null,client_reference_id:ref,amount_total:699,amount_subtotal:699}}};
+ assert.equal(verifiedVipFromEvent(accountSecret,event,pl).verifiedAccountEmail,email);
+ assert.equal(verifiedVipFromEvent(accountSecret,event,"plink_Another"),null);
+ const altered={...event,data:{object:{...event.data.object,customer_details:{email:"someone-else@example.invalid"}}}};
+ assert.equal(verifiedVipFromEvent(accountSecret,altered,pl),null);
+});

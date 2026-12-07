@@ -2,6 +2,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
 import {planVipReconciliation,readVipLegacySources} from '../../scripts/vip-legacy-reconciliation.mjs';
 import memberCard from './member-card.mjs';
+import {proveVipPreview} from './_shared/vip-preview-proof.mjs';
 import {sessionFor} from './_shared/hugs-card-links.mjs';
 
 const preview='deploy-preview-82--hugslinks-web-build.netlify.app';
@@ -14,6 +15,10 @@ export default async request=>{
  if(url.hostname!==preview||request.method!=='POST'||Date.now()>=expires||!key||
   !timingSafeEqual(digest(request.headers.get('authorization')||''),digest('Bearer '+key)))return reply({ok:false},404);
  try{
+  if(url.searchParams.get('check')==='synthetic-purchase'){
+   const result=await proveVipPreview(process.env.HUGS_VIP_PR82_DATABASE_URL);
+   return reply(result,Object.values(result).every(Boolean)?200:502);
+  }
   if(url.searchParams.get('check')==='synthetic-account'){
    const auth=process.env.HUGS_CARDS_AUTH_SECRET||process.env.HL_STUDIO_AUTH_SECRET;
    if(!auth||!process.env.HUGS_VIP_PR82_DATABASE_URL)return reply({ok:false,reason:'preview_not_configured'},503);

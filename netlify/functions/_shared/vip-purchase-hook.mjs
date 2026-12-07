@@ -1,6 +1,6 @@
 import {neon} from "@neondatabase/serverless";
 import {allocateVipMembership,recordVipPaymentReversal} from "./vip-membership.mjs";
-import {verifiedVipFromEvent,verifiedVipFromSession,vipAccountSecret,vipDatabaseUrl,vipLaunchEnabled} from "./vip-checkout-proof.mjs";
+import {verifiedVipFromEvent,verifiedVipFromSession,vipAccountSecret,vipDatabaseUrl,vipLaunchEnabled,vipCardPaymentLink} from "./vip-checkout-proof.mjs";
 
 const validStripeId=(value,kind)=>typeof value==="string"&&value.startsWith(kind+"_")&&/^[A-Za-z0-9_]{5,260}$/.test(value);
 const intentId=value=>typeof value==="string"?value:value?.id;
@@ -22,7 +22,8 @@ export function makeVipPurchaseHook({env=process.env,makeSql=neon,allocate=alloc
  return async (event,stripe)=>{
   if(!vipLaunchEnabled(env))return null;
   const secret=vipAccountSecret(env);
-  const trusted=verifiedVipFromEvent(secret,event);
+  const link=vipCardPaymentLink(env);
+  const trusted=verifiedVipFromEvent(secret,event,link);
   const reversal=trusted?null:reversalFromEvent(event);
   if(!trusted&&!reversal)return null;
   const db=vipDatabaseUrl(env);
@@ -30,7 +31,7 @@ export function makeVipPurchaseHook({env=process.env,makeSql=neon,allocate=alloc
   if(reversal){
    const {data,has_more}=await stripe.checkout.sessions.list({payment_intent:reversal.paymentIntentId,limit:2});
    if(!Array.isArray(data)||has_more||data.length!==1)return null;
-   const source=verifiedVipFromSession(secret,data[0],event.created);
+   const source=verifiedVipFromSession(secret,data[0],event.created,link);
    if(!source||source.paymentIntentId!==reversal.paymentIntentId||
      (reversal.checkoutAmount!==undefined&&source.paidAmountCents!==reversal.checkoutAmount))return null;
    return reverse(makeSql(db),{checkoutSessionId:source.checkoutSessionId,eventId:event.id,kind:reversal.kind,occurredAt:source.paidAt});
