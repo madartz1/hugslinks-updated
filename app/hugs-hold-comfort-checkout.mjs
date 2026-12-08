@@ -1,0 +1,63 @@
+const host = 'deploy-preview-91--hugslinks-web-build.netlify.app';
+const stages = {
+  awaiting_payment:['Stripe has not verified payment yet.',null],
+  sandbox_paid:['Stripe verified the $53.17 test payment. The animated card is included at no extra charge.', 'draft'],
+  supplier_simulated:['Test fulfillment recorded. No Printful order was placed.', 'shipment'],
+  shipment_simulated:['Test shipment recorded. There is no real tracking number.', 'delivery'],
+  delivery_simulated:['Test delivery recorded. No product or card was sent.',null],
+};
+if(location.protocol==='https:'&&location.hostname===host){
+  const panel=document.getElementById('comfort-checkout'), status=document.getElementById('comfort-status');
+  const start=document.getElementById('comfort-start'), next=document.getElementById('comfort-next');
+  const choose=document.querySelector('[data-sku="comfort-hug"]');
+  let step=null;
+  panel.hidden=false; choose.hidden=false;
+  choose.textContent='Try test checkout →';
+  choose.onclick=()=>document.getElementById('comfort-test-title').focus();
+  async function post(data){
+    const res=await fetch('/.netlify/functions/hugs-hold-comfort-checkout',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'
+    });
+    if(!res.ok)throw new Error('checkout_unavailable');
+    return await res.json();
+  }
+  function display(state) {
+    const s=Object.hasOwn(stages,state)&&stages[state];
+    if(!s)throw new Error('unverified');
+    status.textContent=s[0]; step=s[1]; next.hidden=!step; start.hidden=Boolean(step)||state==='delivery_simulated';
+  }
+  const stateKey='comfort-hold-test-token';
+  start.onclick=async()=>{
+    start.disabled=true;
+    try {
+      const attempt=sessionStorage.getItem('comfort-test-attempt')||crypto.randomUUID();
+      sessionStorage.setItem('comfort-test-attempt',attempt);
+      const data=await post({action:'start',attempt});
+      const url=new URL(data.url);
+      if(url.origin!=='https://checkout.stripe.com'||!(/^[A-Za-z0-9_-]{43}$/.test(data.token)))throw new Error('unverified');
+      sessionStorage.setItem(stateKey,data.token);
+      location.assign(url.href);
+    }catch{status.textContent='Stripe test checkout is unavailable. Nothing was charged.';start.disabled=false;}
+  };
+  next.onclick=async()=>{
+    next.disabled=true;
+    try{display((await post({action:'advance',step,token:sessionStorage.getItem(stateKey)})).state);}
+    catch{status.textContent='The rehearsal step wasn’t saved. Try again.';}
+    finally{next.disabled=false;}
+  };
+  const params=new URLSearchParams(location.search);
+  if(params.get('comfort')==='return'&&params.has('session_id')){
+    start.disabled=true;
+    const sessionId=params.get('session_id');
+    history.replaceState(null,'',location.pathname+'#comfort-checkout');
+    sessionStorage.removeItem('comfort-test-attempt');
+    const token=sessionStorage.getItem(stateKey);
+    if(token)post({action:'verify',sessionId,token}).then(x=>display(x.state)).catch(()=>{
+      status.textContent='The test payment could not be verified. No fulfillment was started.';
+    }).finally(()=>{start.disabled=false;});
+    else{status.textContent='This test checkout wasn’t started in this tab.';start.disabled=false;}
+  }else if(params.get('comfort')==='cancel'){
+    sessionStorage.removeItem('comfort-test-attempt');
+    status.textContent='Test checkout canceled.';
+  }
+}
