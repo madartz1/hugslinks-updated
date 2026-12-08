@@ -1,19 +1,20 @@
 import { createHash, createHmac } from 'node:crypto';
 import {comfortCardLink,comfortCardProof,comfortSandboxCardExpiry} from './hugs-hold-comfort-card.mjs';
+import {COMFORT_PRICE,SAMPLE_SHIPPING,SAMPLE_TAX,SAMPLE_TOTAL} from '../../../app/hugs-hold-comfort-pricing.mjs';
+export {COMFORT_PRICE,SAMPLE_SHIPPING};
 
 export const COMFORT_ORIGIN = 'https://deploy-preview-91--hugslinks-web-build.netlify.app';
 export const COMFORT_SITE = '87e6d732-ba69-413e-a912-35550c6e5106';
-export const COMFORT_PRICE = 3999;
-export const SAMPLE_SHIPPING = 1358;
-const total = COMFORT_PRICE + SAMPLE_SHIPPING;
-const tag = 'hugs-hold-comfort-rehearsal-v1';
+const total = SAMPLE_TOTAL;
+const tag = 'hugs-hold-comfort-rehearsal-v2-nyc';
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const attemptPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const sessionPattern = /^cs_test_[A-Za-z0-9]+$/;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}});
 const item = (name, amount) => ({ quantity:1, price_data:{currency:'usd',unit_amount:amount,product_data:{name}} });
-const labels = ['Comfort HUG Package (test only)', 'Sample U.S. shipping (no shipment)'];
+const labels = ['Comfort HUG Package (test only)', 'Sample NYC shipping (no shipment)', 'Illustrative NYC sales tax (test only)'];
+const amounts = [COMFORT_PRICE,SAMPLE_SHIPPING,SAMPLE_TAX];
 export const comfortStages = Object.freeze({
   sandbox_paid:['draft','supplier_simulated'],
   supplier_simulated:['shipment','shipment_simulated'],
@@ -26,7 +27,7 @@ export function comfortSessionParams(orderRef){
     integration_identifier:'hugslinks-gift-preview-'+Array.from(Buffer.from(orderRef.slice(0,16),'hex'),n=>String.fromCharCode(97+n%26)).join(''),
     client_reference_id:orderRef,
     customer_email:'comfort-hug-test@example.com',
-    line_items:[item(labels[0],COMFORT_PRICE),item(labels[1],SAMPLE_SHIPPING)],
+    line_items:amounts.map((cents,index)=>item(labels[index],cents)),
     success_url:COMFORT_ORIGIN+'/hugs-you-can-hold?comfort=return&session_id={CHECKOUT_SESSION_ID}#comfort-checkout',
     cancel_url:COMFORT_ORIGIN+'/hugs-you-can-hold?comfort=cancel#comfort-checkout',
     metadata:{integration:tag}
@@ -39,8 +40,8 @@ export function verifyComfortSandboxPayment(session, lines, sessionId, orderRef)
     session.currency!=='usd' || session.client_reference_id!==orderRef ||
     session.metadata?.integration!==tag||session.amount_total!==total||session.amount_subtotal!==total ||
     session.total_details?.amount_discount!==0||session.total_details?.amount_tax!==0||
-    session.total_details?.amount_shipping!==0||lines?.has_more!==false||lines?.data?.length!==2) return false;
-  return [COMFORT_PRICE,SAMPLE_SHIPPING].every((amount,index) => lines.data.filter(line =>
+    session.total_details?.amount_shipping!==0||lines?.has_more!==false||lines?.data?.length!==amounts.length) return false;
+  return amounts.every((amount,index) => lines.data.filter(line =>
     line?.description===labels[index]&&line.currency==='usd'&&line.quantity===1&&
     line.price?.type==='one_time'&&line.price?.unit_amount===amount&&line.amount_subtotal===amount&&
     line.amount_total===amount).length===1);
@@ -110,7 +111,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         if(session?.livemode!==false||session.client_reference_id!==orderRef||session.metadata?.integration!==tag)
           return reply(404,{error:'order_not_found'});
         if(session.payment_status!=='paid')return reply(202,{state:'awaiting_payment'});
-        const lines=await stripe.checkout.sessions.listLineItems(body.sessionId,{limit:3});
+        const lines=await stripe.checkout.sessions.listLineItems(body.sessionId,{limit:4});
         if(!verifyComfortSandboxPayment(session,lines,body.sessionId,orderRef))return reply(409,{error:'order_amount_not_verified'});
         await store.setJSON(recordKey,{sessionDigest:digest(session.id),stage:'sandbox_paid',card:'included_no_vip',cardExpiresAt:comfortSandboxCardExpiry(now())},{onlyIfNew:true});
         const found=await store.get(recordKey,{type:'json',consistency:'strong'});

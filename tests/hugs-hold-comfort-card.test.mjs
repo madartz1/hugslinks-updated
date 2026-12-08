@@ -8,7 +8,7 @@ const now=Date.parse('2026-12-08T05:45:00Z'), secret='sk_test_sandboxfixture';
 const id='cs_test_cardproof', token='k'.repeat(43);
 const order=createHash('sha256').update(token).digest('hex');
 const good={id,livemode:false,mode:'payment',status:'complete',payment_status:'paid',currency:'usd',
-  client_reference_id:order,metadata:comfortSessionParams(order).metadata,amount_total:5357,amount_subtotal:5357,
+  client_reference_id:order,metadata:comfortSessionParams(order).metadata,amount_total:5832,amount_subtotal:5832,
   total_details:{amount_discount:0,amount_tax:0,amount_shipping:0}};
 const lines={has_more:false,data:comfortSessionParams(order).line_items.map(i=>{
  const amount=i.price_data.unit_amount;

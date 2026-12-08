@@ -1,8 +1,9 @@
 import {comfortSandboxNotices} from './hugs-hold-comfort-notices.mjs';
+import {SAMPLE_TOTAL,dollars} from './hugs-hold-comfort-pricing.mjs';
 const host = 'deploy-preview-91--hugslinks-web-build.netlify.app';
 const stages = {
   awaiting_payment:['Stripe has not verified payment yet.',null],
-  sandbox_paid:['Stripe verified the $53.57 test payment. The animated card is included at no extra charge.', 'draft'],
+  sandbox_paid:['Stripe verified the '+dollars(SAMPLE_TOTAL)+' test payment, including sample NYC tax. The animated card is included at no extra charge.', 'draft'],
   supplier_simulated:['Test fulfillment recorded. No Printful order was placed.', 'shipment'],
   shipment_simulated:['Test shipment recorded. There is no real tracking number.', 'delivery'],
   delivery_simulated:['Test delivery recorded. No product or card was sent.',null],
