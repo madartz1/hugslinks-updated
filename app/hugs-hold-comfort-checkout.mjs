@@ -3,7 +3,7 @@ import {SAMPLE_TOTAL,dollars} from './hugs-hold-comfort-pricing.mjs';
 const host = 'deploy-preview-91--hugslinks-web-build.netlify.app';
 const stages = {
   awaiting_payment:['Stripe has not verified payment yet.',null],
-  sandbox_paid:['Stripe verified the '+dollars(SAMPLE_TOTAL)+' test payment, including sample NYC tax. The animated card is included at no extra charge.', 'draft'],
+  sandbox_paid:['Stripe verified the '+dollars(SAMPLE_TOTAL)+' test payment, including NYC tax calculated by Stripe. The animated card is included at no extra charge.', 'draft'],
   supplier_simulated:['Test fulfillment recorded. No Printful order was placed.', 'shipment'],
   shipment_simulated:['Test shipment recorded. There is no real tracking number.', 'delivery'],
   delivery_simulated:['Test delivery recorded. No product or card was sent.',null],
@@ -21,8 +21,9 @@ if(location.protocol==='https:'&&location.hostname===host){
     const res=await fetch('/.netlify/functions/hugs-hold-comfort-checkout',{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'
     });
-    if(!res.ok)throw new Error('checkout_unavailable');
-    return await res.json();
+    const data=await res.json();
+    if(!res.ok)throw new Error(typeof data.error==='string'?data.error:'checkout_unavailable');
+    return data;
   }
   function display({state,cardUrl}) {
     const s=Object.hasOwn(stages,state)&&stages[state];
@@ -63,7 +64,13 @@ if(location.protocol==='https:'&&location.hostname===host){
       direct.href=url.href; direct.hidden=false; start.hidden=true;
       status.textContent='Your test checkout is ready. If Stripe doesn’t open, tap Continue to Stripe test checkout.';
       try{location.assign(url.href);}catch{}
-    }catch{sessionStorage.removeItem('comfort-test-attempt');status.textContent='Stripe test checkout is unavailable. Nothing was charged.';start.disabled=false;}
+    }catch(error){
+      sessionStorage.removeItem('comfort-test-attempt');
+      status.textContent=['sandbox_key_missing','sandbox_account_mismatch','sandbox_permission_denied'].includes(error?.message)
+        ?'The new Stripe test sandbox is not connected to this preview yet. Nothing was charged.'
+        :'Stripe test checkout is unavailable. Nothing was charged.';
+      start.disabled=false;
+    }
   };
   reset.onclick=()=>{
     sessionStorage.removeItem(stateKey);
@@ -86,7 +93,7 @@ if(location.protocol==='https:'&&location.hostname===host){
     sessionStorage.removeItem('comfort-test-attempt');
     const token=sessionStorage.getItem(stateKey);
     if(token)post({action:'verify',sessionId,token}).then(display).catch(()=>{
-      status.textContent='The test payment could not be verified. No fulfillment was started.';
+      status.textContent='The test payment or NYC tax could not be verified. Use the sample shipping address for the test; no fulfillment was started.';
     }).finally(()=>{start.disabled=false;});
     else{status.textContent='This test checkout wasn’t started in this tab.';start.disabled=false;}
   }else if(params.get('comfort')==='cancel'){

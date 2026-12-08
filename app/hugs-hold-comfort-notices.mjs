@@ -7,7 +7,7 @@ const stages=new Set(['sandbox_paid','supplier_simulated','shipment_simulated','
 export function comfortSandboxNotices(stage){
  if(!stages.has(stage))return [];
  const payment={kind:'sender',subject:'[TEST] Your Comfort HUG order is confirmed',
-  body:'Thank you for sending a Comfort HUG. Your test total was '+dollars(SAMPLE_TOTAL)+': '+dollars(COMFORT_PRICE)+' for the bear, mug, and animated card, '+dollars(SAMPLE_SHIPPING)+' in sample shipping, and '+dollars(SAMPLE_TAX)+' in illustrative NYC sales tax. Nothing was charged.',
+  body:'Thank you for sending a Comfort HUG. Your test total was '+dollars(SAMPLE_TOTAL)+': '+dollars(COMFORT_PRICE)+' for the bear, mug, and animated card, '+dollars(SAMPLE_SHIPPING)+' in sample shipping, and '+dollars(SAMPLE_TAX)+' in NYC tax calculated by Stripe. Nothing was charged.',
   label:'View test order',path:trackingPath};
  const card={kind:'recipient',subject:'[TEST] An animated HUG is waiting for you',
   body:'Someone is thinking of you. Open the sample animated HUG below. The bear and mug can ship separately. This is a demo; no gift will arrive.',
