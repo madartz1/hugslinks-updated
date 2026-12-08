@@ -59,7 +59,7 @@ export function verifyComfortSandboxPayment(session, lines, sessionId, orderRef)
     line.amount_total===COMFORT_PRICE+line.amount_tax;
 }
 
-export function makeComfortCheckout({env=process.env, stripeClient, getStore, now=Date.now}){
+export function makeComfortCheckout({env=process.env, stripeClient, getStore, quoteSupplier, now=Date.now}){
   return async (req,ctx) => {
     const address = new URL(req.url);
     if(address.origin!==COMFORT_ORIGIN||ctx?.site?.id!==COMFORT_SITE||ctx?.deploy?.context!=='deploy-preview')
@@ -91,7 +91,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
       }
       const read=key=>store.get(key,{type:'json',consistency:'strong'});
       const view=(key,record)=>({
-        state:record.stage,card:record.card,cardUrl:comfortCardLink(key,record,secret,now())
+        state:record.stage,card:record.card,supplierQuoteVerified:record.supplierQuoteVerified===true,cardUrl:comfortCardLink(key,record,secret,now())
       });
       if(body.action==='recipient'&&fields==='action,proof'){
         const parsed=comfortCardProof(body.proof,secret,now());
@@ -147,8 +147,18 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         const entry=await store.getWithMetadata(recordKey,{type:'json',consistency:'strong'});
         const next=Object.hasOwn(comfortStages,entry?.data?.stage)?comfortStages[entry.data.stage]:null;
         if(!entry?.etag||!next||next[0]!==body.step)return reply(409,{error:'stage_not_ready'});
-        const result=await store.setJSON(recordKey,{...entry.data,stage:next[1]},{onlyIfMatch:entry.etag});
-        return result.modified?reply(200,view(orderRef,{...entry.data,stage:next[1]})):reply(409,{error:'stage_changed'});
+        const updated={...entry.data,stage:next[1]};
+        if(entry.data.stage==='sandbox_paid'){
+          const locked=await store.setJSON('quote-attempt/'+orderRef,{attempted:true},{onlyIfNew:true});
+          if(!locked.modified)return reply(409,{error:'supplier_quote_already_attempted'});
+          phase='supplier';
+          try{
+            if(typeof quoteSupplier!=='function'||await quoteSupplier()!==true)return reply(502,{error:'supplier_quote_unverified'});
+          }catch{return reply(502,{error:'supplier_quote_unverified'});}
+          updated.supplierQuoteVerified=true;
+        }
+        const result=await store.setJSON(recordKey,updated,{onlyIfMatch:entry.etag});
+        return result.modified?reply(200,view(orderRef,updated)):reply(409,{error:'stage_changed'});
       }
       return reply(400,{error:'invalid_action'});
     } catch (error) {

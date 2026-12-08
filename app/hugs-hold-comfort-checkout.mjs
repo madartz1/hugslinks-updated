@@ -4,7 +4,7 @@ const host = 'deploy-preview-91--hugslinks-web-build.netlify.app';
 const stages = {
   awaiting_payment:['Stripe has not verified payment yet.',null],
   sandbox_paid:['Stripe verified the '+dollars(SAMPLE_TOTAL)+' test payment, including NYC tax calculated by Stripe. The animated card is included at no extra charge.', 'draft'],
-  supplier_simulated:['Test fulfillment recorded. No Printful order was placed.', 'shipment'],
+  supplier_simulated:['Printful verified a no-charge quote for the bear and mug. No order was placed.', 'shipment'],
   shipment_simulated:['Test shipment recorded. There is no real tracking number.', 'delivery'],
   delivery_simulated:['Test delivery recorded. No product or card was sent.',null],
 };
@@ -82,7 +82,12 @@ if(location.protocol==='https:'&&location.hostname===host){
   next.onclick=async()=>{
     next.disabled=true;
     try{display(await post({action:'advance',step,token:sessionStorage.getItem(stateKey)}));}
-    catch{status.textContent='The rehearsal step wasn’t saved. Try again.';}
+    catch(e){
+      if(['supplier_quote_unverified','supplier_quote_already_attempted'].includes(e?.message)){
+        status.textContent='Printful’s sample quote could not be verified. No order was placed. Start a new test to retry.';
+        reset.hidden=false;next.hidden=true;
+      }else status.textContent='The rehearsal step wasn’t saved. Try again.';
+    }
     finally{next.disabled=false;}
   };
   const params=new URLSearchParams(location.search);
