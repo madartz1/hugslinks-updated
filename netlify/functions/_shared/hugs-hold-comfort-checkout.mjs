@@ -1,4 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
+import {runComfortSandboxMail} from './hugs-hold-sandbox-mail.mjs';
 import {comfortCardLink,comfortCardProof,comfortSandboxCardExpiry} from './hugs-hold-comfort-card.mjs';
 import {COMFORT_PRICE,SAMPLE_SHIPPING,SAMPLE_TAX,SAMPLE_TOTAL} from '../../../app/hugs-hold-comfort-pricing.mjs';
 export {COMFORT_PRICE,SAMPLE_SHIPPING};
@@ -59,7 +60,7 @@ export function verifyComfortSandboxPayment(session, lines, sessionId, orderRef)
     line.amount_total===COMFORT_PRICE+line.amount_tax;
 }
 
-export function makeComfortCheckout({env=process.env, stripeClient, getStore, quoteSupplier, now=Date.now}){
+export function makeComfortCheckout({env=process.env, stripeClient, getStore, quoteSupplier, mailProvider, now=Date.now}){
   return async (req,ctx) => {
     const address = new URL(req.url);
     if(address.origin!==COMFORT_ORIGIN||ctx?.site?.id!==COMFORT_SITE||ctx?.deploy?.context!=='deploy-preview')
@@ -142,6 +143,13 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, qu
       if(body.action==='status'&&fields==='action,token'){
         const found=await store.get(recordKey,{type:'json',consistency:'strong'});
         return found?reply(200,view(orderRef,found)):reply(404,{error:'order_not_found'});
+      }
+      if(body.action==='test_email'&&fields==='action,token'&&mailProvider){
+        const order=await read(recordKey);
+        phase='mail';
+        const result=await runComfortSandboxMail({provider:mailProvider,store,orderRef,order,
+          cardPath:comfortCardLink(orderRef,order,secret,now()),now:now()});
+        return result.error?reply(result.status,{error:result.error}):reply(200,result);
       }
       if(body.action==='advance'&&fields==='action,step,token'){
         const entry=await store.getWithMetadata(recordKey,{type:'json',consistency:'strong'});

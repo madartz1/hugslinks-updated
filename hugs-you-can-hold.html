@@ -26,12 +26,14 @@
 <section id="comfort-checkout" class="preview" aria-labelledby="comfort-test-title" hidden>
 <p class="eyebrow">Stripe test mode</p><h2 id="comfort-test-title" tabindex="-1">Try Comfort HUG checkout</h2>
 <p>$39.99 for the bear, 11 oz mug and included animated card, plus $13.58 sample shipping. Stripe should calculate $4.75 in sales tax for the test address, for a total of $58.32.</p>
-<p>Use only test details. Enter <strong>421 8th Avenue, New York, NY 10001, United States</strong> as the shipping address in Stripe. No money is charged, no email is sent and nothing ships. The included digital card doesn’t count toward Founding 3,333.</p>
+<p>Use only test details. Enter <strong>421 8th Avenue, New York, NY 10001, United States</strong> as the shipping address in Stripe. No money is charged, no customer email is sent and nothing ships. The included digital card doesn’t count toward Founding 3,333.</p>
 <button id="comfort-start" class="action primary" type="button">Open Stripe test checkout</button>
 <a href="#comfort-checkout" id="comfort-direct" class="action primary" rel="noreferrer" hidden>Continue to Stripe test checkout</a>
 <button id="comfort-reset" type="button" class="action" hidden>Start a new test</button>
 <button id="comfort-next" class="action" type="button" hidden>Continue fulfillment rehearsal</button>
 <p role="status" aria-live="polite" class="status" id="comfort-status"></p>
+<button id="comfort-email-test" type="button" class="action" hidden>Test card email delivery</button>
+<p role="status" aria-live="polite" class="status" id="comfort-email-status" hidden></p>
 <section id="comfort-drafts" hidden aria-labelledby="comfort-drafts-title"><h3 id="comfort-drafts-title">Test email previews</h3><p>These previews are not sent. The recipient link opens a private, 24-hour test card. No recipient email was sent.</p><div></div></section>
 </section>
 </main>

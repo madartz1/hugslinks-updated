@@ -11,6 +11,7 @@ const stages = {
 if(location.protocol==='https:'&&location.hostname===host){
   const panel=document.getElementById('comfort-checkout'), status=document.getElementById('comfort-status');
   const start=document.getElementById('comfort-start'), next=document.getElementById('comfort-next');
+  const mailTest=document.getElementById('comfort-email-test'),mailStatus=document.getElementById('comfort-email-status');
   const drafts=document.getElementById('comfort-drafts');
   const direct=document.getElementById('comfort-direct'), reset=document.getElementById('comfort-reset');
   const choose=document.querySelector('[data-sku="comfort-hug"]');
@@ -25,7 +26,7 @@ if(location.protocol==='https:'&&location.hostname===host){
     if(!res.ok)throw new Error(typeof data.error==='string'?data.error:'checkout_unavailable');
     return data;
   }
-  function display({state,cardUrl}) {
+  function display({state,cardUrl,supplierQuoteVerified}) {
     const s=Object.hasOwn(stages,state)&&stages[state];
     if(!s)throw new Error('unverified');
     if(drafts){
@@ -47,6 +48,7 @@ if(location.protocol==='https:'&&location.hostname===host){
       }));
       drafts.hidden=messages.length===0;
     }
+    mailTest.hidden=!(supplierQuoteVerified&&cardUrl);
     status.textContent=s[0]; step=s[1]; next.hidden=!step;
     start.hidden=Boolean(step)||state==='delivery_simulated';
     direct.hidden=true; reset.hidden=!start.hidden;
@@ -77,6 +79,7 @@ if(location.protocol==='https:'&&location.hostname===host){
     sessionStorage.removeItem('comfort-test-attempt');
     step=null; direct.hidden=true; next.hidden=true; reset.hidden=true; start.hidden=false; start.disabled=false;
     if(drafts)drafts.hidden=true;
+    mailTest.hidden=true;mailTest.textContent='Test card email delivery';mailStatus.hidden=true;
     status.textContent='Ready for a fresh test.';
   };
   next.onclick=async()=>{
@@ -89,6 +92,24 @@ if(location.protocol==='https:'&&location.hostname===host){
       }else status.textContent='The rehearsal step wasn’t saved. Try again.';
     }
     finally{next.disabled=false;}
+  };
+  mailTest.onclick=async()=>{
+    mailTest.disabled=true;mailStatus.hidden=false;mailStatus.textContent='Checking the email with the delivery simulator…';
+    try{
+      const r=await post({action:'test_email',token:sessionStorage.getItem(stateKey)});
+      if(r.mailState==='delivered'){
+        mailStatus.textContent='Resend verified simulated delivery. No customer email was sent.';mailTest.hidden=true;
+      }else if(r.mailState==='failed'){
+        mailStatus.textContent='The simulator did not deliver the test email. No customer email was sent.';mailTest.hidden=true;
+      }else{
+        mailStatus.textContent='Resend accepted the sample for simulation. Check delivery status in a moment. No customer email was sent.';
+        mailTest.textContent='Check test email status';
+      }
+    }catch(e){
+      mailStatus.textContent=e?.message==='sandbox_mail_limit'?'The preview email test has reached its daily limit. No customer email was sent.':
+        'The email simulator could not verify this test. No customer email was sent.';
+      mailTest.hidden=true;
+    }finally{mailTest.disabled=false;}
   };
   const params=new URLSearchParams(location.search);
   if(params.get('comfort')==='return'&&params.has('session_id')){
