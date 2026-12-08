@@ -5,10 +5,10 @@ import {planVipReconciliation,readVipLegacySources} from '../../scripts/vip-lega
 const digest=s=>createHash('sha256').update(s).digest();
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'};
 export default async (request,context)=>{
- const exp=Date.parse('2026-12-08T00:53:58.000Z');
+ const exp=Date.parse('2026-12-08T03:36:33.000Z');
  const url=new URL(request.url);
  const token=(request.headers.get('authorization')||'').replace(/^Bearer /,'');
- if(request.method!=='POST'||url.protocol!=='https:'||url.hostname!=='hugslinks.com'||context?.deploy?.context!=='production'||Date.now()>=exp||!timingSafeEqual(digest(token),Buffer.from('6155d1321295b5a6a3fabeb64f866f47c4fb91e4c8493cd122648913a86fa6d1','hex')))return Response.json({}, {status:404,headers});
+ if(request.method!=='POST'||url.protocol!=='https:'||url.hostname!=='hugslinks.com'||context?.deploy?.context!=='production'||Date.now()>=exp||!timingSafeEqual(digest(token),Buffer.from('dd81419cf93f18a1ce4b814738d90f59bc1114683566ad947fb4c942ddb4ea83','hex')))return Response.json({}, {status:404,headers});
  const e=process.env;
  const result={launchFlag:e.HUGS_VIP_3333_ENABLED==='true',hostMatches:url.hostname==='hugslinks.com',https:url.protocol==='https:',productionContext:context?.deploy?.context==='production',originGuard:productionVipRequest(request,context,e),
  buildContextOk:!e.CONTEXT||e.CONTEXT==='production',liveKey:vipLiveKey(e.STRIPE_SECRET_KEY),trimmedLiveKey:vipLiveKey(e.STRIPE_SECRET_KEY?.trim()),
