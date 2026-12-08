@@ -21,7 +21,8 @@ export const comfortStages = Object.freeze({
 
 export function comfortSessionParams(orderRef){
   return {
-    mode:'payment', payment_method_types:['card'],
+    mode:'payment',
+    integration_identifier:'hugslinks-gift-preview-'+Array.from(Buffer.from(orderRef.slice(0,16),'hex'),n=>String.fromCharCode(97+n%26)).join(''),
     client_reference_id:orderRef,
     customer_email:'comfort-hug-test@example.com',
     line_items:[item(labels[0],COMFORT_PRICE),item(labels[1],SAMPLE_SHIPPING)],
@@ -108,8 +109,9 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         return result.modified?reply(200,{state:next[1],card:entry.data.card}):reply(409,{error:'stage_changed'});
       }
       return reply(400,{error:'invalid_action'});
-    } catch {
-      return reply(502,{error:'sandbox_provider_unavailable'});
+    } catch (error) {
+      const categories={StripeAuthenticationError:'sandbox_authentication_failed',StripePermissionError:'sandbox_permission_denied',StripeInvalidRequestError:'sandbox_request_rejected',StripeConnectionError:'sandbox_network_failed'};
+      return reply(502,{error:Object.hasOwn(categories,error?.type)?categories[error.type]:'sandbox_provider_unavailable'});
     }
   };
 }
