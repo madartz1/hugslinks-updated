@@ -13,13 +13,14 @@ const answer=(s,o)=>Response.json(o,{status:s,headers});
 function money(n){return /^\d{1,6}(\.\d{1,2})?$/.test(String(n))?Math.round(Number(n)*100):null;}
 function pack(a){const cost=a?.costs;return cost?.currency==='USD'?{production:money(cost.subtotal),shipping:money(cost.shipping),supplierTax:money(cost.tax),total:money(cost.total)}:null;}
 const pos=n=>Number.isSafeInteger(n)&&n>0;
+function safePreview(v){try{const u=new URL(v);return u.protocol==='https:'&&(u.hostname==='files.cdn.printful.com'||u.hostname==='files.printful.com')&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function verify(o,i){
  const product=o?.sync_product, variant=o?.sync_variants?.[0];
- const file=variant?.files?.find(f=>f?.type===i.files[0].type);
+ const file=variant?.files?.find(f=>f?.type==='default');
  return product?.external_id===i.id&&pos(product.id)&&o?.sync_variants?.length===1&&pos(variant.id)&&
  variant.variant_id===i.catalog&&variant.is_ignored===false&&variant.synced===true&&
  pos(file?.id)&&(i.files[0].id?file.id===i.files[0].id:file.url===art||file.filename==='hugs-hold-comfort-bear-print.png')?
- {productId:product.id,syncVariantId:variant.id,variantId:i.catalog,fileId:file.id,fileState:file.status,availability:variant.availability_status}:null;
+ {productId:product.id,syncVariantId:variant.id,variantId:i.catalog,fileId:file.id,fileState:file.status,availability:variant.availability_status,mockup:safePreview(product.thumbnail_url)||safePreview(variant.files.find(x=>x.type==='preview')?.preview_url)}:null;
 }
 export default async function(req,ctx){
  const found=createHash('sha256').update((req.headers.get('Authorization')||'').replace(/^Bearer /,'')).digest();
