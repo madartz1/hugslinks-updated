@@ -11,11 +11,11 @@ if(location.protocol==='https:'&&location.hostname===host){
   const panel=document.getElementById('comfort-checkout'), status=document.getElementById('comfort-status');
   const start=document.getElementById('comfort-start'), next=document.getElementById('comfort-next');
   const drafts=document.getElementById('comfort-drafts');
+  const direct=document.getElementById('comfort-direct'), reset=document.getElementById('comfort-reset');
   const choose=document.querySelector('[data-sku="comfort-hug"]');
   let step=null;
   panel.hidden=false; choose.hidden=false;
-  choose.textContent='Try test checkout →';
-  choose.onclick=()=>document.getElementById('comfort-test-title').focus();
+
   async function post(data){
     const res=await fetch('/.netlify/functions/hugs-hold-comfort-checkout',{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'
@@ -40,11 +40,13 @@ if(location.protocol==='https:'&&location.hostname===host){
       }));
       drafts.hidden=messages.length===0;
     }
-    status.textContent=s[0]; step=s[1]; next.hidden=!step; start.hidden=Boolean(step)||state==='delivery_simulated';
+    status.textContent=s[0]; step=s[1]; next.hidden=!step;
+    start.hidden=Boolean(step)||state==='delivery_simulated';
+    direct.hidden=true; reset.hidden=!start.hidden;
   }
   const stateKey='comfort-hold-test-token';
   start.onclick=async()=>{
-    start.disabled=true;
+    start.disabled=true; status.textContent='Preparing the secure Stripe test page…';
     try {
       const attempt=sessionStorage.getItem('comfort-test-attempt')||crypto.randomUUID();
       sessionStorage.setItem('comfort-test-attempt',attempt);
@@ -52,8 +54,17 @@ if(location.protocol==='https:'&&location.hostname===host){
       const url=new URL(data.url);
       if(url.origin!=='https://checkout.stripe.com'||!(/^[A-Za-z0-9_-]{43}$/.test(data.token)))throw new Error('unverified');
       sessionStorage.setItem(stateKey,data.token);
-      location.assign(url.href);
+      direct.href=url.href; direct.hidden=false; start.hidden=true;
+      status.textContent='Your test checkout is ready. If Stripe doesn’t open, tap Continue to Stripe test checkout.';
+      try{location.assign(url.href);}catch{}
     }catch{sessionStorage.removeItem('comfort-test-attempt');status.textContent='Stripe test checkout is unavailable. Nothing was charged.';start.disabled=false;}
+  };
+  reset.onclick=()=>{
+    sessionStorage.removeItem(stateKey);
+    sessionStorage.removeItem('comfort-test-attempt');
+    step=null; direct.hidden=true; next.hidden=true; reset.hidden=true; start.hidden=false; start.disabled=false;
+    if(drafts)drafts.hidden=true;
+    status.textContent='Ready for a fresh test.';
   };
   next.onclick=async()=>{
     next.disabled=true;
