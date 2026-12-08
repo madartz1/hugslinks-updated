@@ -1,7 +1,8 @@
+import {comfortSandboxNotices} from './hugs-hold-comfort-notices.mjs';
 const host = 'deploy-preview-91--hugslinks-web-build.netlify.app';
 const stages = {
   awaiting_payment:['Stripe has not verified payment yet.',null],
-  sandbox_paid:['Stripe verified the $53.17 test payment. The animated card is included at no extra charge.', 'draft'],
+  sandbox_paid:['Stripe verified the $53.57 test payment. The animated card is included at no extra charge.', 'draft'],
   supplier_simulated:['Test fulfillment recorded. No Printful order was placed.', 'shipment'],
   shipment_simulated:['Test shipment recorded. There is no real tracking number.', 'delivery'],
   delivery_simulated:['Test delivery recorded. No product or card was sent.',null],
@@ -9,6 +10,7 @@ const stages = {
 if(location.protocol==='https:'&&location.hostname===host){
   const panel=document.getElementById('comfort-checkout'), status=document.getElementById('comfort-status');
   const start=document.getElementById('comfort-start'), next=document.getElementById('comfort-next');
+  const drafts=document.getElementById('comfort-drafts');
   const choose=document.querySelector('[data-sku="comfort-hug"]');
   let step=null;
   panel.hidden=false; choose.hidden=false;
@@ -24,6 +26,20 @@ if(location.protocol==='https:'&&location.hostname===host){
   function display(state) {
     const s=Object.hasOwn(stages,state)&&stages[state];
     if(!s)throw new Error('unverified');
+    if(drafts){
+      const messages=comfortSandboxNotices(state);
+      const list=drafts.querySelector('div');
+      list.replaceChildren(...messages.map(m=>{
+        const details=document.createElement('details');
+        const title=document.createElement('summary');
+        const body=document.createElement('p');
+        const link=document.createElement('a');
+        title.textContent=m.subject; body.textContent=m.body;
+        link.textContent=m.label; link.href=m.path;
+        details.append(title,body,link); return details;
+      }));
+      drafts.hidden=messages.length===0;
+    }
     status.textContent=s[0]; step=s[1]; next.hidden=!step; start.hidden=Boolean(step)||state==='delivery_simulated';
   }
   const stateKey='comfort-hold-test-token';

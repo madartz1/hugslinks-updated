@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 export const COMFORT_ORIGIN = 'https://deploy-preview-91--hugslinks-web-build.netlify.app';
 export const COMFORT_SITE = '87e6d732-ba69-413e-a912-35550c6e5106';
 export const COMFORT_PRICE = 3999;
-export const SAMPLE_SHIPPING = 1318;
+export const SAMPLE_SHIPPING = 1358;
 const total = COMFORT_PRICE + SAMPLE_SHIPPING;
 const tag = 'hugs-hold-comfort-rehearsal-v1';
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;

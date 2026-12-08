@@ -1,3 +1,4 @@
+
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {COMFORT_ORIGIN,COMFORT_SITE} from './_shared/hugs-hold-comfort-checkout.mjs';
 const digest=Buffer.from('9db28d2be75dfb8f35c83b96d5275c830b400c7fec96f81f1fcd12f365c8d796','hex');
@@ -58,7 +59,10 @@ export default async function(req,ctx){
     if(!wrote)return {variant:i.catalog,before,syncStatus:out.status,providerError:out.detail};
     res=await pf(path);
    }
-   return {variant:i.catalog,before,wrote,readStatus:res.status,mapping:verify(res.result,i)};
+   const v=res.result?.sync_variants?.[0], f=v?.files||[];
+   return {variant:i.catalog,before,wrote,readStatus:res.status,mapping:verify(res.result,i),
+     diagnostic:res.status===200?{product:res.result?.sync_product?.id,variantId:v?.variant_id,syncVariantId:v?.id,synced:v?.synced,ignored:v?.is_ignored,availability:v?.availability_status,files:f.map(a=>({id:a.id,type:a.type,state:a.status,
+       originalMatch:a.url===art,filenameMatch:a.filename==='hugs-hold-comfort-bear-print.png',originalSource:typeof a.url==='string'?new URL(a.url).hostname:null}))}:null};
  }));
  let supplier=null;
  if(statuses.every(i=>i.mapping?.fileState==='ok')){
