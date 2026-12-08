@@ -19,6 +19,8 @@ test('requires completed Stripe automatic tax, correct checkout lines and exact 
 test('uses Stripe automatic tax on the taxable gift and shipping, without a fake tax item',()=>{
  const p=comfortSessionParams('ref');
  assert.equal(p.automatic_tax.enabled,true);
+ assert.equal(Object.hasOwn(p,'payment_method_types'),false);
+ assert.deepEqual(p.allowed_payment_method_types,['card']);
  assert.equal(p.shipping_options[0].shipping_rate_data.tax_code,'txcd_92010001');
  assert.equal(p.shipping_options[0].shipping_rate_data.fixed_amount.amount,1358);
  assert.deepEqual(p.shipping_address_collection.allowed_countries,['US']);

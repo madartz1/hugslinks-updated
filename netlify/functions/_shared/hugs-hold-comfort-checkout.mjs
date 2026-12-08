@@ -26,7 +26,8 @@ export const comfortStages = Object.freeze({
 export function comfortSessionParams(orderRef){
   return {
     mode:'payment',
-    payment_method_types:['card'],
+    allowed_payment_method_types:['card'],
+    integration_identifier:'hugs-hold-comfort-preview-ymszekqp',
     client_reference_id:orderRef,
     customer_email:'comfort-hug-test@example.com',
     automatic_tax:{enabled:true},
