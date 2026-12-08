@@ -37,7 +37,7 @@ if(location.protocol==='https:'&&location.hostname===host){
       if(url.origin!=='https://checkout.stripe.com'||!(/^[A-Za-z0-9_-]{43}$/.test(data.token)))throw new Error('unverified');
       sessionStorage.setItem(stateKey,data.token);
       location.assign(url.href);
-    }catch{status.textContent='Stripe test checkout is unavailable. Nothing was charged.';start.disabled=false;}
+    }catch{sessionStorage.removeItem('comfort-test-attempt');status.textContent='Stripe test checkout is unavailable. Nothing was charged.';start.disabled=false;}
   };
   next.onclick=async()=>{
     next.disabled=true;
@@ -59,5 +59,8 @@ if(location.protocol==='https:'&&location.hostname===host){
   }else if(params.get('comfort')==='cancel'){
     sessionStorage.removeItem('comfort-test-attempt');
     status.textContent='Test checkout canceled.';
+  }else{
+    const token=sessionStorage.getItem(stateKey);
+    if(token)post({action:'status',token}).then(x=>display(x.state)).catch(()=>{});
   }
 }

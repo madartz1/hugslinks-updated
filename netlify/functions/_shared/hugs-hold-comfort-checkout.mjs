@@ -78,7 +78,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         const start=parseInt(orderRef.slice(0,4),16)%24;
         for(let index=0;index<24;index++){
           const result=await store.setJSON('quota/'+date+'/'+((start+index)%24),{orderRef},{onlyIfNew:true});
-          if(result.modified||((await store.get('quota/'+date+'/'+((start+index)%24),{type:'json'}))?.orderRef===orderRef)){slot=true;break;}
+          if(result.modified||((await store.get('quota/'+date+'/'+((start+index)%24),{type:'json',consistency:'strong'}))?.orderRef===orderRef)){slot=true;break;}
         }
         if(!slot)return reply(429,{error:'sandbox_daily_cap'});
         phase="stripe";
@@ -100,12 +100,16 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         const lines=await stripe.checkout.sessions.listLineItems(body.sessionId,{limit:3});
         if(!verifyComfortSandboxPayment(session,lines,body.sessionId,orderRef))return reply(409,{error:'order_amount_not_verified'});
         await store.setJSON(recordKey,{sessionDigest:digest(session.id),stage:'sandbox_paid',card:'included_no_vip'},{onlyIfNew:true});
-        const found=await store.get(recordKey,{type:'json'});
+        const found=await store.get(recordKey,{type:'json',consistency:'strong'});
         if(found?.sessionDigest!==digest(session.id))return reply(409,{error:'order_not_verified'});
         return reply(200,{state:found.stage,card:found.card});
       }
+      if(body.action==='status'&&fields==='action,token'){
+        const found=await store.get(recordKey,{type:'json',consistency:'strong'});
+        return found?reply(200,{state:found.stage,card:found.card}):reply(404,{error:'order_not_found'});
+      }
       if(body.action==='advance'&&fields==='action,step,token'){
-        const entry=await store.getWithMetadata(recordKey,{type:'json'});
+        const entry=await store.getWithMetadata(recordKey,{type:'json',consistency:'strong'});
         const next=Object.hasOwn(comfortStages,entry?.data?.stage)?comfortStages[entry.data.stage]:null;
         if(!entry?.etag||!next||next[0]!==body.step)return reply(409,{error:'stage_not_ready'});
         const result=await store.setJSON(recordKey,{...entry.data,stage:next[1]},{onlyIfMatch:entry.etag});
