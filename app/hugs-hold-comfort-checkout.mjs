@@ -17,9 +17,9 @@ if(location.protocol==='https:'&&location.hostname===host){
   let step=null;
   panel.hidden=false; choose.hidden=false;
 
-  async function post(data){
+  async function post(payload){
     const res=await fetch('/.netlify/functions/hugs-hold-comfort-checkout',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',redirect:'error'
     });
     const data=await res.json();
     if(!res.ok)throw new Error(typeof data.error==='string'?data.error:'checkout_unavailable');
