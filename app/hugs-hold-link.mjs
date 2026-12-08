@@ -1,4 +1,5 @@
-// Preview navigation only. Keep the published card experience unchanged until launch is approved.
+// Insert preview navigation only; no public app change when the release is disabled.
 if (/^deploy-preview-[1-9]\d*--hugslinks-web-build\.netlify\.app$/.test(location.hostname)) {
-  document.querySelector('[data-hugs-hold-preview-link]')?.removeAttribute('hidden');
+  const previewLink = document.getElementById('hugs-hold-preview-link');
+  if (previewLink instanceof HTMLTemplateElement) previewLink.replaceWith(previewLink.content.cloneNode(true));
 }
