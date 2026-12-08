@@ -4,5 +4,5 @@ import {makeComfortCheckout} from './_shared/hugs-hold-comfort-checkout.mjs';
 
 export default makeComfortCheckout({
   stripeClient: key => new Stripe(key,{apiVersion:'2026-11-18.endive',timeout:7600,maxNetworkRetries:0}),
-  getStore: () => getDeployStore({name:'hugs-hold-comfort-checkout',consistency:'strong'}),
+  getStore: () => getDeployStore('hugs-hold-comfort-checkout'),
 });

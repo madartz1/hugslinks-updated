@@ -67,8 +67,9 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
     }catch{return reply(400,{error:'invalid_payload'});}
     if(!body||typeof body!=='object'||Array.isArray(body))return reply(400,{error:'invalid_payload'});
     const fields=Object.keys(body).sort().join(',');
+    let phase="storage";
     try {
-      const store=getStore();
+      const store=await getStore();
       if(body.action==='start'&&fields==='action,attempt'&&typeof body.attempt==='string'&&attemptPattern.test(body.attempt)){
         const date=new Date(now()).toISOString().slice(0,10);
         const token=createHmac('sha256',secret).update(tag+':'+date+':'+body.attempt).digest('base64url');
@@ -80,6 +81,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
           if(result.modified||((await store.get('quota/'+date+'/'+((start+index)%24),{type:'json'}))?.orderRef===orderRef)){slot=true;break;}
         }
         if(!slot)return reply(429,{error:'sandbox_daily_cap'});
+        phase="stripe";
         const stripe=await stripeClient(secret);
         const session=await stripe.checkout.sessions.create(comfortSessionParams(orderRef),{idempotencyKey:tag+'-'+orderRef});
         if(session?.livemode!==false||!sessionPattern.test(session.id)||new URL(session.url).origin!=='https://checkout.stripe.com')
@@ -89,6 +91,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
       if(typeof body.token!=='string'||!tokenPattern.test(body.token))return reply(400,{error:'tracking_token_required'});
       const orderRef=digest(body.token), recordKey='order/'+orderRef;
       if(body.action==='verify'&&fields==='action,sessionId,token'&&typeof body.sessionId==='string'&&sessionPattern.test(body.sessionId)){
+        phase="stripe";
         const stripe=await stripeClient(secret);
         const session=await stripe.checkout.sessions.retrieve(body.sessionId);
         if(session?.livemode!==false||session.client_reference_id!==orderRef||session.metadata?.integration!==tag)
@@ -111,7 +114,7 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
       return reply(400,{error:'invalid_action'});
     } catch (error) {
       const categories={StripeAuthenticationError:'sandbox_authentication_failed',StripePermissionError:'sandbox_permission_denied',StripeInvalidRequestError:'sandbox_request_rejected',StripeConnectionError:'sandbox_network_failed'};
-      return reply(502,{error:Object.hasOwn(categories,error?.type)?categories[error.type]:'sandbox_provider_unavailable'});
+      return reply(502,{error:Object.hasOwn(categories,error?.type)?categories[error.type]:'sandbox_'+phase+'_unavailable'});
     }
   };
 }
