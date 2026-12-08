@@ -1,4 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
+import {comfortCardLink,comfortCardProof,comfortSandboxCardExpiry} from './hugs-hold-comfort-card.mjs';
 
 export const COMFORT_ORIGIN = 'https://deploy-preview-91--hugslinks-web-build.netlify.app';
 export const COMFORT_SITE = '87e6d732-ba69-413e-a912-35550c6e5106';
@@ -10,7 +11,7 @@ const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const attemptPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const sessionPattern = /^cs_test_[A-Za-z0-9]+$/;
 const digest = value => createHash('sha256').update(value).digest('hex');
-const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const reply = (status, data) => Response.json(data, {status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'}});
 const item = (name, amount) => ({ quantity:1, price_data:{currency:'usd',unit_amount:amount,product_data:{name}} });
 const labels = ['Comfort HUG Package (test only)', 'Sample U.S. shipping (no shipment)'];
 export const comfortStages = Object.freeze({
@@ -70,6 +71,18 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
     let phase="storage";
     try {
       const store=await getStore();
+      const read=key=>store.get(key,{type:'json',consistency:'strong'});
+      const view=(key,record)=>({
+        state:record.stage,card:record.card,cardUrl:comfortCardLink(key,record,secret,now())
+      });
+      if(body.action==='recipient'&&fields==='action,proof'){
+        const parsed=comfortCardProof(body.proof,secret,now());
+        if(!parsed)return reply(404,{error:'card_unavailable'});
+        const order=await read('order/'+parsed.order);
+        if(order?.cardExpiresAt!==parsed.expires||!comfortCardLink(parsed.order,order,secret,now()))
+          return reply(404,{error:'card_unavailable'});
+        return reply(200,{mode:'sandbox',design:'winter-hug'});
+      }
       if(body.action==='start'&&fields==='action,attempt'&&typeof body.attempt==='string'&&attemptPattern.test(body.attempt)){
         const date=new Date(now()).toISOString().slice(0,10);
         const token=createHmac('sha256',secret).update(tag+':'+date+':'+body.attempt).digest('base64url');
@@ -99,21 +112,21 @@ export function makeComfortCheckout({env=process.env, stripeClient, getStore, no
         if(session.payment_status!=='paid')return reply(202,{state:'awaiting_payment'});
         const lines=await stripe.checkout.sessions.listLineItems(body.sessionId,{limit:3});
         if(!verifyComfortSandboxPayment(session,lines,body.sessionId,orderRef))return reply(409,{error:'order_amount_not_verified'});
-        await store.setJSON(recordKey,{sessionDigest:digest(session.id),stage:'sandbox_paid',card:'included_no_vip'},{onlyIfNew:true});
+        await store.setJSON(recordKey,{sessionDigest:digest(session.id),stage:'sandbox_paid',card:'included_no_vip',cardExpiresAt:comfortSandboxCardExpiry(now())},{onlyIfNew:true});
         const found=await store.get(recordKey,{type:'json',consistency:'strong'});
         if(found?.sessionDigest!==digest(session.id))return reply(409,{error:'order_not_verified'});
-        return reply(200,{state:found.stage,card:found.card});
+        return reply(200,view(orderRef,found));
       }
       if(body.action==='status'&&fields==='action,token'){
         const found=await store.get(recordKey,{type:'json',consistency:'strong'});
-        return found?reply(200,{state:found.stage,card:found.card}):reply(404,{error:'order_not_found'});
+        return found?reply(200,view(orderRef,found)):reply(404,{error:'order_not_found'});
       }
       if(body.action==='advance'&&fields==='action,step,token'){
         const entry=await store.getWithMetadata(recordKey,{type:'json',consistency:'strong'});
         const next=Object.hasOwn(comfortStages,entry?.data?.stage)?comfortStages[entry.data.stage]:null;
         if(!entry?.etag||!next||next[0]!==body.step)return reply(409,{error:'stage_not_ready'});
         const result=await store.setJSON(recordKey,{...entry.data,stage:next[1]},{onlyIfMatch:entry.etag});
-        return result.modified?reply(200,{state:next[1],card:entry.data.card}):reply(409,{error:'stage_changed'});
+        return result.modified?reply(200,view(orderRef,{...entry.data,stage:next[1]})):reply(409,{error:'stage_changed'});
       }
       return reply(400,{error:'invalid_action'});
     } catch (error) {

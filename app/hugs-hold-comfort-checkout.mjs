@@ -23,7 +23,7 @@ if(location.protocol==='https:'&&location.hostname===host){
     if(!res.ok)throw new Error('checkout_unavailable');
     return await res.json();
   }
-  function display(state) {
+  function display({state,cardUrl}) {
     const s=Object.hasOwn(stages,state)&&stages[state];
     if(!s)throw new Error('unverified');
     if(drafts){
@@ -35,8 +35,13 @@ if(location.protocol==='https:'&&location.hostname===host){
         const body=document.createElement('p');
         const link=document.createElement('a');
         title.textContent=m.subject; body.textContent=m.body;
-        link.textContent=m.label; link.href=m.path;
-        details.append(title,body,link); return details;
+        details.append(title,body);
+        if(m.kind==='recipient'){
+          if(typeof cardUrl==='string'&&/^\/app\/comfort-hug-card-preview\.html#[a-f0-9]{64}\.[0-9]{13}\.[A-Za-z0-9_-]{43}$/.test(cardUrl)){
+            link.textContent='Open the private test card'; link.href=cardUrl; link.rel='noreferrer'; details.append(link);
+          }else body.textContent='This test card link is unavailable or has expired. Start a new test to check recipient access.';
+        }else{link.textContent=m.label; link.href=m.path; details.append(link);}
+        return details;
       }));
       drafts.hidden=messages.length===0;
     }
@@ -68,7 +73,7 @@ if(location.protocol==='https:'&&location.hostname===host){
   };
   next.onclick=async()=>{
     next.disabled=true;
-    try{display((await post({action:'advance',step,token:sessionStorage.getItem(stateKey)})).state);}
+    try{display(await post({action:'advance',step,token:sessionStorage.getItem(stateKey)}));}
     catch{status.textContent='The rehearsal step wasn’t saved. Try again.';}
     finally{next.disabled=false;}
   };
@@ -79,7 +84,7 @@ if(location.protocol==='https:'&&location.hostname===host){
     history.replaceState(null,'',location.pathname+'#comfort-checkout');
     sessionStorage.removeItem('comfort-test-attempt');
     const token=sessionStorage.getItem(stateKey);
-    if(token)post({action:'verify',sessionId,token}).then(x=>display(x.state)).catch(()=>{
+    if(token)post({action:'verify',sessionId,token}).then(display).catch(()=>{
       status.textContent='The test payment could not be verified. No fulfillment was started.';
     }).finally(()=>{start.disabled=false;});
     else{status.textContent='This test checkout wasn’t started in this tab.';start.disabled=false;}
@@ -88,6 +93,6 @@ if(location.protocol==='https:'&&location.hostname===host){
     status.textContent='Test checkout canceled.';
   }else{
     const token=sessionStorage.getItem(stateKey);
-    if(token)post({action:'status',token}).then(x=>display(x.state)).catch(()=>{});
+    if(token)post({action:'status',token}).then(display).catch(()=>{});
   }
 }
