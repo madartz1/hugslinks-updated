@@ -72,7 +72,8 @@ async function loadCompanionCard(id, card){
  const load = async (path, slot, filename) => {
   const response = await fetch(path);
   if(!response.ok) throw Error('Card artwork could not load. Refresh to try again.');
-  return readMedia(new File([await response.blob()],filename),slot);
+  const type=slot==='cover'?'image/webp':'image/gif';
+  return readMedia(new File([await response.arrayBuffer()],filename,{type}),slot);
  };
  processing++;
  $('editor').inert=true;
