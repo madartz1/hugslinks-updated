@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { getStore } from "@netlify/blobs";
-import { getDesign } from "../function-libs/ready-made-card-catalog.mjs";
+import { collections, getDesign } from "../function-libs/ready-made-card-catalog.mjs";
 import { adminAuthorized } from "../function-libs/_motion-hugs.mjs";
 import { dependencies, readSession } from "./_shared/hugs-card-links.mjs";
 
@@ -130,15 +130,20 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       } });
     }
     const requestingGrant = url.searchParams.has("grant");
+    const requestingCatalog = url.searchParams.has("catalog");
     const admin = requestOrigin === origin && authorize(request);
     const authorization = request.headers.get("authorization") || "";
-    const grant = !requestingGrant && authorization.startsWith("Bearer ") ?
+    const grant = !requestingGrant && !requestingCatalog && authorization.startsWith("Bearer ") ?
       readTestGrant(authorization.slice(7), secret()) : null;
     if (!admin && !grant) return respond(401, { error: "Start a new delivery test from Owner Workspace." });
     if (request.method !== "POST") return respond(405, { error: "Method not allowed." });
     if (url.origin !== origin || !allowedOrigin(requestOrigin)) {
       return respond(403, { error: "Send from a HUGSLinks card page." });
     }
+    if (requestingCatalog) return respond(200, { collections: collections.map(({id,title,cards}) => ({
+      id, title, cards: cards.flatMap((card,index) => card?.title && card.cover ?
+        [{ index, title: card.title, animated: Boolean(card.video) }] : [])
+    })) });
     try {
       if (Number(request.headers.get("content-length")) > 8000) return respond(413, { error: "Request too large." });
       const raw = await request.text();
@@ -165,11 +170,11 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const key = "send/" + id;
       const senderEmail = grant?.senderEmail || email;
-      const confirmSender = collection === "anytime-hugs" || (collection === "birthday" && card === 18);
-      const confirmation = confirmSender ? { senderEmail } : {};
-      await store.setJSON(key, { email, payload, token: randomUUID(), ...confirmation }, { onlyIfNew: true });
+      await store.setJSON(key, { email, payload, token: randomUUID(), senderEmail }, { onlyIfNew: true });
       const saved = await store.get(key, { type: "json" });
-      if (saved.email !== email || (confirmation.senderEmail && saved.senderEmail !== senderEmail) || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
+      // Older test rows without a separate sender were bound only to their recipient inbox.
+      const recordedSender = saved.senderEmail || saved.email;
+      if (saved.email !== email || recordedSender !== senderEmail || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
         return respond(409, { error: "This send has different card details. Edit the form before retrying." });
       }
       const page = collection === "anytime-hugs" ? "anytime-hugs" :
@@ -178,29 +183,34 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       await store.setJSON("recipient/"+saved.token,{email:saved.email,collection:saved.payload.collection||"birthday"},{onlyIfNew:true});
       if (!saved.sent) {
         await store.setJSON("card/" + saved.token, saved.payload, { onlyIfNew: true });
-        await mail(email, messageFor(saved.payload, link), "birthday-admin/" + id);
-        await store.setJSON(key, { ...saved, sent: true });
+        const providerId = await mail(email, messageFor(saved.payload, link), "birthday-admin/" + id);
+        await store.setJSON(key, { ...saved, sent: true, ...(typeof providerId === "string" && providerId ? {providerId} : {}) });
       }
-      if(confirmSender && saved.senderEmail){
-        await store.setJSON("sender/"+saved.token,{email:saved.senderEmail},{onlyIfNew:true});
+      {
+        await store.setJSON("sender/"+saved.token,{email:recordedSender},{onlyIfNew:true});
         if(authSecret){
-          for(const [address,direction] of [[saved.senderEmail,"sent"],[saved.email,"received"]]){
+          const roles = recordedSender === saved.email ? [[saved.email,"received"]] : [[recordedSender,"sent"],[saved.email,"received"]];
+          for(const [address,direction] of roles){
             const prefix="library/"+createHmac("sha256",authSecret).update(address).digest("hex")+"/";
             await store.setJSON(prefix+saved.token,{token:saved.token,collection,title:getDesign(collection,card).title,received:direction==="received",direction,createdAt:new Date().toISOString()},{onlyIfNew:true});
           }
         }
       }
       const confirmationKey = key + "/confirmation";
-      if (confirmSender && !(await store.get(confirmationKey, { type: "json" }))) {
+      if (!(await store.get(confirmationKey, { type: "json" }))) {
         const title = escape(getDesign(collection, card).title);
-        await mail(senderEmail, {
-          subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,
-          html: "<p>Your no-payment test for <strong>" + title +
-            "</strong> was sent.</p><p><a href=\"" + link + "\">Open the delivered HUG</a></p>"
-        }, "birthday-admin/" + id + "/confirmation");
-        await store.setJSON(confirmationKey, { sent: true }, { onlyIfNew: true });
+        try {
+          const providerId = await mail(recordedSender, {
+            subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,
+            html: "<p>Your no-payment test for <strong>" + title +
+              "</strong> was sent.</p><p><a href=\"" + link + "\">Open the delivered HUG</a></p>"
+          }, "birthday-admin/" + id + "/confirmation");
+          await store.setJSON(confirmationKey, { sent: true, ...(typeof providerId === "string" && providerId ? {providerId} : {}) }, { onlyIfNew: true });
+        } catch {
+          return respond(502, { error: "Recipient email was accepted; sender confirmation was not confirmed. Retry this same test without changing the form.", delivery: { recipient: "accepted", sender: "unconfirmed" } });
+        }
       }
-      return respond(200, { ok: true, link });
+      return respond(200, { ok: true, link, delivery: { recipient: "accepted", sender: "accepted" } });
     } catch (error) {
       console.error("admin-send-birthday-hug", error.code || error.message);
       return respond(502, { error: "The email service could not confirm the send. Retry from this form." });
