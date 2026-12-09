@@ -23,7 +23,7 @@ try{
  if(!response.ok)throw new Error();
  const data=await response.json(),member=data.member,number=Number(member?.number);
  if(!data.ok||!Number.isInteger(number)||number<1||number>3333)throw new Error();
- const shown=String(number).padStart(4,"0")+" / 3333";el("number").textContent=shown;el("number").setAttribute("aria-label","Member number "+shown);
+ const shown=String(number).padStart(4,"0");el("number").textContent=shown;el("number").setAttribute("aria-label","Member number "+shown);
  el("name").textContent=typeof member.name==="string"?member.name:"";
  if(member.createdAt){const date=new Date(member.createdAt);if(!Number.isNaN(date.valueOf())){el("issue").textContent="Issued "+new Intl.DateTimeFormat(undefined,{dateStyle:"long",timeZone:"UTC"}).format(date);el("issue").hidden=false;}}
  el("card").hidden=false;el("status").textContent="Verified founding member";const link=el("vaultLink");link.href=accountMode?"member-vault.html":"member-vault.html?token="+encodeURIComponent(token);link.hidden=false;
