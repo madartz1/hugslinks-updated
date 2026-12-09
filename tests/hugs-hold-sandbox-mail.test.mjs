@@ -1,0 +1,44 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {makeComfortSandboxMail,runComfortSandboxMail} from '../netlify/functions/_shared/hugs-hold-sandbox-mail.mjs';
+const ref='a'.repeat(64), path='/app/comfort-hug-card-preview.html#'+ref+'.1796805000000.'+'b'.repeat(43);
+const id='7224bfbe-1069-4093-8a7e-ab0afcde9ee4';
+test('recipient delivery only targets the provider simulator and keeps a private preview card link',async()=>{
+ const calls=[];
+ const fetchImpl=async(url,opts)=>{
+  calls.push([url,opts.method,opts.body,opts.headers['Idempotency-Key']]);
+  return Response.json(opts.method==='POST'?{id}:{id,to:['delivered@resend.dev'],last_event:'delivered'});
+ };
+ const provider=makeComfortSandboxMail({key:'re_example',from:'HUGSLinks <cards@hugslinks.com>',fetchImpl});
+ await assert.rejects(()=>provider.send(ref,'https://external.example/target'));
+ assert.equal(calls.length,0);
+ assert.equal(await provider.send(ref,path),id);
+ const [url,method,json,idem]=calls[0], payload=JSON.parse(json);
+ assert.equal(url,'https://api.resend.com/emails');
+ assert.equal(method,'POST');
+ assert.equal(idem,'comfort-card-sandbox-v1-'+ref);
+ assert.deepEqual(payload.to,['delivered@resend.dev']);
+ assert.match(payload.text,/deploy-preview-91--hugslinks-web-build/);
+ assert.equal(await provider.status(id),'delivered');
+ const wrong=makeComfortSandboxMail({key:'re_example',fetchImpl:async()=>Response.json({id,to:['someone@example.com'],last_event:'delivered'})});
+ assert.equal(await wrong.status(id),'unverified');
+});
+test('requires a quote, sends only once per order, and caches verified delivery',async()=>{
+ const m=new Map(); let sends=0,reads=0;
+ const store={get:async k=>m.get(k),setJSON:async(k,v,o)=>{if(o?.onlyIfNew&&m.has(k))return {modified:false};m.set(k,v);return {modified:true};}};
+ const provider={send:async()=>{sends++;return id;},status:async()=>{reads++;return 'delivered';}};
+ const item={provider,store,orderRef:ref,cardPath:path,now:1796763000000};
+ assert.equal((await runComfortSandboxMail(item)).error,'sandbox_quote_required');
+ assert.equal(sends,0);
+ const options={...item,order:{supplierQuoteVerified:true}};
+ const first=await Promise.all([runComfortSandboxMail(options),runComfortSandboxMail(options)]);
+ assert.equal(first.filter(x=>x.mailState==='accepted').length,1);
+ assert.equal(sends,1);
+ assert.deepEqual(await runComfortSandboxMail(options),{mailState:'delivered'});
+ assert.deepEqual(await runComfortSandboxMail(options),{mailState:'delivered'});
+ assert.equal(reads,1);
+ assert.equal(sends,1);
+ assert.equal((await runComfortSandboxMail({...options,orderRef:'c'.repeat(64)})).mailState,'accepted');
+ assert.equal((await runComfortSandboxMail({...options,orderRef:'d'.repeat(64)})).error,'sandbox_mail_limit');
+ assert.equal(sends,2);
+});
