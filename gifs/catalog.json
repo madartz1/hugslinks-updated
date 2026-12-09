@@ -1,0 +1,102 @@
+[
+  {
+    "id": "sending-a-hug",
+    "title": "Sending You a HUG",
+    "character": "HUGS Bear",
+    "category": "Love & support",
+    "tags": "hug hugs virtual hug sending hugs",
+    "volume": 1,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/e1d10d48e1c74b63b22568e8c51364f7.png",
+    "sha256": "03bcb6b9b3b0d2baa2a753ac1378a4f8b5127dbc96c10523b3d07acfb925554d"
+  },
+  {
+    "id": "love",
+    "title": "I Love You",
+    "character": "Moma & Poppa Bear",
+    "category": "Love & support",
+    "tags": "love romance affection couple",
+    "volume": 1,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/45ad9b8fad9b44e3bfc4aa1ea515b7f7.png",
+    "sha256": "026fc5675b8048fb6d8b429073d8c72e3f7017e622cab9923ed26ccb32edc89f"
+  },
+  {
+    "id": "laughing",
+    "title": "You Got Me Laughing!",
+    "character": "HUGSLinks Turkey",
+    "category": "Humor",
+    "tags": "lol laughing funny reaction comedy",
+    "volume": 1,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/8916ce99e1684a31a55a4ce3f92af341.png",
+    "sha256": "6c164b0e3edd474feb09dd067e0d9a8eea0085caf0e33b1ab10cc0d6756d8088"
+  },
+  {
+    "id": "thanks",
+    "title": "Thank You!",
+    "character": "HUGSLinks Penguin",
+    "category": "Love & support",
+    "tags": "thanks thank you gratitude appreciation",
+    "volume": 1,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/2d5ae0db039645d0a07f90d66ac4a3b7.png",
+    "sha256": "f2f4e3b1f4cbccfd5a0882e7f9fc8fc872623a18bde933cc07520996c269ad42"
+  },
+  {
+    "id": "here-for-you",
+    "title": "I'm Here for You",
+    "character": "Moma & Poppa Bear",
+    "category": "Love & support",
+    "tags": "comfort encouragement caring friendship healing",
+    "volume": 1,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/77bf8f65c5d747879a488eec1e6351fe.png",
+    "sha256": "58dadf743e1fa7503c2c729b6de83449b17f727c3deccb7f186dd47367ca7b21"
+  },
+  {
+    "id": "good-morning",
+    "title": "Good Morning",
+    "character": "HUGS Bear",
+    "category": "Daily greetings",
+    "tags": "morning sunrise hello coffee",
+    "volume": 2,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/2b315f1bf3ca411c81fea39f3de4ecec.png",
+    "sha256": "c2a19d39da328d6c5f64fd1f9049843868196cda21765536a4a286a57222200c"
+  },
+  {
+    "id": "good-night",
+    "title": "Good Night",
+    "character": "Moma & Poppa Bear",
+    "category": "Daily greetings",
+    "tags": "night sleep sweet dreams bedtime",
+    "volume": 2,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/a3293c54f5794b4292c54026a2a8158a.png",
+    "sha256": "9250ac393f5f5c75a286523bae64820a85f280886415734cce7409d1f3b60ad6"
+  },
+  {
+    "id": "miss-you",
+    "title": "I Miss You",
+    "character": "HUGSLinks Penguin",
+    "category": "Love & support",
+    "tags": "missing you love distance friendship penguins",
+    "volume": 2,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/dd71dafafee14474b6a346d76bbe3f2b.png",
+    "sha256": "7b632b4a16bc5a39ce4e254319bd38cbcecfd3b4b1cdc7d4c292920180ac3510"
+  },
+  {
+    "id": "congratulations",
+    "title": "Congratulations!",
+    "character": "HUGSLinks Turkey",
+    "category": "Celebrations",
+    "tags": "congrats celebration success proud achievement",
+    "volume": 2,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/69163967c4284d91bc947f8bbe391ddb.png",
+    "sha256": "01b41c5e10fe948986ae2e90490a0b27b2a86891881853f0e2867c1b681a5412"
+  },
+  {
+    "id": "birthday",
+    "title": "Happy Birthday!",
+    "character": "HUGS Bear",
+    "category": "Celebrations",
+    "tags": "birthday party celebration cake",
+    "volume": 2,
+    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/d689b679bfa8432aa9b897377711fa89.png",
+    "sha256": "a84062175565fa9006551db45462f9a7c1ff67d7a69fa65c7a0ccd6dea9d0864"
+  }
+]
