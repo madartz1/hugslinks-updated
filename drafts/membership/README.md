@@ -1,0 +1,19 @@
+# HUGSLinks: separate Original 333 and 3,333 Club Card eligibility
+
+This is an inactive implementation draft. No checkout, database, mail, existing account, or live entitlement is modified. The user requested no testing.
+
+| | Original 333 Founders | 3,333 Club Card |
+| --- | --- | --- |
+| Who qualifies | Only the verified original roster. No new purchase grants Founder status. | The first 3,333 unique verified My Cards accounts with a qualifying live paid digital HUGS Card and affirmative acceptance of the separate Club terms. |
+| Numbering | Preserve each original number and private card credential. | Independent 0001–3333 series; do not count the Founder roster against the Club cap. |
+| Rights | Retain existing Founder agreements and recognition. Additional Founder rights are reserved for this tier; do not promise specifics without approval. | Numbered Club Card and any separately published Club benefits; no Founder-only rights. |
+| Can a Founder join? | Founder status remains intact. | Yes, via the same qualifying purchase and opt-in as anyone else. Founder status alone does not get a Club slot. |
+
+**Exclusions:** free or fully discounted cards, merchandise-only orders, unallocated bundle value, gift-recipient emails as proof of buyer identity, test payments and no-payment admin sends, refunded or fraud-reversed payments, and repeat enrollments. A complimentary digital card bundled with merchandise is not a separately paid card.
+
+## Wiring and migration guardrails
+
+- Reuse the existing verified My Cards sign-in and server-verified Stripe checkout; bind new Club consent to the authenticated buyer, exact session, and Club terms version. An old VIP opt-in is not interchangeable. Confirm eligible card line and retained payment on trusted server records, never a browser request or generic checkout total.
+- Connect eligible results only to an atomic, Club-scoped allocator. Enforce one number per verified account, one issuance per payment session, and the 3,333 cap in the database, not the browser. Keep refund or fraud handling scoped to the Club purchase; a qualifying alternative can restore the same Club credential without touching Founder rights.
+- Map Founder status from the original source records, not from a number of 333 or lower, and do not infer it from the combined ledger's generic legacy marker. Keep token-only Founder credentials valid. Preserve post-cutover paid member records and numbers; review their transition and notice before changing visible entitlements or issuing any new Club credentials. Never silently relabel existing members or use the rollout to send duplicate emails.
+- Before activation, align the member hub, vault, My Cards badge and artwork, checkout terms, and confirmation email with the separate program identifiers. Keep inherited previews off production until reconciled. Founder-only benefits beyond existing agreements still need owner definition.
