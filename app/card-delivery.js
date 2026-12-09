@@ -88,7 +88,7 @@
    for(let i=0;i<blob.size;i+=CHUNK)hashes.push(await hash(await blob.slice(i,i+CHUNK).arrayBuffer()));
    files[slot]=blob;media[slot]={size:blob.size,type:blob.type,hashes};
   }
-  return {files,card:{version:1,language:snapshot.language,fields:snapshot.fields,media,musicEnabled:snapshot.musicEnabled,openingChime:snapshot.openingChime}};
+  return {files,card:{version:1,gifCard:snapshot.gifCard,language:snapshot.language,fields:snapshot.fields,media,musicEnabled:snapshot.musicEnabled,openingChime:snapshot.openingChime}};
  }
  get('prepareDelivery').onclick=async()=>{
   if(busy||!verified())return;if(processing){say('Wait for your uploads to finish.');return;}

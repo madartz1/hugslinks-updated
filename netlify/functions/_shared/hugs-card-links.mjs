@@ -35,7 +35,7 @@ export function validateCard(body) {
   media[slot]={type:m.type,size:m.size,parts,hashes:m.hashes};total+=m.size;
  }
  if(total>49*1024*1024)throw failure(400,'This card is too large.');
- return {version:1,language:input.language==='es'?'es':'en',fields,media,musicEnabled:input.musicEnabled!==false,openingChime:input.openingChime!==false};
+ return {version:1,...(input.gifCard===true&&media.inside?.type==="image/gif"?{gifCard:true}:{}),language:input.language==='es'?'es':'en',fields,media,musicEnabled:input.musicEnabled!==false,openingChime:input.openingChime!==false};
 }
 export function sessionFor(address,secret,now=Date.now()) { const data=Buffer.from(JSON.stringify({email:address,exp:now+86400000})).toString('base64url');return data+'.'+createHmac('sha256',secret).update(data).digest('hex'); }
 export function readSession(value,secret,now=Date.now()) {
@@ -168,7 +168,16 @@ export function makeHandler(deps) {
    }
    const bearer=req.headers.get('authorization')?.replace(/^Bearer /,'')||'';
    const id=url.searchParams.get('id');
-   if(action==='view'||action==='part')throw failure(401,'Sign in to claim this HUG.');
+   if(action==='view'||action==='part'){
+    if(!validID(id)||!validToken(bearer))throw failure(404,'Card not found.');
+    const shared=await store.get(id);
+    if(!shared||!equal(digest(bearer),shared.view_hash)||shared.state!=='ready')throw failure(404,'Card not found.');
+    if(!shared.card.gifCard)throw failure(401,'Sign in to claim this HUG.');
+    active(shared);
+    if(action==='view')return json(200,{card:shared.card});
+    const {slot,part}=partFor(shared,url);
+    return new Response(await storage.get(id,slot,part),{headers:{...headers,'Content-Type':'application/octet-stream'}});
+   }
    const owner=readSession(bearer,secret);if(!owner)throw failure(401,'Verify your email to continue.');
    if(action==='library-identity')return json(200,{email:owner});
    if(action==='contacts')return json(200,{contacts:await store.contacts(owner)});
@@ -250,7 +259,7 @@ export function makeHandler(deps) {
     if(row.state!=='ready')throw failure(409,'Finish uploading this card first.');
     if(row.email_state==='sent')return json(200,{accepted:true,alreadySent:true});
     if(!await store.claimMail(id))throw failure(409,'Your email is being prepared. Please check again shortly.');
-    try{const link=url.origin+'/app/view-card.html#'+id+'.'+b.viewToken;const provider=await deps.send(row.recipient_email,mailContent(row,link),'hugs-card-'+id);await store.mailDone(id,provider);return json(200,{accepted:true});}
+    try{const link=url.origin+'/app/view-card.html#'+id+'.'+b.viewToken;const content=mailContent(row,link);if(row.card.gifCard&&row.owner!==row.recipient_email)content.bcc=[row.owner];const provider=await deps.send(row.recipient_email,content,'hugs-card-'+id);await store.mailDone(id,provider);return json(200,{accepted:true});}
     catch(e){await store.mailFailed(id);throw e;}
    }
    throw failure(404,'Not found.');

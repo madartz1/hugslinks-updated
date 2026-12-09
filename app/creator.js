@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const fields=['occasion','to','from','title','theme','titleStyle','titlePosition','message','brief'];
 let media={cover:null,inside:null,video:null,audio:null};let processing=0;
-let lang='en';
+let lang='en',gifCard=false;
 const tr=(en,es)=>lang==='es'?es:en;
 const translations={'← Back to Cards App':'← Volver a la app de tarjetas','YOUR MEMORIES. YOUR MESSAGE. YOUR HUG.':'TUS RECUERDOS. TU MENSAJE. TU HUG.','Create something':'Crea algo','they can feel.':'que puedan sentir.','A photo on the cover. A memory inside. A message from you.':'Una foto en la portada. Un recuerdo adentro. Un mensaje tuyo.','Make a HUGS Card that opens like a little book.':'Crea una HUGS Card que se abre como un librito.','Make it yours':'Hazla tuya','Card studio':'Estudio de tarjetas','Set the mood':'Elige el estilo','Occasion':'Ocasión','Just because':'Porque sí','Love & anniversary':'Amor y aniversario','Birthday':'Cumpleaños','Encouragement':'Ánimo','Healing & support':'Sanación y apoyo','Thank you':'Gracias','Celebration':'Celebración','To':'Para','From':'De','Cover title':'Título de portada','Color palette':'Paleta de colores','Signature navy & gold':'Azul marino y dorado','Warm rose':'Rosa cálido','Calm sage':'Salvia serena','Evening violet':'Violeta nocturno','Add your memories':'Añade tus recuerdos','Images up to 8 MB each. Video up to 25 MB. JPG, PNG, WebP, GIF, MP4, or WebM.':'Imágenes de hasta 8 MB. Video de hasta 25 MB. JPG, PNG, WebP, GIF, MP4 o WebM.','Cover photo':'Foto de portada','Choose the first thing they see':'Elige lo primero que verán','Remove cover photo':'Quitar foto de portada','Inside photo':'Foto interior','A favorite moment together':'Un momento favorito juntos','Remove inside photo':'Quitar foto interior','Video inside the card':'Video dentro de la tarjeta','Tap the inside image to play your video':'Toca la imagen interior para reproducir el video','Remove video':'Quitar video','Use media you own or have permission to share. Files stay in this browser while you create.':'Usa contenido que te pertenezca o tengas permiso para compartir. Los archivos permanecen en este navegador.','Say it your way':'Exprésalo a tu manera','Your message':'Tu mensaje','Want a custom scene or an artist’s touch?':'¿Quieres una escena personalizada o el toque de un artista?','Describe your idea':'Describe tu idea','Save this as an artist brief. This version does not generate AI images or video.':'Guárdalo como guía para el artista. Esta versión no genera imágenes ni videos con IA.','Download artist brief':'Descargar guía del artista','Have a HUGSLinks artist finish my card →':'Pedir a un artista de HUGSLinks que termine mi tarjeta →','Save draft':'Guardar borrador','Restore draft':'Restaurar borrador','Your current draft saves automatically on this device. Export your card to keep a separate copy.':'Tu borrador se guarda automáticamente en este dispositivo. Exporta la tarjeta para conservar otra copia.','Start a new card':'Crear otra tarjeta','Your HUG, in motion':'Tu HUG en movimiento','Live preview':'Vista previa','Tap to open your HUG ↗':'Toca para abrir tu HUG ↗','Close card':'Cerrar tarjeta','Open the cover. Tap your memory.':'Abre la portada. Toca tu recuerdo.','READY TO GIVE A HUG?':'¿LISTO PARA DAR UN HUG?','Keep it. Send it. Make their day.':'Guárdala. Envíala. Alégrales el día.','Download a complete card with your media included. Send the HTML file as an attachment; your recipient can save it and open it in a web browser.':'Descarga una tarjeta completa con tus archivos. Envía el archivo HTML como adjunto para que la persona pueda guardarlo y abrirlo en un navegador.','Download finished card ↓':'Descargar tarjeta terminada ↓','No checkout or hosted sharing link is connected yet. Mobile file viewers may require opening the saved file in a browser.':'Aún no hay pago ni enlace compartido alojado. En el teléfono puede ser necesario abrir el archivo guardado en un navegador.','Your preview updates as you create.':'La vista previa se actualiza mientras creas.','Give a HUG. Get a HUG.':'Da un HUG. Recibe un HUG.'};
 const placeholders={'Someone special':'Alguien especial','Your name':'Tu nombre','For example: turn our anniversary photo into a warm illustrated cover, with our dance video inside.':'Por ejemplo: convierte nuestra foto de aniversario en una portada ilustrada y cálida, con nuestro video de baile adentro.'};
@@ -22,8 +22,8 @@ function translateDefaults(){const title=$('title'),message=$('message');if(lang
 function translatePage(){document.documentElement.lang=lang;document.querySelectorAll('body *').forEach(el=>{for(const node of el.childNodes){if(node.nodeType!==Node.TEXT_NODE||!node.nodeValue.trim())continue;if(!originals.has(node))originals.set(node,node.nodeValue);const original=originals.get(node),key=original.trim(),value=lang==='es'?(translations[key]||key):key;node.nodeValue=original.replace(key,value);}for(const attr of ['placeholder','aria-label']){if(!el.hasAttribute?.(attr))continue;const data='original'+attr.replace('-','');if(!el.dataset[data])el.dataset[data]=el.getAttribute(attr);const original=el.dataset[data];el.setAttribute(attr,lang==='es'?(placeholders[original]||translations[original]||original):original);}});$('language').value=lang;document.title=tr('Create Your HUGS Card · HUGSLinks','Crea tu HUGS Card · HUGSLinks');render();}
 const statusTranslations={'Draft saved on this device, including your media.':'Borrador guardado en este dispositivo, incluidos tus archivos.','Your saved draft is restored.':'Tu borrador guardado fue restaurado.','No saved draft on this device yet.':'Todavía no hay un borrador guardado en este dispositivo.','Ready for a new HUG.':'Listo para crear un nuevo HUG.','Draft saved automatically.':'Borrador guardado automáticamente.','Your saved draft was restored automatically.':'Tu borrador se restauró automáticamente.','Artist brief downloaded. Attach your media separately when sharing the brief.':'Guía del artista descargada. Adjunta tus archivos por separado al compartirla.','Finished card downloaded. Send the HTML file as an attachment. Your artist brief is not included.':'Tarjeta terminada descargada. Envía el archivo HTML como adjunto. La guía del artista no está incluida.'};
 const tell=text=>{$('status').textContent=lang==='es'?(statusTranslations[text]||text):text;};
-function state(){return {version:1,language:lang,editedText:Object.fromEntries(['title','message'].map(id=>[id,Boolean($(id).dataset.edited)])),fields:Object.fromEntries(fields.map(id=>[id,$(id).value])),media:structuredClone(media),openingChime:$('openingChime').checked,musicEnabled:$('musicEnabled').checked};}
-function apply(s){if(s.version!==1||!s.fields||!s.media)throw Error('Unsupported draft.');lang=s.language==='es'?'es':'en';for(const id of ['title','message']){
+function state(){return {version:1,gifCard,language:lang,editedText:Object.fromEntries(['title','message'].map(id=>[id,Boolean($(id).dataset.edited)])),fields:Object.fromEntries(fields.map(id=>[id,$(id).value])),media:structuredClone(media),openingChime:$('openingChime').checked,musicEnabled:$('musicEnabled').checked};}
+function apply(s){if(s.version!==1||!s.fields||!s.media)throw Error('Unsupported draft.');gifCard=s.gifCard===true;lang=s.language==='es'?'es':'en';for(const id of ['title','message']){
  const field=$(id);
  if(s.editedText?.[id]!==false)field.dataset.edited='true';
  else delete field.dataset.edited;
@@ -45,7 +45,7 @@ async function saveAutomatically(){if(processing)return;try{await draft('put',st
 function scheduleAutoSave(){clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(saveAutomatically,700);}
 $('save').onclick=async()=>{try{await draft('put',state());tell('Draft saved on this device, including your media.');}catch(e){tell(e.message);}};
 $('load').onclick=async()=>{try{const s=await draft('get');if(!s){tell('No saved draft on this device yet.');return;}apply(s);envelope.reset();opened(false);tell('Your saved draft is restored.');}catch(e){tell(e.message);}};
-$('reset').onclick=()=>{if(!confirm(tr('Start a new card? Download or save your current work first. Your saved draft will remain available.','¿Crear una tarjeta nueva? Descarga o guarda tu trabajo actual primero. El borrador guardado seguirá disponible.')))return;$('editor').reset();lang='en';for(const id of ['title','message'])delete $(id).dataset.edited;media={cover:null,inside:null,video:null,audio:null};stopMusic();musicButton.hidden=true;['cover','inside','video','audio'].forEach(id=>$(id+'Name').textContent=tr('No file selected','Ningún archivo seleccionado'));envelope.reset();opened(false);translatePage();tell('Ready for a new HUG.');scheduleAutoSave();};
+$('reset').onclick=()=>{if(!confirm(tr('Start a new card? Download or save your current work first. Your saved draft will remain available.','¿Crear una tarjeta nueva? Descarga o guarda tu trabajo actual primero. El borrador guardado seguirá disponible.')))return;$('editor').reset();gifCard=false;lang='en';for(const id of ['title','message'])delete $(id).dataset.edited;media={cover:null,inside:null,video:null,audio:null};stopMusic();musicButton.hidden=true;['cover','inside','video','audio'].forEach(id=>$(id+'Name').textContent=tr('No file selected','Ningún archivo seleccionado'));envelope.reset();opened(false);translatePage();tell('Ready for a new HUG.');scheduleAutoSave();};
 function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 $('briefDownload').onclick=()=>{const s=state();const text=['HUGSLinks Custom Card — Artist Brief','Occasion: '+s.fields.occasion,'To: '+s.fields.to,'From: '+s.fields.from,'Cover: '+s.fields.title,'Palette: '+s.fields.theme,'','Message:',s.fields.message,'','Creative direction:',s.fields.brief||'No creative direction provided.','','Media to provide separately:',...Object.entries(media).map(([k,v])=>k+': '+(v?.name||'None')),'','This is a brief, not an order or an AI render.'].join('\n');download(new Blob([text],{type:'text/plain;charset=utf-8'}),'HUGSLinks-Artist-Brief.txt');tell('Artist brief downloaded. Attach your media separately when sharing the brief.');};
 $('artistRequest').addEventListener('click',()=>{try{sessionStorage.setItem('hugslinks-artist-brief',JSON.stringify({version:1,recipient:$('to').value,sender:$('from').value,occasion:$('occasion').value,title:$('title').value,message:$('message').value,brief:$('brief').value,media:Object.fromEntries(Object.entries(media).map(([key,value])=>[key,value?.name||'']))}));}catch{}});
@@ -63,6 +63,43 @@ $('language').onchange=()=>{
 for(const id of ['title','message'])$(id).addEventListener('input',()=>{$(id).dataset.edited='true';});
 $('download').onclick=async()=>{if(processing){tell('Wait for your media to finish loading.');return;}$('download').disabled=true;try{const s=state();delete s.fields.brief;const html=await cardHTML(s);download(new Blob([html],{type:'text/html;charset=utf-8'}),'Your-HUGS-Card.html');tell('Finished card downloaded. Send the HTML file as an attachment. Your artist brief is not included.');}catch(e){tell(e.message);}finally{$('download').disabled=false;}};
 translateDefaults();render();translatePage();
-draft('get').then(saved=>{if(saved){apply(saved);opened(false);tell('Your saved draft was restored automatically.');}}).catch(()=>{});
+const companionCards = new Map([
+ ['grand-rising', {title:'Grand Rising', occasion:'Encouragement', message:'May the first light find you rested and the rest of the day give you room to grow. I’m sending a hug to start it with you.'}],
+ ['cozy-coffee-hug', {title:'Cozy Coffee Hug', occasion:'Just because', message:'If I were there, I’d pour you a cup and pull up a chair. Take a warm sip and know I’m thinking of you.'}]
+]);
+
+async function loadCompanionCard(id, card){
+ const load = async (path, slot, filename) => {
+  const response = await fetch(path);
+  if(!response.ok) throw Error('Card artwork could not load. Refresh to try again.');
+  return readMedia(new File([await response.blob()],filename),slot);
+ };
+ processing++;
+ $('editor').inert=true;
+ tell('Loading your GIF card…');
+ try {
+  const [cover,inside] = await Promise.all([
+   load('/assets/gif-cards/'+id+'.webp','cover',card.title+' cover.webp'),
+   load('/assets/hugs-gifs/'+id+'.gif','inside',card.title+'.gif')
+  ]);
+  const snapshot=state();
+  Object.assign(snapshot.fields,card);
+  snapshot.gifCard=true;
+  snapshot.media={...snapshot.media,cover,inside};
+  snapshot.editedText={title:true,message:true};
+  apply(snapshot);
+  tell('Your GIF card is ready to personalize and send.');
+ } catch(error) {
+  tell(error.message);
+ } finally {
+  processing--;
+  $('editor').inert=false;
+ }
+}
+
+const companionId=new URLSearchParams(location.search).get('gif');
+const companionCard=companionCards.get(companionId);
+if(companionCard)loadCompanionCard(companionId,companionCard);
+else draft('get').then(saved=>{if(saved){apply(saved);opened(false);tell('Your saved draft was restored automatically.');}}).catch(()=>{});
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{});
