@@ -6,15 +6,14 @@ REVOKE ALL ON SCHEMA hugs_first_purchase FROM PUBLIC;
 CREATE TABLE IF NOT EXISTS hugs_first_purchase.sequence_control (
   singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
   reconciled_at timestamptz,
-  last_number integer CHECK (last_number IN (3333, 3666)),
-  next_number integer NOT NULL DEFAULT 1 CHECK (next_number BETWEEN 1 AND 3667),
+  next_number integer NOT NULL DEFAULT 1 CHECK (next_number BETWEEN 1 AND 3334),
   latest_paid_at timestamptz,
   latest_order_key text
 );
 INSERT INTO hugs_first_purchase.sequence_control(singleton) VALUES (true) ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS hugs_first_purchase.cards (
-  number integer PRIMARY KEY CHECK (number BETWEEN 1 AND 3666),
+  number integer PRIMARY KEY CHECK (number BETWEEN 1 AND 3333),
   buyer_key text NOT NULL UNIQUE CHECK (buyer_key ~ '^[0-9a-f]{64}$'),
   tier text GENERATED ALWAYS AS
     (CASE WHEN number <= 333 THEN 'founding-member' ELSE 'club-member' END) STORED,
@@ -48,7 +47,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid verified purchase';
   END IF;
   SELECT * INTO gate FROM hugs_first_purchase.sequence_control WHERE singleton FOR UPDATE;
-  IF gate.reconciled_at IS NULL OR gate.last_number IS NULL THEN
+  IF gate.reconciled_at IS NULL THEN
     RETURN QUERY SELECT 'closed_pending_reconciliation'::text, NULL::integer;
     RETURN;
   END IF;
@@ -66,7 +65,7 @@ BEGIN
     RETURN;
   END IF;
   SELECT c.number INTO assigned FROM hugs_first_purchase.cards c WHERE c.buyer_key=p_buyer_key;
-  IF NOT FOUND AND gate.next_number<=gate.last_number THEN
+  IF NOT FOUND AND gate.next_number<=3333 THEN
     assigned:=gate.next_number;
     INSERT INTO hugs_first_purchase.cards(number,buyer_key) VALUES (assigned,p_buyer_key);
     UPDATE hugs_first_purchase.sequence_control SET next_number=next_number+1 WHERE singleton;
