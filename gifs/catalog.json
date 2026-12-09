@@ -50,14 +50,25 @@
     "sha256": "58dadf743e1fa7503c2c729b6de83449b17f727c3deccb7f186dd47367ca7b21"
   },
   {
-    "id": "good-morning",
-    "title": "Good Morning",
+    "id": "grand-rising",
+    "title": "Grand Rising",
     "character": "HUGS Bear",
     "category": "Daily greetings",
-    "tags": "morning sunrise hello coffee",
+    "tags": "grand rising good morning morning hug sunrise positive vibes sending hugs",
     "volume": 2,
-    "source": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/2b315f1bf3ca411c81fea39f3de4ecec.png",
-    "sha256": "c2a19d39da328d6c5f64fd1f9049843868196cda21765536a4a286a57222200c"
+    "sha256": "5c29f9167b59f1e729218b6ce56d4b44adb7973b799b980eb53ed2c8305b4b81",
+    "aliases": [
+      "good-morning"
+    ]
+  },
+  {
+    "id": "cozy-coffee-hug",
+    "title": "Cozy Coffee Hug",
+    "character": "HUGS Bear",
+    "category": "Daily greetings",
+    "tags": "coffee cozy morning cup mug hugs blue hearts good morning warmth",
+    "volume": 2,
+    "sha256": "0837a9518933214640a8725830bb4dfac23ada45ebf89e0cec900205eed2b492"
   },
   {
     "id": "good-night",
