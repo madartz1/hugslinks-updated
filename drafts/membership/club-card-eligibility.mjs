@@ -1,7 +1,7 @@
 /**
  * Inactive draft. Not imported by checkout, webhooks, My Cards, or email.
  * All arguments must come from server-side verification, never a browser body.
- * This module decides eligibility only; it does not issue membership.
+ * These rules do not issue membership or change order records.
  */
 export const CLUB_CARD = Object.freeze({
   id: "club-card-3333",
@@ -19,6 +19,18 @@ export const ORIGINAL_FOUNDERS = Object.freeze({
 const accountKey = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const liveCheckout = value => typeof value === "string" && /^cs_live_[A-Za-z0-9]{1,250}$/.test(value);
 const positiveCents = value => Number.isSafeInteger(value) && value > 0 && value <= 2147483647;
+
+/**
+ * Test artifacts may exist in a separate owner audit area but never in the
+ * member's paid order records. Requires positively verified Stripe live
+ * provenance and an explicit non-admin-test classification. Order retrieval
+ * must separately authenticate the account or existing private order claim.
+ * Refunds do not erase real purchases from order history.
+ */
+export function isMemberPurchaseOrder(order) {
+  return order?.liveMode === true && order.ownerTest === false &&
+    liveCheckout(order.checkoutSessionId);
+}
 
 /**
  * founderRecord must be resolved from verified original Founder records or a
@@ -47,7 +59,7 @@ export function clubCardEligibility({ verifiedPurchase: p, recordedConsent: c } 
   if (!p || p.productClass !== "digital-hugs-card") {
     return ineligible("not_a_qualifying_digital_card");
   }
-  if (p.liveMode !== true || p.ownerTest !== false || !liveCheckout(p.checkoutSessionId) ||
+  if (!isMemberPurchaseOrder(p) ||
       p.paymentStatus !== "paid" || p.paymentRetained !== true ||
       p.currency !== "usd" || !positiveCents(p.paidCardCents)) {
     return ineligible("not_a_verified_live_paid_card");
