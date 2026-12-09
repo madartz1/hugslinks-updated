@@ -1070,16 +1070,18 @@
     <section class="admin-section" id="birthdaySendSection">
       <div class="record-card">
         <h3>Test Card Delivery</h3>
-        <p>Choose a test inbox, then pick and personalize a card in Ready to Send.</p>
+        <p>Pick a card and send two test emails without checkout: a private card link to the recipient and a separate confirmation to the sender. Use test inboxes you control. Accepted for sending does not mean the email reached the inbox.</p>
         <form id="launchCardTest">
           <div class="field"><label for="ownerCardTestEmail">Test recipient email</label><input id="ownerCardTestEmail" type="email" maxlength="254" value="hugslinkscards@gmail.com" required></div>
           <div class="field"><label for="ownerCardTestSenderEmail">Sender confirmation email (optional)</label><input id="ownerCardTestSenderEmail" type="email" maxlength="254"></div>
           <button class="primary-button" type="submit">Open Ready to Send in test mode</button>
           <p id="ownerCardTestStatus" role="status"></p>
+          <button class="secondary-button" type="button" id="ownerCardTestLoad">Load testable cards</button>
+          <div class="field"><label for="ownerCardTestPick">Card for this test</label><select id="ownerCardTestPick"><option value="birthday:18">Signature Animated Birthday &amp; Christmas HUG</option></select></div>
           <div class="field"><label for="signatureTestRecipient">Recipient name (optional)</label><input id="signatureTestRecipient" maxlength="80"></div>
           <div class="field"><label for="signatureTestSender">Sender name</label><input id="signatureTestSender" maxlength="80" value="HUGSLinks"></div>
           <div class="field"><label for="signatureTestNote">Personal message (optional)</label><textarea id="signatureTestNote" maxlength="600"></textarea></div>
-          <button class="primary-button" type="button" id="signatureTestSend">Test Signature Animated Card — No Payment</button>
+          <button class="primary-button" type="button" id="signatureTestSend">Send selected card test without payment</button>
           <p id="signatureTestStatus" role="status"></p>
           <a id="signatureTestLink" hidden target="_blank" rel="noopener">Open delivered card</a>
           <button class="secondary-button" type="button" id="signatureTestShare" hidden>Share card link by phone</button>
@@ -4760,12 +4762,38 @@ g("launchCardTest").addEventListener("submit", async event => {
   }
 });
 
+g("ownerCardTestLoad").addEventListener("click", async () => {
+  const button = g("ownerCardTestLoad"), status = g("ownerCardTestStatus"), picker = g("ownerCardTestPick");
+  button.disabled = true; status.textContent = "Loading the test catalog…";
+  try {
+    const data = await adminFetch("/.netlify/functions/admin-send-birthday-hug?catalog=1", {method:"POST",body:"{}"});
+    if (!Array.isArray(data.collections) || !data.collections.some(item=>item.cards?.length)) throw new Error("No test cards found.");
+    const previous = picker.value, groups = document.createDocumentFragment();
+    for (const entry of data.collections) {
+      const group = document.createElement("optgroup"); group.label = entry.title;
+      for (const card of entry.cards) {
+        const option = document.createElement("option");
+        option.value = entry.id + ":" + card.index;
+        option.textContent = card.title + (card.animated ? " (animated)" : "");
+        group.append(option);
+      }
+      groups.append(group);
+    }
+    picker.replaceChildren(groups);
+    picker.value = previous;
+    if (!picker.value) picker.selectedIndex = 0;
+    status.textContent = "Choose a card. Each send tests both email roles.";
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
 let signatureTestId, signatureTestFingerprint;
 g("signatureTestSend").addEventListener("click", async () => {
   const button = g("signatureTestSend"), status = g("signatureTestStatus"), link = g("signatureTestLink"), share = g("signatureTestShare");
   const email = g("ownerCardTestEmail"), senderEmail = g("ownerCardTestSenderEmail");
   if (!email.reportValidity() || !senderEmail.reportValidity()) return;
-  const payload = {email:email.value.trim(),collection:"birthday",card:18,color:"navy",recipient:g("signatureTestRecipient").value,sender:g("signatureTestSender").value,message:g("signatureTestNote").value};
+  const [collection, index] = g("ownerCardTestPick").value.split(":");
+  if (!collection || !/^\d+$/.test(index)) { status.textContent = "Choose a test card."; return; }
+  const payload = {email:email.value.trim(),collection,card:Number(index),color:"navy",recipient:g("signatureTestRecipient").value,sender:g("signatureTestSender").value,message:g("signatureTestNote").value};
   const fingerprint = JSON.stringify([payload,senderEmail.value]);
   if (fingerprint !== signatureTestFingerprint) { signatureTestFingerprint=fingerprint; signatureTestId=crypto.randomUUID(); }
   button.disabled=true; link.hidden=true; share.hidden=true; status.textContent="Sending both test emails — no payment…";
@@ -4773,7 +4801,7 @@ g("signatureTestSend").addEventListener("click", async () => {
     const {token}=await adminFetch("/.netlify/functions/admin-send-birthday-hug?grant=1",{method:"POST",body:JSON.stringify({email:payload.email,senderEmail:senderEmail.value})});
     const response=await fetch("/.netlify/functions/admin-send-birthday-hug",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({...payload,id:signatureTestId}),cache:"no-store"});
     const result=await response.json();
-    if(!response.ok||!result.ok||!result.link)throw new Error(result.error||"Delivery not confirmed.");
+    if(!response.ok||!result.ok||!result.link||result.delivery?.recipient!=="accepted"||result.delivery?.sender!=="accepted")throw new Error(result.error||"The email service did not confirm both submissions.");
     const url=new URL(result.link,location.origin);
     if(url.origin!==location.origin)throw new Error("Unexpected delivery link.");
     link.href=url.href; link.hidden=false; share.hidden=false;
