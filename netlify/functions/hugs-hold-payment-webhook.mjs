@@ -1,3 +1,4 @@
+import {makeComfortPaymentHandoff,comfortPaymentRepository} from './_shared/hugs-hold-payment-handoff.mjs';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 
 const site='87e6d732-ba69-413e-a912-35550c6e5106';
@@ -35,9 +36,22 @@ function verify(header,bytes,secret,current){
  return valid;
 }
 
-// Verified receipt only. This deployed handler has no payment, database,
-// supplier or email dependency. It deliberately acknowledges and discards.
-export function makeStandbyWebhook({env=process.env,now=Date.now}={}){
+// Unless explicitly armed, verified callbacks are only acknowledged. Even when
+// armed the notification handler can only write one payment receipt and outbox jobs.
+const tag='hugs-hold-comfort-live-v1';
+async function makeLiveReceiver(env){
+ const config=JSON.parse(env.HUGS_HOLD_PILOT_CONFIG??'null');
+ const pilotKey=config?.pilotKey,key=env.HUGS_HOLD_STRIPE_LIVE_KEY,
+   bindingKey=env.HUGS_HOLD_CHECKOUT_SECRET,db=env.HUGS_HOLD_DATABASE_URL;
+ if(!/^[0-9a-f]{64}$/.test(pilotKey??'')||
+    !/^[0-9a-f]{64}$/.test(bindingKey??'')||
+    !/^rk_live_[A-Za-z0-9]+$/.test(key??'')||!/^postgres(?:ql)?:\/\//.test(db??''))throw Error('missing_config');
+ const [{default:Stripe},{neon}]=await Promise.all([import('stripe'),import('@neondatabase/serverless')]);
+ const stripe=new Stripe(key,{apiVersion:'2026-11-18.endive',timeout:6500,maxNetworkRetries:0});
+ const apply=makeComfortPaymentHandoff({...comfortPaymentRepository(neon(db),{pilotKey}),bindingKey,requireBinding:true});
+ return event=>apply(event,stripe);
+}
+export function makeStandbyWebhook({env=process.env,now=Date.now,liveReceiver=makeLiveReceiver}={}){
  return async(req,ctx)=>{
   if(ctx?.site?.id!==site||ctx?.deploy?.context!=='production'||new URL(req.url).origin!==origin)
    return reply(404,{error:'unavailable'});
@@ -48,10 +62,23 @@ export function makeStandbyWebhook({env=process.env,now=Date.now}={}){
   if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')??''))return reply(415,{error:'json_required'});
   const header=req.headers.get('stripe-signature');
   if(!header)return reply(400,{error:'signature_required'});
+  let data;
   try{
-   if(!verify(header,await raw(req),secret,now()))return reply(400,{error:'invalid_signature'});
-   return reply(200,{received:true,mode:'standby',dispatched:false});
+   data=await raw(req);
+   if(!verify(header,data,secret,now()))return reply(400,{error:'invalid_signature'});
   }catch{return reply(400,{error:'invalid_payload'});}
+  if(env.HUGS_HOLD_PAYMENT_HANDOFF_ENABLED!=='true')return reply(200,{received:true,mode:'standby',dispatched:false});
+  let event;
+  try{event=JSON.parse(data.toString('utf8'));}catch{return reply(400,{error:'invalid_payload'});}
+  if(event?.object!=='event'||event.livemode!==true||event.type!=='checkout.session.completed'||
+     event.data?.object?.metadata?.integration!==tag)return reply(200,{received:true,mode:'ignored',dispatched:false});
+  try{
+   const receive=await liveReceiver(env);
+   const outcome=await receive(event);
+   if(!['recorded','already_recorded','awaiting_payment','ignored'].includes(outcome))
+    return reply(503,{error:'payment_reconciliation_required'});
+   return reply(200,{received:true,mode:'payment_handoff',dispatched:false});
+  }catch{return reply(503,{error:'payment_handoff_unavailable'});}
  };
 }
 export default makeStandbyWebhook();
