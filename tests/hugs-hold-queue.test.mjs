@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {makeComfortQueueRunner,comfortQueue} from '../netlify/functions/_shared/hugs-hold-queue.mjs';
+import {makeComfortTrackingWorker} from '../netlify/functions/_shared/hugs-hold-tracking-worker.mjs';
+import {normalizeHoldShipments,printfulHoldExternalId} from '../netlify/functions/_shared/hugs-hold-printful.mjs';
 
 test('the runner will not even query or touch the live queue unless explicitly armed',async()=>{
  const run=makeComfortQueueRunner({queue:{mode:'live',claim:()=>assert.fail(),flagExpired:()=>assert.fail()}});
@@ -27,7 +29,7 @@ test('PostgreSQL: a paid test order drains once, ambiguous leases hold, and carr
     await pg.exec(await readFile(new URL('../database/'+file,import.meta.url),'utf8'));
   const sql=async(strings,...params)=>(await pg.query(strings.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),params)).rows;
   const testOrder='555e00af-8c92-4790-954d-c1c8ea913d32', liveFixture='432588f9-4def-465c-893b-04927198abae';
-  const ext='HH'+'a'.repeat(30);
+  const ext=printfulHoldExternalId(liveFixture);
   async function seed(id,mode,state,sid,provider){
    await sql`INSERT INTO hugs_hold.orders(id,account_digest,mode,sku,state,merchandise_cents,quote_reference,
       quote_expires_at,shipping_cents,supplier_cost_cents,supplier_shipping_cents,stripe_session_id,tax_cents,paid_at,supplier_external_id)
@@ -61,9 +63,14 @@ test('PostgreSQL: a paid test order drains once, ambiguous leases hold, and carr
   assert.equal(await q.recordTracking(liveFixture,ext,[shipping]),0);
   assert.equal(await liveQ.recordTracking(liveFixture,'HH'+'b'.repeat(30),[shipping]),0);
   assert.equal(await liveQ.recordTracking(liveFixture,ext,[{...shipping,tracking_url:'https://example.invalid/xyz'}]),0);
-  assert.equal(await liveQ.recordTracking(liveFixture,ext,[shipping]),1);
-  assert.equal(await liveQ.recordTracking(liveFixture,ext,[shipping]),0);
-  assert.equal(await liveQ.recordTracking(liveFixture,ext,[{...shipping,id:48,tracking_number:'TRACK-002'}]),1);
+  let shipments=normalizeHoldShipments([shipping]);
+  const sync=makeComfortTrackingWorker({enabled:true,queue:liveQ,
+   loadOrder:async()=>({id:liveFixture,mode:'live',sku:'comfort',state:'in_fulfillment',supplierExternalId:ext}),
+   adapter:{tracking:async()=>({id:501,externalId:ext,status:'partial',shipments})}});
+  assert.deepEqual(await sync(liveFixture),{state:'checked',shipmentsAdded:1});
+  assert.deepEqual(await sync(liveFixture),{state:'checked',shipmentsAdded:0});
+  shipments=normalizeHoldShipments([shipping,{...shipping,id:48,tracking_number:'TRACK-002'}]);
+  assert.deepEqual(await sync(liveFixture),{state:'checked',shipmentsAdded:1});
   const [tracked]=await sql`SELECT state,(SELECT count(*)::int FROM hugs_hold.shipments WHERE order_id = ${liveFixture}) AS n,
     (SELECT count(*)::int FROM hugs_hold.outbox WHERE order_id = ${liveFixture} AND kind='shipping_confirmation') AS notices
      FROM hugs_hold.orders WHERE id = ${liveFixture}`;
