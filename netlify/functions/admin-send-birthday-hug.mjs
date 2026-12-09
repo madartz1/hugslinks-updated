@@ -140,7 +140,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
     if (url.origin !== origin || !allowedOrigin(requestOrigin)) {
       return respond(403, { error: "Send from a HUGSLinks card page." });
     }
-    if (requestingCatalog) return respond(200, { collections: collections.map(({id,title,cards}) => ({
+    if (requestingCatalog) return respond(200, { ok: true, collections: collections.map(({id,title,cards}) => ({
       id, title, cards: cards.flatMap((card,index) => card?.title && card.cover ?
         [{ index, title: card.title, animated: Boolean(card.video) }] : [])
     })) });
