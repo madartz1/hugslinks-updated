@@ -110,7 +110,8 @@ export function makeComfortOwnerCheckout({config,identify,readQuote,verifyCard=a
    body=await read(req);
   }catch{return resp(400,{error:'invalid_request'});}
   const recipient=comfortAddress(body?.shipping);
-  if(!recipient||body?.acceptedQuoteAndTerms!==true||!cents(body?.approvedShippingCents))
+  if(!recipient||body?.acceptedQuoteAndTerms!==true||!cents(body?.approvedShippingCents)||
+    !email(body?.cardRecipientEmail)||body.cardRecipientEmail.toLowerCase()!==config.recipient.toLowerCase())
    return resp(400,{error:'invalid_checkout_details'});
   const id=randomUUID();
   try{

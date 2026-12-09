@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#08243f"><title>Comfort HUG · No-payment walkthrough</title><link rel="stylesheet" href="/assets/hugs-hold.css"><style>
-main.frame{max-width:44rem;padding-block:2rem 3rem} h1{margin-bottom:.5rem} .steps{padding-left:1.35rem}.steps li{padding:.45rem 0} summary{cursor:pointer;font-weight:700;padding:.6rem 0;min-height:44px} .sample{white-space:pre-line;margin-left:1rem} [hidden]{display:none!important}
+main.frame{max-width:44rem;padding-block:2rem 3rem} h1{margin-bottom:.5rem} .steps{padding-left:1.35rem}.steps li{padding:.45rem 0} summary{cursor:pointer;font-weight:700;padding:.6rem 0;min-height:44px} .sample{white-space:pre-line;margin-left:1rem} .delivery{border:1px solid #7594ad;border-radius:12px;padding:1rem;margin:1rem 0}.delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.delivery label{display:grid;gap:.25rem}.delivery label.full{grid-column:1/-1}.delivery input{font:inherit;color:inherit;background:#0b2b49;border:1px solid #8db4d5;border-radius:8px;padding:.55rem;min-width:0;min-height:44px}@media(max-width:480px){.delivery-grid{grid-template-columns:1fr}} [hidden]{display:none!important}
 </style></head><body>
 <header class="header"><div class="frame line"><a class="brand" href="/hugs-you-can-hold"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="44" height="44" alt="">HUGSLinks</a></div></header>
 <main class="frame" id="main">
@@ -10,10 +10,22 @@ main.frame{max-width:44rem;padding-block:2rem 3rem} h1{margin-bottom:.5rem} .ste
 <section aria-labelledby="walk-title" id="walkthrough" hidden>
 <h2 id="walk-title">From checkout to delivery</h2>
 <p>The planned bundle price is <strong>$39.99</strong>. The amount paid in this walkthrough is <strong>$0.00</strong>. No tax or shipping charge is calculated.</p>
+<fieldset class="delivery" id="sample-delivery" aria-describedby="sample-delivery-note">
+<legend>Where should the HUG go?</legend><p id="sample-delivery-note">Sample details only. They stay on this page and are never submitted.</p>
+<div class="delivery-grid">
+<label class="full">Name on the package<input id="delivery-name" type="text" maxlength="100" value="Sample Recipient" autocomplete="off"></label>
+<label class="full">Street address<input id="delivery-address1" type="text" maxlength="100" value="100 Example Street" autocomplete="off"></label>
+<label class="full">Apartment or unit (optional)<input id="delivery-address2" type="text" maxlength="100" autocomplete="off"></label>
+<label>City<input id="delivery-city" type="text" maxlength="100" value="New York" autocomplete="off"></label>
+<label>State (two letters)<input id="delivery-state" type="text" maxlength="2" value="NY" autocapitalize="characters" autocomplete="off"></label>
+<label>ZIP code<input id="delivery-zip" type="text" inputmode="numeric" maxlength="10" value="10001" autocomplete="off"></label>
+<label>Country<input type="text" value="United States" readonly></label>
+<label class="full">Email for the animated card<input id="delivery-email" type="email" maxlength="254" value="recipient@example.com" autocomplete="off"></label>
+</div></fieldset>
 <button type="button" class="action primary" id="walk-start">Show the no-payment walkthrough</button>
 <p id="walk-status" class="status" role="status" aria-live="polite"></p>
 <div id="walk-result" hidden>
-<ol class="steps" id="walk-steps"></ol>
+<p id="walk-address" class="sample"></p><p id="walk-card-address" class="sample"></p><ol class="steps" id="walk-steps"></ol>
 <details><summary>Preview the buyer’s receipt</summary><p class="sample" id="walk-receipt"></p></details>
 <details><summary>Preview the recipient’s card email</summary><p class="sample" id="walk-card-note"></p><p><a class="action" href="/app/winter-hug.html">Open the sample animated card</a></p></details>
 <details><summary>Preview the shipping notices</summary><p class="sample" id="walk-shipping"></p></details>

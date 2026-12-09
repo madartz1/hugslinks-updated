@@ -12,7 +12,7 @@ const ctx={site:{id:comfortSite},deploy:{context:'production'}};
 const cfg={enable:true,secret:'1'.repeat(64),owner:'owner@example.test',recipient:'recipient@example.test',
  merchandisePrice:'price_example',pilotKey:'2'.repeat(64),marginApproved:true,maxShipping:1400,minimumContribution:100,
  feeReserve:200,extraReserve:100,accountReady:true,taxReady:true};
-const orderData={shipping:address,acceptedQuoteAndTerms:true,approvedShippingCents:1358};
+const orderData={shipping:address,acceptedQuoteAndTerms:true,approvedShippingCents:1358,cardRecipientEmail:cfg.recipient};
 const request=(body=orderData,origin='https://hugslinks.com')=>new Request('https://hugslinks.com/.netlify/functions/hugs-hold-owner-checkout',
  {method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
 const fail=async()=>assert.fail('unauthorized provider or ledger effect');
@@ -113,4 +113,10 @@ test('isolated database connects one reserved checkout to one verified paid orde
   assert.equal(cardJob.recipientEmail,cfg.recipient);
   assert.equal(cardJob.privateCardUrl,'https://hugslinks.com/app/view-card.html#'+'a'.repeat(32)+'.'+'b'.repeat(64));
  }finally{await pg.close();}
+});
+
+test('an owner cannot substitute an unapproved card recipient at checkout',async()=>{
+ const f=fixture({repo:{reserve:fail}});
+ assert.equal((await f.run(request({...orderData,cardRecipientEmail:'other@example.com'}),ctx)).status,400);
+ assert.equal(f.calls(),0);
 });
