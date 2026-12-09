@@ -51,6 +51,7 @@
   return result;
  }
  const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving","gen-z-holiday-hugs"];
+ const ownerTestViewer=c=>c==="anytime-hugs"||c==="all-infinity"?c:"birthday-hugs";
  const traditionalPage=c=>({christmas:"christmas-2026",thanksgiving:"thanksgiving-2026"}[c]||c);
  async function traditionalRequest(collection,token){
   if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
@@ -193,7 +194,7 @@
    const actions=document.createElement('div');actions.className='card-actions';
    if(ready){
     const open=document.createElement('a');open.className='button navy';
-    open.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
+    open.href=card.complimentary?"/app/"+ownerTestViewer(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
     open.textContent=t('View card','Ver tarjeta');actions.append(open);
     const again=document.createElement('a');again.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
     again.textContent=card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
