@@ -3,6 +3,7 @@
  * Every claim below must be derived from authenticated server-side records.
  */
 export const FOUNDER_LIMIT = 333;
+export const MEMBERSHIP_LIMIT = 3333;
 export const FOUNDER_CARD = "founding-member";
 export const CLUB_CARD = "club-member";
 const isKey = v => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
@@ -39,20 +40,19 @@ export function firstPurchaseEligibility({ order, verifiedBuyerKey, consent } = 
 }
 
 /** Use an authoritative issued number, never an order number or client input.
- *  Final number remains an explicit cutoff choice. Existing credentials are
+ *  Existing credentials are
  *  resolved by verified preserved records, never by restyling these ranges.
  */
-export function describeNewMemberCard(number, { lastNumber } = {}) {
-  if (!Number.isSafeInteger(lastNumber) || lastNumber <= FOUNDER_LIMIT ||
-      !Number.isSafeInteger(number) || number < 1 || number > lastNumber) return null;
+export function describeNewMemberCard(number) {
+  if (!Number.isSafeInteger(number) || number < 1 || number > MEMBERSHIP_LIMIT) return null;
   return number <= FOUNDER_LIMIT
     ? { number, tier: FOUNDER_CARD, title: "Founding Member", art: "navy-gold" }
     : { number, tier: CLUB_CARD, title: "Club Member", art: "navy-blue" };
 }
 
 /** Draft artwork preview. Inputs are normalized by describeNewMemberCard. */
-export function renderNewMemberCardSvg(number, limits) {
-  const card = describeNewMemberCard(number, limits);
+export function renderNewMemberCardSvg(number) {
+  const card = describeNewMemberCard(number);
   if (!card) return null;
   const founding = card.tier === FOUNDER_CARD;
   const accent = founding ? "#f2ca75" : "#6ce2ff";
