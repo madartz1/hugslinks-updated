@@ -45,6 +45,7 @@ export function makeStandbyWebhook({env=process.env,now=Date.now}={}){
   const secret=env.HUGS_HOLD_STRIPE_WEBHOOK_SECRET;
   if(!/^whsec_[a-zA-Z0-9_-]{16,128}$/.test(secret??''))
    return reply(503,{error:'standby_signing_not_configured'});
+  if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')??''))return reply(415,{error:'json_required'});
   const header=req.headers.get('stripe-signature');
   if(!header)return reply(400,{error:'signature_required'});
   try{
