@@ -138,7 +138,9 @@
           if (!response.ok || !result.ok) throw new Error(result.error || "Email delivery could not be confirmed.");
           link.href = result.link;
           link.hidden = false;
-          status.textContent = "Email accepted for sending. No payment was taken.";
+          status.textContent = result.delivery?.recipient === "accepted" && result.delivery?.sender === "accepted"
+            ? "Recipient card and sender confirmation accepted for sending. Check both inboxes. No payment was taken."
+            : "Recipient email accepted. Sender confirmation was not reported. No payment was taken.";
         } catch (error) {
           status.textContent = error.message;
         } finally {

@@ -41,3 +41,5 @@ if(!backBytes || hash(backBytes)!==expected){
  writeFileSync(backPath,backBytes);
 }
 console.log('Verified exact approved card-back PNG: '+hash(backBytes));
+
+await import('./prepare-hugs-gifs.mjs');
