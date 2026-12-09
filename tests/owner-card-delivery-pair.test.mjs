@@ -38,6 +38,7 @@ test("catalog requires owner auth and exposes only registered card choices", asy
   assert.equal((await call("?catalog=1", "invalid")).status, 401);
   assert.equal((await call("?catalog=1", await grant())).status, 401);
   const json = await (await call("?catalog=1", "admin-test")).json();
+  assert.equal(json.ok,true); // Owner Workspace requires this flag before handling the response.
   assert.deepEqual(json.collections.map(x=>x.id),collections.map(x=>x.id));
   assert.ok(json.collections.some(x=>x.cards.some(c=>c.animated)));
   for (const entry of json.collections) for (const card of entry.cards)
