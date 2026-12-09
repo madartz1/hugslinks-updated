@@ -1,31 +1,11 @@
-# HUGSLinks: separate Original 333 and 3,333 Club Card eligibility
+# HUGSLinks first-purchase membership: one sequence
 
-This is an inactive implementation draft. No checkout, database, mail, existing account, or live entitlement is modified. The user requested no testing.
+Inactive draft. This replaces the earlier separate-number, digital-card-only proposal. No tests, database migration, changes to live orders, deployment, or email sends.
 
-| | Original 333 Founders | 3,333 Club Card |
-| --- | --- | --- |
-| Who qualifies | Only the verified original roster. No new purchase grants Founder status. | The first 3,333 unique verified My Cards accounts with a qualifying live paid digital HUGS Card and affirmative acceptance of the separate Club terms. |
-| Numbering | Preserve each original number and private card credential. | Independent 0001–3333 series; do not count the Founder roster against the Club cap. |
-| Rights | Retain existing Founder agreements and recognition. Additional Founder rights are reserved for this tier; do not promise specifics without approval. | Numbered Club Card and any separately published Club benefits; no Founder-only rights. |
-| Can a Founder join? | Founder status remains intact. | Yes, via the same qualifying purchase and opt-in as anyone else. Founder status alone does not get a Club slot. |
-
-**Exclusions:** free or fully discounted cards, merchandise-only orders, unallocated bundle value, gift-recipient emails as proof of buyer identity, test payments and no-payment admin sends, refunded or fraud-reversed payments, and repeat enrollments. A complimentary digital card bundled with merchandise is not a separately paid card.
-
-## Wiring and migration guardrails
-
-- Reuse the existing verified My Cards sign-in and server-verified Stripe checkout; bind new Club consent to the authenticated buyer, exact session, and Club terms version. An old VIP opt-in is not interchangeable. Confirm eligible card line and retained payment on trusted server records, never a browser request or generic checkout total.
-- Connect eligible results only to an atomic, Club-scoped allocator. Enforce one number per verified account, one issuance per payment session, and the 3,333 cap in the database, not the browser. Keep refund or fraud handling scoped to the Club purchase; a qualifying alternative can restore the same Club credential without touching Founder rights.
-- Map Founder status from the original source records, not from a number of 333 or lower, and do not infer it from the combined ledger's generic legacy marker. Keep token-only Founder credentials valid. Preserve post-cutover paid member records and numbers; review their transition and notice before changing visible entitlements or issuing any new Club credentials. Never silently relabel existing members or use the rollout to send duplicate emails.
-- Before activation, align the member hub, vault, My Cards badge and artwork, checkout terms, and confirmation email with the separate program identifiers. Keep inherited previews off production until reconciled. Founder-only benefits beyond existing agreements still need owner definition.
-
-## Preserve existing customer access at cutover
-
-- Keep the permanent My HUG keychain destination (`/my-hug` and its existing `/my-hug.html` link) and its purchase-email/order-number verification and download intact. Its paid-campaign lookup is not original Founder evidence. If displaying membership there, label each verified program separately; never infer Founder rights from the old badge or a low number.
-- Keep the previously approved 18+ eligibility rule in the new Club consent flow. Capture affirmative age eligibility with the separate Club opt-in and enforce it server-side before activating the draft. Do not reuse a legacy opt-in or ask for a birthdate just to display a credential.
-- Coordinate Club checkout consent in both the website and the Card App checkout repository (the existing companion changes are in madartz1/hugs-cards-app#28). Keep the old checkout proof valid for already-started checkouts under the old program; never silently convert it to Club consent.
-- Before proposing any cutover, read the aggregate current membership/paid-receipt counts, in-flight opted-in checkout count, and email backlog, without exposing customer records. Dec 8's zero reading is historical only. Separate verified Original Founders, existing combined-program holders and in-flight buyers, and brand-new Club applicants. Preserve the prior terms and credentials for the first two groups; any transition offer requires a separate decision. Review published promotional promises as part of rollout copy.
-
-## Exclude test orders from member records
-
-- Use the server-side order visibility rule before returning membership-related purchase records to My Cards, My HUG, or the member portal. Hide Stripe sandbox sessions, admin/no-payment sends, simulations, and rows without verified non-test provenance from paid member order history. Preserve real order access, including legitimate refunded receipts, and handle older paid records through verified provenance, not a UI label.
-- Never create a member receipt, eligibility credit, Club slot, or membership email from a test. Keep any required test history in the owner-only audit area. Do not delete legacy records based on a label alone; preserve the records and separate verified test data at the read boundary.
+- One membership card per unique verified buyer on their first successful, positive, retained payment through the HUGSLinks website. Product type does not matter: cards, physical products, or other site orders can qualify. A provider route must supply verified first-party website order and buyer evidence before it can award numbers. A third-party purchase not verifiably attributable to the site cannot be counted from a receipt email alone.
+- Member numbers 1–333 use the navy-and-gold **Founding Member** design. From 334 onward use a distinct navy-and-blue **Club Member** design, continuing the same sequence. The number sits in the upper-left (buyer 3 sees **3**, not their order ID). Founder-only rights never follow the Club card.
+- The chosen final number is pending: **3,333** gives 3,000 Club cards after 333 Founders; **3,666** gives 3,333 Club cards after 333 Founders. The draft allocator stays closed by default until this choice and reconciliation are recorded.
+- Use the buyer’s securely verified identity, not a gift recipient, name, or unverified receipt email. Save the card to the buyer’s verified My Cards account, or hold it for a secure same-buyer sign-in/claim. Keep the previously approved 18+ and consent requirements. A repeat order, retry, or duplicate payment event cannot award another number.
+- Keep sandbox orders, simulations, admin sends, and free orders out of the membership award and paid history. Real refunded orders remain in order history; a fully reversed payment does not qualify. Do not recycle an assigned number.
+- Before activating, reconcile aggregate live orders, previously issued numbers, original Founder roster and agreements, prior combined-program awards, and in-flight checkout terms. Keep all previously issued credentials and terms intact; stop for a decision if the history conflicts instead of renumbering or relabeling people. Process complete, verified payments in actual paid order, not webhook arrival order. If earlier records are missing, do not claim to know a buyer’s historic rank.
+- Wire the same allocator into eligible site payment flows across both repositories and use the distinct cards in My Cards. Preserve the permanent My HUG keychain URL and paid-order download; its old campaign badge doesn’t prove Original Founder rights. Review all live routes and old promotional promises before changing public terms. No new rights or production prices are implied by this draft.
