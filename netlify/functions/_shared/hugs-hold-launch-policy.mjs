@@ -19,7 +19,9 @@ export function assessHoldLaunch(input,time=Date.now()){
 export function verifyHoldPayment(event,session,lines,order){
  if(!['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event?.type)||typeof event.livemode!=='boolean'||session?.livemode!==event.livemode||order?.mode!==(event.livemode?'live':'test')) return false;
  if(session?.id!==order?.stripeSessionId||event?.data?.object?.id!==session.id||session.payment_status!=='paid'||session.status!=='complete'||session.mode!=='payment'||session.currency!=='usd'||session.client_reference_id!==order.id) return false;
- if(session.total_details?.amount_discount!==0||session.total_details?.amount_shipping!==0||!cents(session.total_details?.amount_tax)||!cents(session.amount_total)||!cents(order.subtotal)||session.amount_subtotal!==order.subtotal||session.amount_total!==order.subtotal+session.total_details.amount_tax) return false;
+ const shipping=order.binding?order.shippingCents:0;
+ if(!cents(shipping)||shipping>order.subtotal) return false;
+ if(session.total_details?.amount_discount!==0||session.total_details?.amount_shipping!==shipping||!cents(session.total_details?.amount_tax)||!cents(session.amount_total)||!cents(order.subtotal)||session.amount_subtotal!==order.subtotal-shipping||session.amount_total!==order.subtotal+session.total_details.amount_tax) return false;
  if(!Array.isArray(lines)||!Array.isArray(order.lines)||!lines.length||lines.length!==order.lines.length) return false;
  const seen=new Set();
  let total=0;
@@ -30,5 +32,5 @@ export function verifyHoldPayment(event,session,lines,order){
   if(a.length!==1||a[0].price.type!=='one_time'||a[0].currency!=='usd'||a[0].quantity!==e.quantity||a[0].amount_subtotal!==e.unit*e.quantity)return false;
   total+=a[0].amount_subtotal;
  }
- return total===order.subtotal;
+ return total+shipping===order.subtotal;
 }

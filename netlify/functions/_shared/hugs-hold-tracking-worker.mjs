@@ -18,7 +18,7 @@ export function makeComfortTrackingWorker({loadOrder,adapter,queue,enabled=false
      return {state:'ignored'};
    const provider=await adapter.tracking(orderId);
    if(!provider||provider.externalId!==ext||!Number.isSafeInteger(provider.id)||provider.id<1||
-      !supplierStates.has(provider.status)||!Array.isArray(provider.shipments))
+      (order.supplierOrderId!=null&&provider.id!==order.supplierOrderId)||!supplierStates.has(provider.status)||!Array.isArray(provider.shipments))
      return {state:'needs_review',reason:'supplier_tracking_not_verified'};
    // The adapter returns normalized fields. Translate them to the queue's input
    // shape so it can independently revalidate carrier links and dedupe shipments.

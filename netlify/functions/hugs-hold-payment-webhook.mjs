@@ -8,6 +8,7 @@ export default makeComfortWebhook({
   handleVerifiedEvent: (event,stripe) => {
     const url = process.env.HUGS_HOLD_DATABASE_URL;
     if(!url) throw Error('payment ledger not configured');
-    return makeComfortPaymentHandoff(comfortPaymentRepository(neon(url)))(event,stripe);
+    return makeComfortPaymentHandoff({...comfortPaymentRepository(neon(url)),requireBinding:true,
+      bindingKey:process.env.HUGS_HOLD_CHECKOUT_SECRET})(event,stripe);
   },
 });

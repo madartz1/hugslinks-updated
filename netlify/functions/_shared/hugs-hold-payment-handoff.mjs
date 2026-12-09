@@ -1,3 +1,4 @@
+import {matchesComfortPaymentDestination} from './hugs-hold-owner-checkout.mjs';
 import {verifyHoldPayment} from './hugs-hold-launch-policy.mjs';
 
 const tag = 'hugs-hold-comfort-live-v1';
@@ -6,7 +7,7 @@ const eventId = /^evt_[A-Za-z0-9]+$/;
 const orderId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const paidEvents = new Set(['checkout.session.completed','checkout.session.async_payment_succeeded']);
 
-export function makeComfortPaymentHandoff({loadOrder, commitPayment}) {
+export function makeComfortPaymentHandoff({loadOrder, commitPayment, bindingKey=null, requireBinding=false}) {
   return async (event, stripe) => {
     const object = event?.data?.object;
     if(event?.livemode !== true || !paidEvents.has(event.type) || object?.metadata?.integration !== tag)
@@ -21,13 +22,14 @@ export function makeComfortPaymentHandoff({loadOrder, commitPayment}) {
     if(!order || order.sku !== 'comfort' || order.mode !== 'live' || order.merchandiseCents !== 3999)
       return 'review';
     if(order.stripeSessionId !== object.id) return 'review';
+    if((requireBinding||order.binding)&&!matchesComfortPaymentDestination({session,binding:order.binding,key:bindingKey})) return 'review';
     const lines = await stripe.checkout.sessions.listLineItems(object.id,{limit:10});
     if(lines?.has_more !== false || !verifyHoldPayment(event,session,lines.data,order)) return 'review';
     if(['paid','in_fulfillment','shipped','delivered'].includes(order.state)) return 'already_recorded';
     if(order.state !== 'awaiting_payment') return 'review';
     const saved = await commitPayment({
       id:order.id, sessionId:object.id, eventId:event.id, tax:session.total_details.amount_tax,
-      subtotal:order.subtotal, lines:order.lines,
+      subtotal:order.subtotal, lines:order.lines, ...(order.binding?{binding:order.binding}:{}),
     });
     return saved ? 'recorded' : 'retry';
   };
@@ -39,7 +41,7 @@ export function comfortPaymentRepository(sql) {
     async loadOrder(id) {
       const [row] = await sql`
         SELECT id::text, mode, sku, state, merchandise_cents AS "merchandiseCents",
-          stripe_session_id AS "stripeSessionId", subtotal_cents AS subtotal, stripe_expected_lines AS lines
+          stripe_session_id AS "stripeSessionId", subtotal_cents AS subtotal, stripe_expected_lines AS lines, shipping_cents AS "shippingCents", checkout_binding AS binding
         FROM hugs_hold.orders WHERE id = ${id}::uuid
       `;
       return row ?? null;
@@ -52,6 +54,7 @@ export function comfortPaymentRepository(sql) {
           UPDATE hugs_hold.orders SET state = 'paid', paid_at = now(), tax_cents = ${p.tax}
           WHERE id = ${p.id}::uuid AND stripe_session_id = ${p.sessionId} AND subtotal_cents = ${p.subtotal}
             AND stripe_expected_lines = ${JSON.stringify(p.lines)}::jsonb
+            AND checkout_binding IS NOT DISTINCT FROM ${p.binding?JSON.stringify(p.binding):null}::jsonb
             AND state = 'awaiting_payment' AND mode = 'live' AND sku = 'comfort' AND merchandise_cents = 3999
           RETURNING id
         ), logged AS (

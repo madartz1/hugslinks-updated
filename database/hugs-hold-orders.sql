@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS hugs_hold.orders (
  tax_cents integer CHECK (tax_cents BETWEEN 0 AND 2000000),
  stripe_session_id text UNIQUE
    CHECK (stripe_session_id IS NULL OR (mode = 'test' AND stripe_session_id ~ '^cs_test_[A-Za-z0-9]+$') OR (mode = 'live' AND stripe_session_id ~ '^cs_live_[A-Za-z0-9]+$')),
+ pilot_key text,
  supplier_external_id text UNIQUE CHECK (supplier_external_id IS NULL OR supplier_external_id ~ '^[A-Za-z0-9_-]{1,32}$'),
  CHECK (mode <> 'test' OR supplier_external_id IS NULL),
  created_at timestamptz NOT NULL DEFAULT now(),

@@ -6,8 +6,8 @@ const kinds=new Set(['fulfill','deliver_card','payment_confirmation','shipping_c
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const reasonText=x=>typeof x==='string'&&/^[A-Za-z_]{1,96}$/.test(x)?x:'manual_reconciliation_required';
 
-export function comfortQueue(sql,{mode='test'}={}){
- if(!modes.has(mode)) throw TypeError('Invalid queue mode');
+export function comfortQueue(sql,{mode='test',pilotKey=null}={}){
+ if(!modes.has(mode)||pilotKey!==null&&(!/^[a-f0-9]{64}$/.test(pilotKey)||mode!=='live')) throw TypeError('Invalid queue mode');
  return {
   mode,
   async claim(){
@@ -16,6 +16,7 @@ export function comfortQueue(sql,{mode='test'}={}){
     WITH next_job AS (
      SELECT q.id FROM hugs_hold.outbox q JOIN hugs_hold.orders o ON o.id = q.order_id
      WHERE o.mode = ${mode} AND o.sku = 'comfort' AND q.state = 'pending'
+       AND (${pilotKey}::text IS NULL OR o.pilot_key=${pilotKey})
        AND q.run_after <= now() AND o.state IN ('paid','in_fulfillment','shipped','delivered')
        AND (q.kind <> 'fulfill' OR o.state = 'paid')
      ORDER BY q.run_after, q.id LIMIT 1 FOR UPDATE OF q SKIP LOCKED
@@ -45,6 +46,7 @@ export function comfortQueue(sql,{mode='test'}={}){
       UPDATE hugs_hold.outbox q SET state = 'needs_review',lease_token = NULL,locked_until = NULL,
         last_reason = 'expired_lease_review_before_retry'
       FROM hugs_hold.orders o WHERE o.id = q.order_id AND o.mode = ${mode} AND o.sku = 'comfort'
+        AND (${pilotKey}::text IS NULL OR o.pilot_key=${pilotKey})
         AND q.state = 'running' AND (q.locked_until IS NULL OR q.locked_until <= now())
       RETURNING q.id
     )
@@ -62,7 +64,7 @@ export function comfortQueue(sql,{mode='test'}={}){
     const [row]=await sql`
       WITH verified AS (
        SELECT id FROM hugs_hold.orders WHERE id = ${orderId}::uuid AND mode = 'live'
-         AND sku = 'comfort' AND supplier_external_id = ${providerOrderId}
+         AND sku = 'comfort' AND (${pilotKey}::text IS NULL OR pilot_key=${pilotKey}) AND supplier_external_id = ${providerOrderId}
          AND state IN ('in_fulfillment','shipped','delivered') FOR UPDATE
       ), new_ship AS (
        INSERT INTO hugs_hold.shipments (order_id,provider_shipment_id,carrier,tracking_number,tracking_url,shipped_at)
