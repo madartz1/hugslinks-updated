@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {makeComfortCustomerMail} from '../netlify/functions/_shared/hugs-hold-customer-mail.mjs';
 import {makeComfortOperations} from '../netlify/functions/_shared/hugs-hold-comfort-operations.mjs';
 import {comfortEffects} from '../netlify/functions/_shared/hugs-hold-effects.mjs';
+import {makeComfortFreshPayment} from '../netlify/functions/_shared/hugs-hold-fresh-payment.mjs';
 import {comfortQueue} from '../netlify/functions/_shared/hugs-hold-queue.mjs';
 import {printfulHoldExternalId} from '../netlify/functions/_shared/hugs-hold-printful.mjs';
 
@@ -122,6 +123,7 @@ test('isolated paid order runs through Printful draft, confirmation and both cus
   const reply=x=>Response.json({code:200,result:x});
   const res=[];
   const run=makeComfortOperations({sql,enableRunner:true,enableSupplier:true,enableMail:true,
+   stripe:fixtureStripe(),
    loadPaidOrder:async x=>x===id?order:null,
    loadNoticeOrder:async j=>({...live,state:'in_fulfillment'}),
    authorizeSupplier:async(input,phase)=>{
@@ -153,4 +155,25 @@ test('isolated paid order runs through Printful draft, confirmation and both cus
   const [saved]=await sql`SELECT state,supplier_order_id::int AS n FROM hugs_hold.orders WHERE id=${id}`;
   assert.deepEqual(saved,{state:'in_fulfillment',n:901});
  }finally{await pg.close();}
+});
+
+function fixtureStripe({session={},intent={},charge={},refunds={}}={}){
+ return {checkout:{sessions:{retrieve:async()=>({id:'cs_live_fixture',livemode:true,mode:'payment',status:'complete',
+  payment_status:'paid',currency:'usd',amount_total:5832,client_reference_id:id,metadata:{integration:'hugs-hold-comfort-live-v1'},
+  payment_intent:'pi_fixture',...session})}},
+  paymentIntents:{retrieve:async()=>({id:'pi_fixture',livemode:true,status:'succeeded',currency:'usd',amount:5832,amount_received:5832,latest_charge:'ch_fixture',...intent})},
+  charges:{retrieve:async()=>({id:'ch_fixture',livemode:true,payment_intent:'pi_fixture',currency:'usd',status:'succeeded',paid:true,
+    captured:true,amount:5832,amount_captured:5832,refunded:false,amount_refunded:0,disputed:false,...charge})},
+  refunds:{list:async({charge})=>{assert.equal(charge,'ch_fixture');return {has_more:false,data:[],...refunds};}}};
+}
+
+test('fresh Stripe proof holds authorization-only, mismatched, disputed, partially refunded and pending-refund payments',async()=>{
+ const sql=async()=>[{session:'cs_live_fixture',total:5832}];
+ assert.equal(await makeComfortFreshPayment({sql,stripe:fixtureStripe()})(id),true);
+ for(const data of [{session:{livemode:false}},{session:{client_reference_id:mailId}},
+     {intent:{amount_received:5800}},{charge:{captured:false}},{charge:{disputed:true}},
+     {charge:{amount_refunded:1}},{refunds:{data:[{status:'pending'}]}}]){
+  assert.equal(await makeComfortFreshPayment({sql,stripe:fixtureStripe(data)})(id),false);
+ }
+ assert.equal(await makeComfortFreshPayment({sql:async()=>[],stripe:{checkout:{sessions:{retrieve:fail}}}})(id),false);
 });
