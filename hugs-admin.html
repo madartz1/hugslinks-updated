@@ -904,6 +904,20 @@
     </div>
 
     <section class="admin-section active" id="workspaceSection">
+      <details id="social-studio" style="padding:1rem;margin:1rem 0;border:1px solid #b2bfd1;border-radius:10px">
+        <summary><strong>HUGS Social Marketing Studio</strong></summary>
+        <form><label>Card <select name="card" required></select></label>
+        <p><a class="card-link">Preview card</a></p><img width="152" alt="">
+        <label><input type="checkbox" name="carousel"> Use the prepared three-slide birthday carousel</label>
+        <label>Instagram caption <textarea name="caption" rows="5" required></textarea></label>
+        <label>Planner date <input type="date" name="day" required></label>
+        <label>Time in your Metricool calendar’s time zone <input type="time" name="time" required></label>
+        <button type="button" class="save">Save draft on this device</button>
+        <button type="submit">Download Metricool draft CSV</button>
+        <a href="https://app.metricool.com/planning" target="_blank" rel="noopener">Open Metricool planner</a>
+        <p>Preview exports use preview links. Prepare your final draft on the published site before scheduling.</p>
+        <p role="status"></p></form>
+      </details><script type="module" src="/app/social-studio.mjs"></script>
       <div class="owner-workspace-intro">
         <div class="owner-workspace-welcome">
           <div class="record-id">OWNER’S CENTRAL WORKSPACE</div>
