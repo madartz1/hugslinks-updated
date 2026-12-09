@@ -1,6 +1,6 @@
 # HUGSLinks first-purchase membership: one sequence
 
-Inactive draft. This replaces the earlier separate-number, digital-card-only proposal. No tests, database migration, changes to live orders, deployment, or email sends.
+Inactive draft. This replaces the earlier separate-number, digital-card-only proposal. No database migration to production, changes to live orders, deployments, or email sends.
 
 - One membership card per unique verified buyer on their first successful, positive, retained payment through the HUGSLinks website. Product type does not matter: cards, physical products, or other site orders can qualify. A provider route must supply verified first-party website order and buyer evidence before it can award numbers. A third-party purchase not verifiably attributable to the site cannot be counted from a receipt email alone.
 - Member numbers 1–333 use the navy-and-gold **Founding Member** design. From 334 onward use a distinct navy-and-blue **Club Member** design, continuing the same sequence. The number sits in the upper-left (buyer 3 sees **3**, not their order ID). Founder-only rights never follow the Club card.
@@ -9,3 +9,8 @@ Inactive draft. This replaces the earlier separate-number, digital-card-only pro
 - Keep sandbox orders, simulations, admin sends, and free orders out of the membership award and paid history. Real refunded orders remain in order history; a fully reversed payment does not qualify. Do not recycle an assigned number.
 - Before activating, reconcile aggregate live orders, previously issued numbers, original Founder roster and agreements, prior combined-program awards, and in-flight checkout terms. Keep all previously issued credentials and terms intact; stop for a decision if the history conflicts instead of renumbering or relabeling people. Process complete, verified payments in actual paid order, not webhook arrival order. If earlier records are missing, do not claim to know a buyer’s historic rank.
 - Wire the same allocator into eligible site payment flows across both repositories and use the distinct cards in My Cards. Preserve the permanent My HUG keychain URL and paid-order download; its old campaign badge doesn’t prove Original Founder rights. Review all live routes and old promotional promises before changing public terms. No new rights or production prices are implied by this draft.
+
+## No-charge preview checks
+- Eight isolated JavaScript checks passed using synthetic inputs only: rendering number 3, the 333/334 design switch, final card 3333, positive verified site payment without product restriction, sandbox/admin and reversed payment rejection, signed order matching, and same-buyer access.
+- The allocator ran against temporary tables and a temporary function in the separate test PostgreSQL database. It issued numbers 1–3 in order, kept number 3 for repeat/replay purchases, set earlier-arriving historical evidence aside without renumbering, assigned Founder 333 and Club 334, issued Club 3333, and refused the next new award. Temporary database objects were dropped.
+- The Stripe proof bridge is inactive and makes no provider requests. Real payment route wiring, history reconciliation, and permanent My Cards integration still have to be completed. This was not a hosted checkout or a production test.
