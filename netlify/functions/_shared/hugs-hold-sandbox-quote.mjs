@@ -7,7 +7,7 @@ const sample={name:'Comfort HUG Quote Test',address1:'421 8th Avenue',city:'New 
 const goodId=x=>Number.isSafeInteger(x)&&x>0;
 const cost=x=>typeof x==='string'||typeof x==='number'?(/^\d{1,6}(\.\d{1,2})?$/.test(String(x))?Math.round(Number(x)*100):null):null;
 
-export function makeComfortSandboxQuote({token,fetchImpl=fetch}={}){
+export function makeComfortSandboxQuote({token,fetchImpl=fetch,includeShipping=false}={}){
  return async ()=>{
   if(typeof token!=='string'||token.length<16||/\s/.test(token))throw Error('provider_not_configured');
   async function ask(path,{storeId,payload}={}){
@@ -40,6 +40,6 @@ export function makeComfortSandboxQuote({token,fetchImpl=fetch}={}){
   const total=cost(answer.costs?.total),prod=cost(answer.costs?.subtotal),shipping=cost(answer.costs?.shipping);
   if(answer.costs?.currency!=='USD'||!total||!prod||!shipping||total<prod+shipping)throw Error('quote_unverified');
   // No store identifiers or supplier wholesale costs leave the server.
-  return true;
+  return includeShipping?{verified:true,shippingCents:shipping,currency:'USD'}:true;
  };
 }

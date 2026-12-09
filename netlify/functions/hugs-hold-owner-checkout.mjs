@@ -22,7 +22,7 @@ export default async(req,ctx)=>{
   const pf=createHoldPrintfulAdapter({token:env.PRINTFUL_API_TOKEN,storeId:c.storeId});
   const lookupCard=makePilotCardLookup(neon(cardDb));
   const handler=makeComfortOwnerCheckout({
-   config:{...c,enable:true,secret:env.HUGS_HOLD_CHECKOUT_SECRET},
+   config:{...c,merchandisePrice:env.HUGS_HOLD_COMFORT_STRIPE_PRICE_ID,enable:true,secret:env.HUGS_HOLD_CHECKOUT_SECRET},
    identify:r=>readSession((r.headers.get('authorization')??'').replace(/^Bearer /,''),secret),
    verifyCard:({buyer,recipient})=>lookupCard({buyer,recipient,card:c.card}),
    readQuote:async input=>{
