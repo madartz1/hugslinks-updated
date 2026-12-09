@@ -37,7 +37,8 @@
    }
    if(r.status===410){welcomeIntent('clear');welcomeMessage('This free Winter HUG offer has ended.','Esta oferta de HUG de invierno gratis ha terminado.');return;}
    const data=await r.json();
-   if(!r.ok||!data.ok||!/^\\/app\\/winter-hug\\.html#complimentary=[a-f0-9-]{36}$/i.test(data.link||''))throw Error('Unavailable');
+   const prefix='/app/winter-hug.html#complimentary=';
+   if(!r.ok||!data.ok||typeof data.link!=='string'||!data.link.startsWith(prefix)||!/^[a-f0-9-]{36}$/i.test(data.link.slice(prefix.length)))throw Error('Unavailable');
    welcomeLink=data.link;welcomeIntent('clear');loaded=false;
    welcomeMessage('Your free HUG is saved in My Cards.','Tu HUG gratis está guardado en Mis tarjetas.');
    await load();
