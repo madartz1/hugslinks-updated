@@ -8,36 +8,49 @@
   <title>I Miss You · HUGSLinks Cards</title>
   <link rel="stylesheet" href="/app/app.css">
   <link rel="stylesheet" href="/app/miss-you-hug.css">
+  <link rel="stylesheet" href="/app/approved-card-layout.css">
   <script defer src="/app/miss-you-hug.js"></script>
 </head>
 <body>
   <main class="miss-you-card">
-    <a class="button navy" href="/app/#saved">← My Cards</a>
+    <a class="button navy" href="/app/#occasion-thinking-of-you">← Thinking of You</a>
     <h1>I Miss You</h1>
-    <article class="card miss-you-book" aria-label="I Miss You greeting card">
-      <section data-page aria-label="Front cover">
-        <img class="miss-you-art" src="/assets/miss-you-hug/cover.webp" width="768" height="768" alt="Two penguins call each other from separate homes, connected by a trail of hearts">
-      </section>
-      <section data-page aria-label="Inside greeting" hidden>
-        <div class="miss-you-scene">
-          <img class="miss-you-art" src="/assets/miss-you-hug/inside.webp" width="768" height="768" alt="The penguin couple leans against their separate windows during a quiet evening call">
-          <div class="miss-you-hearts" aria-hidden="true"><span>♡</span><span>♥</span><span>♡</span></div>
-        </div>
-        <div class="card-body miss-you-message">
-          <p>Even from here, hearing your voice feels like coming home. I miss the little things, especially sitting next to you.</p>
-          <p id="personal-note" class="miss-you-note" dir="auto" hidden></p>
-        </div>
-      </section>
-      <section data-page aria-label="Back cover" hidden>
-        <img class="miss-you-art" src="/assets/hugs-card-back.webp" width="800" height="1000" alt="HUGSLinks house-and-heart back cover">
-        <div class="card-body miss-you-message"><a class="button navy" id="send-again" href="/app/miss-you-hug.html#send">Send this card</a></div>
-      </section>
-    </article>
-    <nav class="miss-you-controls" aria-label="Turn card pages">
-      <button class="button navy" type="button" id="previous-page" disabled>Previous</button>
-      <span role="status" id="page-status">Cover · 1 of 3</span>
-      <button class="button navy" type="button" id="next-page">Open card</button>
-    </nav>
+    <div id="selected-cover"><img src="/assets/miss-you-hug/cover.webp" width="768" height="768" alt="I Miss You greeting card cover"></div>
+    <button class="button navy" id="preview-full-card" type="button">Preview Full Card</button>
+    <section id="recipient-preview" aria-label="Card preview" hidden>
+      <button class="button navy" id="open-envelope" type="button">
+        <img src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+        <span>Open Your HUG</span>
+      </button>
+      <div class="story-card signature-story" id="story" hidden>
+        <section data-page class="story-page story-cover" aria-label="Front cover">
+          <div id="preview-cover"><img src="/assets/miss-you-hug/cover.webp" width="768" height="768" alt="The penguin couple calls from separate homes"></div>
+        </section>
+        <section data-page class="story-page story-wish" aria-label="Inside greeting" hidden>
+          <img class="inside-art" id="wish-art" src="/assets/miss-you-hug/inside.webp" width="768" height="768" alt="The penguin couple leans against their windows during a quiet call">
+          <span class="inside-heart" aria-hidden="true">♡</span>
+          <div class="approved-letter" style="--inside-art:url('/assets/miss-you-hug/inside.webp')">
+            <p id="wish">Even from here, hearing your voice feels like coming home. I miss the little things, especially sitting next to you.</p>
+          </div>
+          <div class="approved-personal"><p id="personal-note" dir="auto" hidden></p></div>
+        </section>
+        <section data-page class="story-page story-message approved-closing" aria-label="Card back" hidden>
+          <img class="approved-back-artwork" src="/assets/hugs-card-back.webp" width="800" height="1000" alt="HUGSLinks house-and-heart back cover">
+          <div class="approved-hearts" aria-hidden="true">
+            <span style="--drift:-40px;--delay:0s">♥</span><span style="--drift:5px;--delay:.3s">♥</span><span style="--drift:45px;--delay:.6s">♥</span>
+          </div>
+        </section>
+      </div>
+      <nav class="miss-you-controls" id="page-controls" aria-label="Card pages" hidden>
+        <button class="button navy" type="button" id="previous-page" disabled>Back</button>
+        <span role="status" id="page-status">Cover · 1 of 3</span>
+        <button class="button navy" type="button" id="next-page">Turn the Page</button>
+      </nav>
+      <div id="final-mission" hidden>
+        <a class="approved-send" href="/app/miss-you-hug.html#send">Send This Card</a>
+        <a href="/app/#occasion-thinking-of-you">Back to Collection</a>
+      </div>
+    </section>
     <section class="card-body miss-you-send" id="send">
       <h2>Send this HUG</h2>
       <p>Add a note and share the card link by email, text, or your favorite app. Anyone with the link can read the note.</p>

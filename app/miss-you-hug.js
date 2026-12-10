@@ -3,12 +3,13 @@
 const pages = [...document.querySelectorAll('[data-page]')];
 const get = id => document.getElementById(id);
 const labels = ['Cover', 'Inside', 'Back'];
-const actions = ['Open card', 'Turn to back', 'Replay card'];
+const actions = ['Turn the Page', 'Turn the Page', 'Replay HUG'];
 let page = 0;
 
 function showPage(index) {
   page = index;
   pages.forEach((section, position) => { section.hidden = position !== page; });
+  get('final-mission').hidden = page !== 2;
   get('previous-page').disabled = page === 0;
   get('next-page').textContent = actions[page];
   get('page-status').textContent = labels[page] + ' · ' + (page + 1) + ' of ' + pages.length;
@@ -19,13 +20,40 @@ function showNote(value) {
   get('personal-note').hidden = !value;
 }
 
+function showEnvelope() {
+  get('recipient-preview').hidden = false;
+  get('selected-cover').hidden = true;
+  get('preview-full-card').hidden = true;
+  get('open-envelope').hidden = false;
+  get('story').hidden = true;
+  get('page-controls').hidden = true;
+  get('final-mission').hidden = true;
+}
+
+get('preview-full-card').onclick = () => {
+  showEnvelope();
+  get('open-envelope').focus();
+};
+get('open-envelope').onclick = () => {
+  get('open-envelope').hidden = true;
+  get('story').hidden = false;
+  get('page-controls').hidden = false;
+  showPage(0);
+  get('next-page').focus();
+};
 get('previous-page').onclick = () => showPage(Math.max(0, page - 1));
-get('next-page').onclick = () => showPage((page + 1) % pages.length);
+get('next-page').onclick = () => {
+  if (page === 2) {
+    showEnvelope();
+    get('open-envelope').focus();
+  } else showPage(page + 1);
+};
 
 function syncSharedNote() {
   const incoming = new URLSearchParams(location.hash.slice(1));
   const isSharedCard = incoming.get('open') === '1';
   get('send').hidden = isSharedCard;
+  if (isSharedCard) showEnvelope();
   showNote(isSharedCard ? (incoming.get('note') || '').slice(0, 350) : get('note').value.trim());
 }
 syncSharedNote();

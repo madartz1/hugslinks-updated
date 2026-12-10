@@ -1,32 +1,17 @@
 .miss-you-card { max-width: 38rem; margin: auto; padding: 1rem; }
-.miss-you-book { overflow: hidden; background: #071a37; color: #fdf5e9; }
-.miss-you-art { display: block; width: 100%; height: auto; }
-.miss-you-scene { position: relative; overflow: hidden; }
-.miss-you-hearts {
-  position: absolute;
-  inset: 47% 24% auto;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-  color: #c5eaff;
-  font-size: clamp(1.15rem, 5vw, 2.5rem);
-  text-shadow: 0 0 12px #57c1ff, 0 0 20px #7c91ff;
-}
-.miss-you-hearts span { animation: miss-you-heart 4s ease-in-out infinite; }
-.miss-you-hearts span:nth-child(2) { color: #e3bdff; animation-delay: .7s; }
-.miss-you-hearts span:nth-child(3) { animation-delay: 1.4s; }
-@keyframes miss-you-heart {
-  0%, 100% { transform: translateY(.65rem) scale(.9); opacity: .45; }
-  50% { transform: translateY(-.65rem) scale(1.15); opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .miss-you-hearts span { animation: none; }
-}
-.miss-you-message { text-align: center; }
-.miss-you-note { white-space: pre-wrap; overflow-wrap: anywhere; color: #dbefff; }
-.miss-you-controls { display: flex; gap: .45rem; align-items: center; justify-content: space-between; margin: 1rem 0; }
+#selected-cover { margin: 1rem auto; border-radius: 12px; }
+#preview-full-card { display: block; margin: 1rem auto; }
+#recipient-preview { margin: 1rem auto; text-align: center; }
+#open-envelope { display: grid; gap: 12px; margin: auto; padding: 0 0 12px; max-width: 360px; overflow: hidden; }
+#open-envelope img { width: 100%; aspect-ratio: 1.9; object-fit: cover; }
+#story .story-page { border-radius: 12px; background: #071c3d; }
+#story .story-wish .inside-art { order: -1; }
+.miss-you-controls { display: flex; gap: .45rem; align-items: center; justify-content: space-between; padding: 1rem 0; }
 .miss-you-controls button:disabled { opacity: .55; cursor: default; }
 .miss-you-send { scroll-margin-top: 1rem; }
 .miss-you-send label { display: block; }
 .miss-you-send textarea, .miss-you-send input { display: block; width: 100%; margin: .5rem 0; padding: .65rem; font: inherit; }
 .miss-you-card [hidden] { display: none !important; }
+.inside-heart { position: absolute; z-index: 2; left: 47%; top: 25%; color: #bce8ff; font: 700 2rem Georgia, serif; text-shadow: 0 0 12px #51c2ff; pointer-events: none; animation: inside-heart-pulse 3s ease-in-out infinite; }
+@keyframes inside-heart-pulse { 0%, 100% { opacity: .25; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .inside-heart { animation: none; } }
