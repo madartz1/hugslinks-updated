@@ -22,11 +22,14 @@ function showNote(value) {
 get('previous-page').onclick = () => showPage(Math.max(0, page - 1));
 get('next-page').onclick = () => showPage((page + 1) % pages.length);
 
-const incoming = new URLSearchParams(location.hash.slice(1));
-if (incoming.get('open') === '1') {
-  showNote((incoming.get('note') || '').slice(0, 350));
-  get('send').hidden = true;
+function syncSharedNote() {
+  const incoming = new URLSearchParams(location.hash.slice(1));
+  const isSharedCard = incoming.get('open') === '1';
+  get('send').hidden = isSharedCard;
+  showNote(isSharedCard ? (incoming.get('note') || '').slice(0, 350) : get('note').value.trim());
 }
+syncSharedNote();
+window.addEventListener('hashchange', syncSharedNote);
 
 get('note').oninput = event => showNote(event.target.value.trim());
 get('share-card').onclick = async () => {
