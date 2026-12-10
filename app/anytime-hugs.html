@@ -393,9 +393,10 @@
         retry.hidden = true;
         status.textContent = "Verifying your payment…";
         try {
-          const { link, recipientPhone, recipientEmailed } = await request({ action: "finish", session, buyer: hash.get("buyer") });
+          const { link, senderLink, recipientPhone, recipientEmailed } = await request({ action: "finish", session, buyer: hash.get("buyer") });
           const cardLink = byId("delivered-card");
-          cardLink.href = link;
+          cardLink.href = senderLink || link;
+          if (senderLink && senderLink !== link) cardLink.textContent = "View card and delivery status";
           cardLink.hidden = false;
           const textLink = byId("text-delivered-card");
           if (recipientPhone) {
@@ -412,8 +413,8 @@
         }
       }
 
-      async function openDeliveredCard(token, complimentary = false, guest = false) {
-        if(!guest && !complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"anytime-hugs",token}));location.replace("/app/#account");return;}
+      async function openDeliveredCard(token, complimentary = false, guest = false, sent = false) {
+        if(!guest && !sent && !complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"anytime-hugs",token}));location.replace("/app/#account");return;}
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
@@ -427,7 +428,7 @@
             result = await response.json();
             if (!response.ok) throw new Error(result.error || "This HUG could not be found.");
           } else {
-            result = guest ? await request({ action: "open-guest", token }) : await request(null, token);
+            result = guest || sent ? await request({ action: sent ? "open-sent" : "open-guest", token }) : await request(null, token);
           }
           const { card, design } = result;
           if (complimentary) {
@@ -446,17 +447,22 @@
           delivery.hidden = true;
           showSelectedCard(card.card);
           selectedCover.hidden = true;
-          if (guest) window.hugsOfferGuestSave("anytime-hugs", token);
+          if (guest) {
+            window.hugsOfferGuestSave("anytime-hugs", token);
+            if (result.tracksOpens) window.hugsTrackGuestOpen(openEnvelope, request, token);
+          }
+          if (sent) window.hugsShowSentCardStatus(openEnvelope, request, token, result);
           openEnvelope.focus();
         } catch (error) {
           status.textContent = error.message;
         }
       }
 
-      if (hash.has("open")) {
+      if (hash.has("open") || hash.has("sent")) {
+        const sent = hash.has("sent");
         delivery.hidden = false;
         recipientView = true;
-        openDeliveredCard(hash.get("open"), false, true);
+        openDeliveredCard(hash.get("sent") || hash.get("open"), false, !sent, sent);
       } else if (hash.has("hug") || hash.has("complimentary")) {
         recipientView = true;
         delivery.hidden = false;
@@ -473,6 +479,7 @@
             const { url } = await request({
               card: selected,
               guestPreview: true,
+              trackOpens: true,
               email: byId("sender-email").value,
               recipientEmail: byId("recipient-email").value, recipientPhone: byId("recipient-phone").value,
               color: byId("color").value,

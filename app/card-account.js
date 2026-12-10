@@ -202,7 +202,7 @@
   if(member){if(!artwork.getAttribute('src'))artwork.setAttribute('src','/assets/founding-vip-3333.webp');}
   else artwork.removeAttribute('src');
   const number=get('vipMembershipNumber'),since=get('vipMembershipSince'),issued=get('vipMembershipIssued'),open=get('vipMembershipOpen');
-  number.textContent=member?String(member.number).padStart(4,'0'):'';
+  number.textContent=member?String(member.number).padStart(4,'0')+' / 3333':'';
   const hasDate=Number.isFinite(member?.issued);
   since.hidden=!hasDate;
   issued.textContent=hasDate?date(member.issued):'';
