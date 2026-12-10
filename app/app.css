@@ -76,3 +76,72 @@
 .vip-membership-card .vip-membership-since{margin:.45rem 0}
 .vip-membership-card a:focus-visible{outline:2px solid #f1cd82;outline-offset:2px}
 .vip-membership-card .vip-membership-art{display:block;width:100%;height:auto;aspect-ratio:1.586;object-fit:contain;margin:.65rem 0;border-radius:.6rem}
+
+/* The storefront keeps card art and occasions visible near the top of the page. */
+.storefront-hero {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.2rem, 4vw, 3rem);
+  align-items: center;
+}
+.storefront-hero h1 {
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.06;
+  max-width: 16ch;
+}
+.storefront-actions, .storefront-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+}
+.storefront-actions .hero-browse { margin: 0; }
+.storefront-links { margin: 2rem 0 1rem; }
+.storefront-covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .85rem;
+}
+.storefront-covers a {
+  display: grid;
+  align-content: start;
+  gap: .55rem;
+  color: #fff;
+  text-underline-offset: .18em;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.storefront-covers img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: .65rem;
+  border: 1px solid #b9e0f466;
+}
+.catalog-search {
+  display: grid;
+  gap: .25rem;
+  max-width: 23rem;
+  font-weight: 650;
+}
+.catalog-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid #92aabd;
+  border-radius: .6rem;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+#individual-cards, #catalog-collections { margin-block: 1rem 2rem; }
+#individual-cards > h3, #catalog-collections > h3 { margin-bottom: .65rem; }
+#individual-cards .card-body h3 { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .storefront-hero { grid-template-columns: 1fr; }
+  .storefront-covers a { font-size: .82rem; }
+  .storefront-covers img { max-height: 10rem; object-fit: contain; background: #081c33; }
+}

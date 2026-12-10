@@ -1259,3 +1259,34 @@ textarea{
     0 3px 6px rgba(7,31,59,.13),
     0 0 12px rgba(47,158,231,.12);
 }
+
+.home-card-shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem);
+  gap: 1.25rem 2rem;
+  align-items: center;
+  padding: clamp(1.2rem, 4vw, 2.5rem);
+  border: 1px solid #a5c8e4;
+  border-radius: 1.5rem;
+  background: #eef7ff;
+  color: #0b2345;
+}
+.home-card-cover {
+  display: grid;
+  gap: .45rem;
+  color: #0b2345;
+  font-weight: 700;
+  text-underline-offset: .18em;
+}
+.home-card-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+  object-fit: contain;
+  border-radius: .75rem;
+}
+@media (max-width: 550px) {
+  .home-card-shop { grid-template-columns: minmax(0, 1fr); }
+  .home-card-cover { width: min(100%, 13rem); }
+}
