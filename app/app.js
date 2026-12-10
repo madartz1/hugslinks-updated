@@ -2,6 +2,8 @@
 const winterActive=Date.now()<Date.parse("2027-01-02T05:00:00Z");
 if(!winterActive)document.querySelectorAll('[data-winter-promotion]').forEach(el=>el.remove());
 const catalog=[
+ {id:'miss-you-hug',type:'ready',occasion:'thinking-of-you',title:['I Miss You','Te extraño'],tag:['ANIMATED GREETING CARD','TARJETA ANIMADA'],description:['Send a HUG across the distance.','Envía un HUG a la distancia.'],image:'/assets/miss-you-hug/cover.webp',url:'/app/miss-you-hug.html'},
+
  ...(winterActive?[{id:'winter-hug',type:'free',holiday:true,title:['A Winter HUG for You','Un HUG de invierno para ti'],tag:['FREE HOLIDAY CARD · $0.00','TARJETA FESTIVA GRATIS'],description:['60 seconds of winter warmth and natural sounds.','60 segundos de calidez y sonidos de invierno.'],image:'https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/716c0a5c00eb4aa2b7760822cc24e04b.png',url:'/app/winter-hug.html'}]:[]),
  {id:'anytime-hugs',type:'ready',occasion:'thinking-of-you',collection:true,title:['Anytime Hugs','HUGs para cualquier día'],tag:['READY TO SEND · $2.22','LISTA PARA ENVIAR · $2.22'],description:['18 illustrated cards inspired by the ’70s, ’80s, and ’90s.','18 tarjetas ilustradas inspiradas en los años 70, 80 y 90.'],image:'/assets/anytime-hugs/card-01.webp',url:'/app/anytime-hugs.html'},
  {id:'all-infinity',type:'ready',holiday:true,occasion:'thinking-of-you',collection:true,title:['All Infinity','All Infinity'],tag:['READY TO SEND · $2.22','LISTA PARA ENVIAR · $2.22'],description:['18 illustrated cards for honest conversations, family boundaries, and showing up for each other.','18 tarjetas ilustradas para conversar con honestidad, respetar los límites y apoyarse en familia.'],image:'/assets/all-infinity/card-01.webp',url:'/app/all-infinity.html'},
@@ -54,7 +56,7 @@ function renderCards(){
    title:['Thinking of You','Pensando en ti'],
    tag:['OCCASION','OCASIÓN'],
    description:['Find a card for a gentle check-in.','Encuentra una tarjeta para acompañar a alguien.'],
-   url:'/app/thinking-of-you.html'
+   url:'/app/#occasion-thinking-of-you'
  }, catalog.find(card=>card.id==='thanksgiving-truth'), catalog.find(card=>card.id==='all-infinity'), catalog.find(card=>card.id==='anytime-hugs')]:catalog.filter(card=>filter==='all'||(filter==='holidays'?card.holiday:filter==='anniversary'?card.id==='anniversary-motion':filter==='thinking-of-you'?card.occasion===filter:filter==='birthday'?card.birthday:filter==='wedding'?false:filter==='ready'&&card.id==='winter-hug'?true:card.type===filter));
  grid.replaceChildren(...(filter==='animated'?[]:cards.map(cardNode)));
  if(filter==='animated'){

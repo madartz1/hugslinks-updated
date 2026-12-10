@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071f3b">
+  <meta name="referrer" content="no-referrer">
+  <title>I Miss You · HUGSLinks Cards</title>
+  <link rel="stylesheet" href="/app/app.css">
+  <link rel="stylesheet" href="/app/miss-you-hug.css">
+  <link rel="stylesheet" href="/app/approved-card-layout.css">
+  <script defer src="/app/miss-you-hug.js"></script>
+</head>
+<body>
+  <main class="miss-you-card">
+    <a class="button navy" href="/app/#occasion-thinking-of-you">← Thinking of You</a>
+    <h1>I Miss You</h1>
+    <div id="selected-cover"><img src="/assets/miss-you-hug/cover.webp" width="768" height="768" alt="I Miss You greeting card cover"></div>
+    <button class="button navy" id="preview-full-card" type="button">Preview Full Card</button>
+    <section id="recipient-preview" aria-label="Card preview" hidden>
+      <button class="button navy" id="open-envelope" type="button">
+        <img src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+        <span>Open Your HUG</span>
+      </button>
+      <div class="story-card signature-story" id="story" hidden>
+        <section data-page class="story-page story-cover" aria-label="Front cover">
+          <div id="preview-cover"><img src="/assets/miss-you-hug/cover.webp" width="768" height="768" alt="The penguin couple calls from separate homes"></div>
+        </section>
+        <section data-page class="story-page story-wish" aria-label="Inside greeting" hidden>
+          <img class="inside-art" id="wish-art" src="/assets/miss-you-hug/inside.webp" width="768" height="768" alt="The penguin couple leans against their windows during a quiet call">
+          <span class="inside-heart" aria-hidden="true">♡</span>
+          <div class="approved-letter" style="--inside-art:url('/assets/miss-you-hug/inside.webp')">
+            <p id="wish">Even from here, hearing your voice feels like coming home. I miss the little things, especially sitting next to you.</p>
+          </div>
+          <div class="approved-personal"><p id="personal-note" dir="auto" hidden></p></div>
+        </section>
+        <section data-page class="story-page story-message approved-closing" aria-label="Card back" hidden>
+          <img class="approved-back-artwork" src="/assets/hugs-card-back.webp" width="800" height="1000" alt="HUGSLinks house-and-heart back cover">
+          <div class="approved-hearts" aria-hidden="true">
+            <span style="--drift:-40px;--delay:0s">♥</span><span style="--drift:5px;--delay:.3s">♥</span><span style="--drift:45px;--delay:.6s">♥</span>
+          </div>
+        </section>
+      </div>
+      <nav class="miss-you-controls" id="page-controls" aria-label="Card pages" hidden>
+        <button class="button navy" type="button" id="previous-page" disabled>Back</button>
+        <span role="status" id="page-status">Cover · 1 of 3</span>
+        <button class="button navy" type="button" id="next-page">Turn the Page</button>
+      </nav>
+      <div id="final-mission" hidden>
+        <a class="approved-send" href="/app/miss-you-hug.html#send">Send This Card</a>
+        <a href="/app/#occasion-thinking-of-you">Back to Collection</a>
+      </div>
+    </section>
+    <section class="card-body miss-you-send" id="send">
+      <h2>Send this HUG</h2>
+      <p>Add a note and share the card link by email, text, or your favorite app. Anyone with the link can read the note.</p>
+      <label for="note">Personal note <span class="small">(optional)</span></label>
+      <textarea id="note" rows="3" maxlength="350" placeholder="What do you miss most about them?"></textarea>
+      <button class="button navy" type="button" id="share-card">Share card link</button>
+      <p id="share-status" role="status"></p>
+      <details>
+        <summary>Watch how to send this card</summary>
+        <video controls playsinline preload="none" width="720" height="1280" style="display:block;width:min(100%,22rem);height:auto;margin-block:1rem" aria-label="How to send I Miss You">
+          <source src="https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/43a046219ac94d8a86e9ead79f60fbef.mp4" type="video/mp4">
+        </video>
+      </details>
+      <label for="share-link" id="share-label" hidden>Copy this card link</label>
+      <input id="share-link" readonly hidden>
+    </section>
+  </main>
+</body>
+</html>
