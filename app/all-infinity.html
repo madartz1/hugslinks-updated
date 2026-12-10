@@ -93,7 +93,8 @@
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css">
-<script src="/app/vip-checkout-opt-in.js"></script></head>
+<script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
+</head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasion-thinking-of-you">Back to Thinking of You</a></header>
   <main>
@@ -410,8 +411,8 @@
         }
       }
 
-      async function openDeliveredCard(token, complimentary = false) {
-        if(!complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"all-infinity",token}));location.replace("/app/#account");return;}
+      async function openDeliveredCard(token, complimentary = false, guest = false) {
+        if(!guest && !complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"all-infinity",token}));location.replace("/app/#account");return;}
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
@@ -425,7 +426,7 @@
             result = await response.json();
             if (!response.ok) throw new Error(result.error || "This HUG could not be found.");
           } else {
-            result = await request(null, token);
+            result = guest ? await request({ action: "open-guest", token }) : await request(null, token);
           }
           const { card, design } = result;
           if (complimentary) {
@@ -444,13 +445,18 @@
           delivery.hidden = true;
           showSelectedCard(card.card);
           selectedCover.hidden = true;
+          if (guest) window.hugsOfferGuestSave("all-infinity", token);
           openEnvelope.focus();
         } catch (error) {
           status.textContent = error.message;
         }
       }
 
-      if (hash.has("hug") || hash.has("complimentary")) {
+      if (hash.has("open")) {
+        delivery.hidden = false;
+        recipientView = true;
+        openDeliveredCard(hash.get("open"), false, true);
+      } else if (hash.has("hug") || hash.has("complimentary")) {
         recipientView = true;
         delivery.hidden = false;
         openDeliveredCard(hash.get("complimentary") || hash.get("hug"), hash.has("complimentary"));
@@ -465,6 +471,7 @@
           try {
             const { url } = await request({
               card: selected,
+              guestPreview: true,
               email: byId("sender-email").value,
               recipientEmail: byId("recipient-email").value, recipientPhone: byId("recipient-phone").value,
               color: byId("color").value,

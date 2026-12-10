@@ -131,7 +131,8 @@
 </style>
 <script>
 document.addEventListener("click",function(e){const el=e.target.closest(".signature-hug-premium,.signature-hug-action");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const heart=document.createElement("span");heart.className="signature-heart";heart.setAttribute("aria-hidden","true");heart.textContent=i%2?"♡":"♥";heart.style.left=(r.left+r.width*(.22+i*.09))+"px";heart.style.top=(r.top+r.height*.5)+"px";heart.style.setProperty("--size",(16+i%3*3)+"px");heart.style.setProperty("--dx",((i-3)*19)+"px");document.body.append(heart);setTimeout(()=>heart.remove(),1150)}},true);
-</script><script src="/app/vip-checkout-opt-in.js"></script></head>
+</script><script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
+</head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#birthdays">Back to Birthdays</a></header>
   <main>
@@ -501,8 +502,8 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
         }
       }
 
-      async function openDeliveredCard(token, complimentary = false) {
-        if(!complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"birthday-hugs",token}));location.replace("/app/#account");return;}
+      async function openDeliveredCard(token, complimentary = false, guest = false) {
+        if(!guest && !complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"birthday-hugs",token}));location.replace("/app/#account");return;}
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
@@ -516,7 +517,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
             result = await response.json();
             if (!response.ok) throw new Error(result.error || "This HUG could not be found.");
           } else {
-            result = await request(null, token);
+            result = guest ? await request({ action: "open-guest", token }) : await request(null, token);
           }
           const { card, design } = result;
           if (complimentary) {
@@ -535,13 +536,18 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
           delivery.hidden = true;
           showSelectedCard(card.card);
           selectedCover.hidden = true;
+          if (guest) window.hugsOfferGuestSave("birthday-hugs", token);
           openEnvelope.focus();
         } catch (error) {
           status.textContent = error.message;
         }
       }
 
-      if (hash.has("hug") || hash.has("complimentary")) {
+      if (hash.has("open")) {
+        delivery.hidden = false;
+        recipientView = true;
+        openDeliveredCard(hash.get("open"), false, true);
+      } else if (hash.has("hug") || hash.has("complimentary")) {
         recipientView = true;
         delivery.hidden = false;
         openDeliveredCard(hash.get("complimentary") || hash.get("hug"), hash.has("complimentary"));
@@ -563,6 +569,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
           try {
             const { url } = await request({
               card: selected,
+              guestPreview: true,
               ownerTest: ownerMode,
               email: ownerMode ? readOwner().email : byId("sender-email").value,
               recipientEmail: byId("recipient-email").value, recipientPhone: byId("recipient-phone").value,
