@@ -1,0 +1,32 @@
+.miss-you-card { max-width: 38rem; margin: auto; padding: 1rem; }
+.miss-you-book { overflow: hidden; background: #071a37; color: #fdf5e9; }
+.miss-you-art { display: block; width: 100%; height: auto; }
+.miss-you-scene { position: relative; overflow: hidden; }
+.miss-you-hearts {
+  position: absolute;
+  inset: 47% 24% auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  color: #c5eaff;
+  font-size: clamp(1.15rem, 5vw, 2.5rem);
+  text-shadow: 0 0 12px #57c1ff, 0 0 20px #7c91ff;
+}
+.miss-you-hearts span { animation: miss-you-heart 4s ease-in-out infinite; }
+.miss-you-hearts span:nth-child(2) { color: #e3bdff; animation-delay: .7s; }
+.miss-you-hearts span:nth-child(3) { animation-delay: 1.4s; }
+@keyframes miss-you-heart {
+  0%, 100% { transform: translateY(.65rem) scale(.9); opacity: .45; }
+  50% { transform: translateY(-.65rem) scale(1.15); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miss-you-hearts span { animation: none; }
+}
+.miss-you-message { text-align: center; }
+.miss-you-note { white-space: pre-wrap; overflow-wrap: anywhere; color: #dbefff; }
+.miss-you-controls { display: flex; gap: .45rem; align-items: center; justify-content: space-between; margin: 1rem 0; }
+.miss-you-controls button:disabled { opacity: .55; cursor: default; }
+.miss-you-send { scroll-margin-top: 1rem; }
+.miss-you-send label { display: block; }
+.miss-you-send textarea, .miss-you-send input { display: block; width: 100%; margin: .5rem 0; padding: .65rem; font: inherit; }
+.miss-you-card [hidden] { display: none !important; }
