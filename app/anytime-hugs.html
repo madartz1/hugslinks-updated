@@ -27,7 +27,7 @@
 
     .panel { max-width: 545px; margin: 0 auto; background: #102d55; border: 1px solid #3377b3; border-radius: 18px; padding: 16px; }
     .selected-cover { width: min(100%, 252px); margin: 0 auto 18px; }
-    #preview-heading { text-align: center; }
+    #preview-heading { text-align: center; font-size: clamp(1.28rem, 3vw, 1.85rem); line-height: 1.15; }
     .preview { text-align: center; overflow-wrap: anywhere; scroll-margin-top: 16px; }
     .preview-intro { text-align: center; margin: 0 auto 18px; }
     .gift-open:focus-visible { outline-offset: 4px; }
@@ -93,7 +93,8 @@
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css">
-<script src="/app/vip-checkout-opt-in.js"></script></head>
+<script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
+</head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasion-thinking-of-you">Back to Thinking of You</a></header>
   <main>
@@ -101,12 +102,12 @@
       <p id="delivery-status" role="status"></p>
       <button id="retry-delivery" type="button" hidden>Retry delivery</button>
       <a id="delivered-card" hidden>View your sent HUG</a>
-      <a id="text-delivered-card" hidden>Text this HUG</a>
+      <a id="text-delivered-card" hidden>Share by text</a>
     </section>
     <div id="gallery">
       <p class="muted">HUGSLinks Cards</p>
       <h1>Anytime Hugs</h1>
-      <p>Tap a card cover to choose it. Then tap Preview Full Card to see all three pages.</p>
+      <p>Tap a card cover to choose it. Then tap Preview card to see all three pages.</p>
       <a class="browse-cards" href="#cards">Browse cards</a>
       <p><a href="https://hugslinks-card-app.netlify.app/how-your-card-helps.html">Explore the HUGSLinks mission</a></p>
       <nav id="filters" aria-label="Card categories">
@@ -119,9 +120,9 @@
     </div>
     <section class="panel" id="card-editor" aria-labelledby="preview-heading" hidden>
         <button type="button" class="back" id="back-to-cards">← Back to cards</button>
-        <h1 id="preview-heading" tabindex="-1">Your selected card</h1>
+        <h1 id="preview-heading" class="selected-card-title" tabindex="-1">Preview card</h1>
         <div class="preview-intro" id="preview-intro">
-          <button type="button" class="browse-cards" id="preview-full-card">Preview Full Card</button>
+          <button type="button" class="browse-cards" id="preview-full-card">Preview card</button>
         </div>
         <div class="selected-cover" id="selected-cover" role="img"></div>
         <div id="personalize">
@@ -136,14 +137,14 @@
         <form id="send-hug" hidden>
           <label>Your email <input id="sender-email" type="email" autocomplete="email" maxlength="254" required></label>
           <label>Recipient email <input id="recipient-email" type="email" autocomplete="off" maxlength="254"></label>
-          <label>Recipient phone <input id="recipient-phone" type="tel" autocomplete="off" maxlength="40" aria-describedby="recipient-delivery-help"></label>
-          <p id="recipient-delivery-help">Enter an email address or phone number. For phone delivery, open your messaging app after checkout and send the card link.</p>
+          <label>Share by text · recipient phone <input id="recipient-phone" type="tel" autocomplete="off" maxlength="40" aria-describedby="recipient-delivery-help"></label>
+          <p id="recipient-delivery-help">Enter an email address or phone number. Choose Share by text after checkout to open your messaging app with the card link ready to send.</p>
           <button type="submit">Send This HUG · $2.22</button>
           <p id="checkout-status" role="status">Your receipt goes to your email.</p>
         </form>
         </div>
         <section class="preview" id="recipient-preview" aria-label="Recipient preview">
-          <button type="button" class="back" id="back-to-personalize" hidden>Back to Personalize</button>
+          <button type="button" class="back" id="back-to-personalize" hidden>Personalize this card</button>
           <p id="preview-instructions" class="notice">Open the envelope, then use the buttons below the card to read all three pages.</p>
           <button id="open-envelope" class="gift-open" type="button">
             <span id="envelope" class="envelope-art" data-color="navy">
@@ -196,7 +197,7 @@
     const nextPage = byId("next-page");
     const previousPage = byId("previous-page");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const nextLabels = ["Turn the Page", "Read Your Message", "Replay"];
+    const nextLabels = ["Turn the Page", "See Back Cover", "Replay"];
     let selected;
     let recipientView = false;
     let complimentaryDesign;
@@ -221,6 +222,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = complimentaryDesign || cards[index];
+      byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
       byId("front").textContent = "Card cover";
@@ -391,9 +393,10 @@
         retry.hidden = true;
         status.textContent = "Verifying your payment…";
         try {
-          const { link, recipientPhone, recipientEmailed } = await request({ action: "finish", session, buyer: hash.get("buyer") });
+          const { link, senderLink, recipientPhone, recipientEmailed } = await request({ action: "finish", session, buyer: hash.get("buyer") });
           const cardLink = byId("delivered-card");
-          cardLink.href = link;
+          cardLink.href = senderLink || link;
+          if (senderLink && senderLink !== link) cardLink.textContent = "View card and delivery status";
           cardLink.hidden = false;
           const textLink = byId("text-delivered-card");
           if (recipientPhone) {
@@ -401,7 +404,7 @@
             textLink.hidden = false;
           }
           status.textContent = recipientPhone
-            ? (recipientEmailed ? "Your card was emailed. You can also send it by text." : "Your payment is confirmed. Tap Text this HUG to send your card.")
+            ? (recipientEmailed ? "Your card was emailed. You can also send it by text." : "Your payment is confirmed. Choose Share by text to send your card.")
             : "Your HUG and receipt were sent.";
           history.replaceState(null, "", location.pathname);
         } catch (error) {
@@ -410,8 +413,8 @@
         }
       }
 
-      async function openDeliveredCard(token, complimentary = false) {
-        if(!complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"anytime-hugs",token}));location.replace("/app/#account");return;}
+      async function openDeliveredCard(token, complimentary = false, guest = false, sent = false) {
+        if(!guest && !sent && !complimentary && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"anytime-hugs",token}));location.replace("/app/#account");return;}
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
@@ -425,7 +428,7 @@
             result = await response.json();
             if (!response.ok) throw new Error(result.error || "This HUG could not be found.");
           } else {
-            result = await request(null, token);
+            result = guest || sent ? await request({ action: sent ? "open-sent" : "open-guest", token }) : await request(null, token);
           }
           const { card, design } = result;
           if (complimentary) {
@@ -444,13 +447,23 @@
           delivery.hidden = true;
           showSelectedCard(card.card);
           selectedCover.hidden = true;
+          if (guest) {
+            window.hugsOfferGuestSave("anytime-hugs", token);
+            if (result.tracksOpens) window.hugsTrackGuestOpen(openEnvelope, request, token);
+          }
+          if (sent) window.hugsShowSentCardStatus(openEnvelope, request, token, result);
           openEnvelope.focus();
         } catch (error) {
           status.textContent = error.message;
         }
       }
 
-      if (hash.has("hug") || hash.has("complimentary")) {
+      if (hash.has("open") || hash.has("sent")) {
+        const sent = hash.has("sent");
+        delivery.hidden = false;
+        recipientView = true;
+        openDeliveredCard(hash.get("sent") || hash.get("open"), false, !sent, sent);
+      } else if (hash.has("hug") || hash.has("complimentary")) {
         recipientView = true;
         delivery.hidden = false;
         openDeliveredCard(hash.get("complimentary") || hash.get("hug"), hash.has("complimentary"));
@@ -465,6 +478,8 @@
           try {
             const { url } = await request({
               card: selected,
+              guestPreview: true,
+              trackOpens: true,
               email: byId("sender-email").value,
               recipientEmail: byId("recipient-email").value, recipientPhone: byId("recipient-phone").value,
               color: byId("color").value,
