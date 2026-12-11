@@ -33,8 +33,23 @@
 
     .tier-art{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}
     .card-showcase{padding:42px 20px 58px;background:linear-gradient(180deg,#071f3b,#041326);color:#fff}.showcase-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}.showcase-head h2{margin:6px 0;color:#fff;font-size:clamp(1.8rem,4vw,2.8rem)}.showcase-head p{max-width:620px;margin:0;color:#c8dfef}.carousel-controls{display:flex;gap:8px;flex:0 0 auto}.carousel-button{width:46px;height:46px;border:1px solid rgba(255,255,255,.34);border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:1.25rem;cursor:pointer}.carousel-button:hover,.carousel-button:focus-visible{background:#72cfff;color:#071f3b;outline:3px solid rgba(114,207,255,.28);outline-offset:2px}
-    .card-window{position:relative;overflow:hidden;border:1px solid rgba(114,207,255,.28);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.035));box-shadow:0 26px 70px rgba(0,0,0,.3);padding:20px}.card-window::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 36px rgba(114,207,255,.12)}.card-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:4px 2px 12px}.card-track::-webkit-scrollbar{display:none}.showcase-card{scroll-snap-align:start;flex:0 0 clamp(220px,29vw,310px);display:block;position:relative;border-radius:20px;overflow:hidden;background:#fff;color:#071f3b;text-decoration:none;box-shadow:0 14px 32px rgba(0,0,0,.28);transition:transform .25s ease,box-shadow .25s ease}.showcase-card:hover,.showcase-card:focus-visible{transform:translateY(-6px);box-shadow:0 20px 46px rgba(0,0,0,.38);outline:3px solid #72cfff;outline-offset:3px}.showcase-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#0b1c42}.showcase-label{display:block;padding:14px 16px;font-weight:900}.showcase-label small{display:block;margin-top:3px;color:#5a6f82;font-weight:650}.showcase-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:0 4px}.showcase-cta p{margin:0;color:#c8dfef}.showcase-cta a{white-space:nowrap}
-    @media(max-width:720px){.showcase-head{align-items:flex-start;flex-direction:column}.carousel-controls{align-self:flex-end}.card-window{margin-left:-8px;margin-right:-8px;padding:14px}.showcase-card{flex-basis:78vw}.showcase-cta{align-items:flex-start;flex-direction:column}.showcase-cta a{width:100%}}
+    .card-window{position:relative;overflow:hidden;box-sizing:border-box;border:1px solid rgba(114,207,255,.28);border-radius:20px;background:#06182d;box-shadow:0 20px 48px rgba(0,0,0,.27);padding:8px}
+    .card-track{--cover-height:clamp(208px,27vw,282px);display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;scroll-padding-inline:4px;padding:4px}
+    .card-track::-webkit-scrollbar{display:none}
+    .showcase-card{scroll-snap-align:start;flex:none;display:block;box-sizing:border-box;width:max-content;border-radius:12px;overflow:hidden;background:#fff;color:#071f3b;text-decoration:none;transition:box-shadow .2s ease}
+    .showcase-card:hover,.showcase-card:focus-visible{box-shadow:0 0 0 2px #72cfff;outline:2px solid #72cfff;outline-offset:-2px}
+    .showcase-cover{display:block;padding:5px;background:#0b1c42}
+    .showcase-card .catalog-hug-frame{display:block;box-sizing:border-box;width:max-content;border:3px solid #0b2f59;border-radius:8px;padding:12px;background:
+      url("/assets/HUGS_Header_Logo_Transparent.png") center top/10px 10px space no-repeat,
+      url("/assets/HUGS_Header_Logo_Transparent.png") center bottom/10px 10px space no-repeat,
+      url("/assets/HUGS_Header_Logo_Transparent.png") left center/10px 10px no-repeat space,
+      url("/assets/HUGS_Header_Logo_Transparent.png") right center/10px 10px no-repeat space,#e5f3fc;
+      box-shadow:0 0 0 1px #91d4ff,inset 0 0 0 1px #91d4ff}
+    .showcase-card .catalog-hug-frame img{display:block;width:auto;max-width:none;height:var(--cover-height);object-fit:contain}
+    .showcase-label{display:block;box-sizing:border-box;width:100%;contain:inline-size;padding:9px 11px;font-weight:900}
+    .showcase-label small{display:block;margin-top:2px;color:#5a6f82;font-weight:650}
+    .showcase-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding:0 4px}.showcase-cta p{margin:0;color:#c8dfef}.showcase-cta a{white-space:nowrap}
+    @media(max-width:720px){.showcase-head{align-items:flex-start;flex-direction:column;gap:10px}.carousel-controls{align-self:flex-end}.card-window{padding:5px}.card-track{--cover-height:min(68vw,282px);gap:10px}.showcase-cta{align-items:flex-start;flex-direction:column}.showcase-cta a{width:100%}}
     @media(prefers-reduced-motion:reduce){.founding-number,.founding-number::before,.founding-number::after{animation:none}.card-track{scroll-behavior:auto}.showcase-card{transition:none}}
   </style>
 </head>
@@ -76,12 +91,12 @@
       </div>
       <div class="card-window">
         <div class="card-track" id="member-card-carousel" tabindex="0" aria-label="Featured HUGSLinks card collections">
-          <a class="showcase-card" href="/app/thinking-of-you.html?card=0" aria-label="Personalize and purchase this Thinking of You card"><img src="/assets/thinking-of-you/card-01.webp" alt="Thinking of You HUGSLinks card cover" width="768" height="960" loading="eager"><span class="showcase-label">Thinking of You<small>Personalize and purchase this card</small></span></a>
-          <a class="showcase-card" href="/app/birthday-hugs.html?card=4" aria-label="Personalize and purchase this Birthday HUGS card"><img src="/assets/birthday-hugs/card-05.webp" alt="Birthday HUGSLinks card cover" width="768" height="960" loading="lazy"><span class="showcase-label">Birthday HUGS<small>Personalize and purchase this card</small></span></a>
-          <a class="showcase-card" href="/app/anytime-hugs.html?card=2" aria-label="Personalize and purchase this Anytime HUGS card"><img src="/assets/anytime-hugs/card-03.webp" alt="Anytime HUGSLinks card cover" width="768" height="960" loading="lazy"><span class="showcase-label">Anytime HUGS<small>Personalize and purchase this card</small></span></a>
-          <a class="showcase-card" href="/app/all-infinity.html?card=1" aria-label="Personalize and purchase this Infinity card"><img src="/assets/all-infinity/card-02.webp" alt="Infinity HUGSLinks card cover" width="768" height="960" loading="lazy"><span class="showcase-label">Infinity Cards<small>Personalize and purchase this card</small></span></a>
-          <a class="showcase-card" href="/app/gen-z-holiday-hugs.html?card=3" aria-label="Personalize and purchase this Gen Z Holiday HUGS card"><img src="/assets/gen-z-holiday-hugs/card-04.webp" alt="Gen Z Holiday HUGSLinks card cover" width="768" height="960" loading="lazy"><span class="showcase-label">Gen Z Holiday HUGS<small>Personalize and purchase this card</small></span></a>
-          <a class="showcase-card" href="/app/thanksgiving-truth.html?card=5" aria-label="Personalize and purchase this Truth and Connection card"><img src="/assets/thanksgiving-truth/card-06.webp" alt="Truth and connection HUGSLinks card cover" width="768" height="960" loading="lazy"><span class="showcase-label">Truth & Connection<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/thinking-of-you.html?card=0" aria-label="Personalize and purchase this Thinking of You card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/thinking-of-you/card-01.webp" alt="Thinking of You HUGSLinks card cover" width="420" height="560" loading="eager"></span></span><span class="showcase-label">Thinking of You<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/birthday-hugs.html?card=4" aria-label="Personalize and purchase this Birthday HUGS card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/birthday-hugs/card-05.webp" alt="Birthday HUGSLinks card cover" width="512" height="512" loading="lazy"></span></span><span class="showcase-label">Birthday HUGS<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/anytime-hugs.html?card=2" aria-label="Personalize and purchase this Anytime HUGS card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/anytime-hugs/card-03.webp" alt="Anytime HUGSLinks card cover" width="600" height="800" loading="lazy"></span></span><span class="showcase-label">Anytime HUGS<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/all-infinity.html?card=1" aria-label="Personalize and purchase this Infinity card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/all-infinity/card-02.webp" alt="Infinity HUGSLinks card cover" width="720" height="960" loading="lazy"></span></span><span class="showcase-label">Infinity Cards<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/gen-z-holiday-hugs.html?card=3" aria-label="Personalize and purchase this Gen Z Holiday HUGS card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/gen-z-holiday-hugs/card-04.webp" alt="Gen Z Holiday HUGSLinks card cover" width="760" height="760" loading="lazy"></span></span><span class="showcase-label">Gen Z Holiday HUGS<small>Personalize and purchase this card</small></span></a>
+          <a class="showcase-card" href="/app/thanksgiving-truth.html?card=5" aria-label="Personalize and purchase this Truth and Connection card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/thanksgiving-truth/card-06.webp" alt="Truth and connection HUGSLinks card cover" width="512" height="512" loading="lazy"></span></span><span class="showcase-label">Truth & Connection<small>Personalize and purchase this card</small></span></a>
         </div>
       </div>
       <div class="showcase-cta"><p>Choose a paid card, personalize it, and opt in during checkout to qualify.</p><a class="member-primary" href="/app/#collection">Explore all paid HUGS Cards</a></div>
@@ -206,15 +221,21 @@ fetch("/.netlify/functions/vip-enrollment-status",{cache:"no-store"}).then(respo
 }).catch(()=>{});
 const memberCarousel=document.querySelector("#member-card-carousel");
 if(memberCarousel){
- const step=()=>Math.min(memberCarousel.clientWidth*.82,328);
- const move=direction=>memberCarousel.scrollBy({left:direction*step(),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+ const cards=[...memberCarousel.querySelectorAll(".showcase-card")];
+ const move=direction=>{
+  if(!cards.length)return;
+  const left=memberCarousel.scrollLeft, edge=memberCarousel.getBoundingClientRect().left;
+  const points=cards.map(card=>card.getBoundingClientRect().left-edge+left-4);
+  const target=direction>0?points.find(point=>point>left+6):points.slice().reverse().find(point=>point<left-6);
+  memberCarousel.scrollTo({left:target??(direction>0?memberCarousel.scrollWidth:0),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+ };
  document.querySelector("#card-carousel-prev")?.addEventListener("click",()=>move(-1));
  document.querySelector("#card-carousel-next")?.addEventListener("click",()=>move(1));
  let timer;
  const stop=()=>clearInterval(timer);
  const start=()=>{stop();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>{
   const atEnd=memberCarousel.scrollLeft+memberCarousel.clientWidth>=memberCarousel.scrollWidth-8;
-  memberCarousel.scrollTo({left:atEnd?0:memberCarousel.scrollLeft+step(),behavior:"smooth"});
+  if(atEnd)memberCarousel.scrollTo({left:0,behavior:"smooth"});else move(1);
  },5200);};
  memberCarousel.addEventListener("mouseenter",stop);memberCarousel.addEventListener("mouseleave",start);
  memberCarousel.addEventListener("focusin",stop);memberCarousel.addEventListener("focusout",start);
