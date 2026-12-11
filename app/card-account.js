@@ -92,7 +92,7 @@
   return result;
  }
  const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving","gen-z-holiday-hugs"];
- const ownerTestViewer=c=>c==="anytime-hugs"||c==="all-infinity"?c:"birthday-hugs";
+ const ownerTestViewer=c=>["anytime-hugs","all-infinity","thinking-of-you"].includes(c)?c:"birthday-hugs";
  const traditionalPage=c=>({christmas:"christmas-2026",thanksgiving:"thanksgiving-2026"}[c]||c);
  async function traditionalRequest(collection,token){
   if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
