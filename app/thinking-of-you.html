@@ -456,12 +456,31 @@
         }
       }
 
-      async function openDeliveredCard(token, guest = false, sent = false) {
-        if(!guest && !sent && !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"thinking-of-you",token}));location.replace("/app/#account");return;}
+      async function openDeliveredCard(token, { guest = false, sent = false, complimentary = false } = {}) {
+        let account;
+        if (!guest && !sent) {
+          try { account = JSON.parse(sessionStorage.getItem("hugs-card-sender") || "null"); } catch {}
+          if (!account?.session) {
+            const pending = complimentary ? "hugs-pending-complimentary" : "hugs-pending-traditional";
+            sessionStorage.setItem(pending, JSON.stringify({ collection: "thinking-of-you", token }));
+            location.replace("/app/#account");
+            return;
+          }
+        }
         gallery.hidden = true;
         status.textContent = "Opening your HUG…";
         try {
-          const result = guest || sent ? await request({ action: sent ? "open-sent" : "open-guest", token }) : await request(null, token);
+          let result;
+          if (complimentary) {
+            const url = new URL("/.netlify/functions/admin-send-birthday-hug", location.origin);
+            url.searchParams.set("hug", token);
+            const response = await fetch(url, { headers: { Authorization: "Bearer " + account.session }, cache: "no-store", referrerPolicy: "no-referrer" });
+            result = await response.json();
+            if (!response.ok) throw new Error(result.error || "This HUG could not be found.");
+            if (result.card?.collection !== "thinking-of-you") throw new Error("This HUG could not be found.");
+          } else {
+            result = guest || sent ? await request({ action: sent ? "open-sent" : "open-guest", token }) : await request(null, token);
+          }
           const { card } = result;
           if (!Number.isInteger(card?.card) || !cards[card.card]) throw new Error("This HUG could not be found.");
           byId("recipient").value = card.recipient;
@@ -485,10 +504,13 @@
         }
       }
 
-      if (hash.has("open") || hash.has("sent")) {
+      if (hash.has("complimentary")) {
+        delivery.hidden = false;
+        openDeliveredCard(hash.get("complimentary"), { complimentary: true });
+      } else if (hash.has("open") || hash.has("sent")) {
         const sent = hash.has("sent");
         delivery.hidden = false;
-        openDeliveredCard(hash.get("sent") || hash.get("open"), !sent, sent);
+        openDeliveredCard(hash.get("sent") || hash.get("open"), { guest: !sent, sent });
       } else if (hash.has("hug")) {
         delivery.hidden = false;
         openDeliveredCard(hash.get("hug"));
