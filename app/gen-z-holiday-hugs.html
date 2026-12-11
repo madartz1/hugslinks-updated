@@ -460,6 +460,14 @@
       });
     }
     renderCards();
+    const entryParams = new URLSearchParams(location.search);
+    if (!entryParams.has("session_id") && !location.hash) {
+      const index = entryParams.get("card");
+      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)]) {
+        showSelectedCard(Number(index));
+        if (entryParams.get("preview") === "1") setPreviewMode(true);
+      }
+    }
     const checkoutForm=byId("genz-checkout");
     window.HugsVipCheckout?.mount(checkoutForm,checkoutForm.querySelector("button[type=submit]"));
     const checkoutNotice=document.createElement("div");

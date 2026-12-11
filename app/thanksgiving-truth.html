@@ -407,6 +407,14 @@
       });
     }
     renderCards();
+    const entryParams = new URLSearchParams(location.search);
+    if (!entryParams.has("session_id") && !location.hash) {
+      const index = entryParams.get("card");
+      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)]) {
+        showSelectedCard(Number(index));
+        if (entryParams.get("preview") === "1") setPreviewMode(true);
+      }
+    }
 
     if (location.origin === "https://hugslinks.com") {
       const endpoint = "https://hugslinks-card-app.netlify.app/.netlify/functions/thanksgiving-truth-live";
