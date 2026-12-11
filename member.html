@@ -12,7 +12,7 @@
     .member-hero::before{width:340px;height:340px;right:-170px;top:-160px;background:radial-gradient(circle,rgba(114,207,255,.22),transparent 68%)}
     .member-hero::after{width:240px;height:240px;left:-120px;bottom:-150px;background:radial-gradient(circle,rgba(79,154,255,.18),transparent 70%)}
     .member-wrap{max-width:1120px;margin:auto}.member-kicker{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(114,207,255,.42);border-radius:999px;padding:8px 14px;color:#9edcff;font-weight:900;letter-spacing:.12em;font-size:.78rem;background:rgba(255,255,255,.05)}
-    .member-hero h1{max-width:980px;font-size:clamp(2.5rem,7vw,5.6rem);line-height:.98;margin:20px 0 16px;color:#fff;letter-spacing:-.045em}.member-hero h1 .founding-number{position:relative;display:inline-block;color:#72cfff;text-shadow:0 0 18px rgba(47,158,231,.58),0 0 48px rgba(47,158,231,.28);animation:numberGlow 2.8s ease-in-out infinite}
+    .member-hero h1{max-width:980px;font-size:clamp(2.5rem,7vw,5.6rem);line-height:.98;margin:20px 0 16px;color:#fff;letter-spacing:-.045em}.member-hero h1{--founding-accent:#72cfff}.founding-heading-text{text-shadow:0 .045em .11em var(--founding-accent),0 0 .24em rgba(114,207,255,.24)}.member-hero h1 .founding-number{position:relative;display:inline-block;color:var(--founding-accent);text-shadow:0 0 18px rgba(47,158,231,.58),0 0 48px rgba(47,158,231,.28);animation:numberGlow 2.8s ease-in-out infinite}
     .founding-number::before,.founding-number::after{content:"✦";position:absolute;color:#dff7ff;font-size:clamp(.78rem,1.8vw,1.35rem);text-shadow:0 0 14px #72cfff;animation:sparkle 2.2s ease-in-out infinite}
     .founding-number::before{left:8%;top:-.28em}.founding-number::after{right:-.05em;bottom:-.14em;animation-delay:1.05s}
     @keyframes numberGlow{0%,100%{transform:translateY(0);filter:brightness(1)}50%{transform:translateY(-3px);filter:brightness(1.22)}}
@@ -72,7 +72,7 @@ a.member-primary.member-premium-cta span{position:relative;z-index:2}.member-pre
   <section class="member-hero">
     <div class="member-wrap">
       <div class="member-kicker">HUGS VIP • FOUNDING 3,333</div>
-      <h1>Become one of the Founding <span class="founding-number">3,333.</span></h1>
+      <h1><span class="founding-heading-text">Become one of the Founding</span> <span class="founding-number">3,333.</span></h1>
       <p class="member-invite">Send a meaningful HUG. Claim a permanent founding number. Take your place in the story from the beginning.</p>
       <p class="member-lead">The first 3,333 qualifying customers who purchase a paid HUGS Card earn free VIP founding membership: numbers 1–333 become Gold Founding Members and numbers 334–3,333 become Silver Club Members. Your numbered membership card stays in My Cards as recognition of when you joined. Free and promotional cards do not qualify. You must be 18 or older, use a verified HUGS Cards account, and accept the <a href='/member-terms'>membership terms</a>. Future benefits are subject to availability.</p>
       <p id="vip-enrollment-status" role="status">New VIP enrollment is not open yet. Existing members can still access their membership.</p>
