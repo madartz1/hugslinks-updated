@@ -29,6 +29,10 @@
     .navigator-footer a{color:#8fd3ff;font-weight:800}
     @media(max-width:720px){.navigator-grid{grid-template-columns:1fr}.navigator-support{grid-column:auto}.navigator-shell{border-radius:22px}.navigator-choice{min-height:78px}}
     @media(prefers-reduced-motion:reduce){.navigator-choice{transition:none}.navigator-choice:hover{transform:none}}
+    .service-card{display:flex;flex-direction:column;cursor:pointer;text-decoration:none}
+    .service-card-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding:12px 0 2px;min-height:44px;font-weight:800;color:#12559b}
+    .service-card:hover .service-card-cta,.service-card:focus-visible .service-card-cta{text-decoration:underline}
+    .service-card:focus-visible{outline:3px solid #2f9ee7;outline-offset:3px}
   </style>
   <link rel="stylesheet" href="/featured-hug.css">
 </head>
@@ -166,34 +170,39 @@
       </div>
 
       <div class="grid cards">
-        <a class="card service-card" href="art-community.html">
+        <a class="card service-card" href="/art-community.html">
           <img src="assets/art-community.jpeg" alt="Art and Community">
           <h3>Art & Community</h3>
           <p>Premium art, creative programs, and support campaigns.</p>
+          <span class="service-card-cta">Explore Art &amp; Community <span aria-hidden="true">→</span></span>
         </a>
 
-        <a class="card service-card" href="food-support.html">
+        <a class="card service-card" href="/food-support.html">
           <img src="assets/food-support.jpeg" alt="Food Support">
           <h3>Food Support</h3>
           <p>Fresh food support, outreach and partner coordination.</p>
+          <span class="service-card-cta">Find Food Support <span aria-hidden="true">→</span></span>
         </a>
 
-        <a class="card service-card" href="housing-help.html">
+        <a class="card service-card" href="/housing-help.html">
           <img src="assets/housing-help.jpeg" alt="Housing Help">
           <h3>Housing Help</h3>
           <p>Housing navigation, advocacy and resource direction.</p>
+          <span class="service-card-cta">Get Housing Help <span aria-hidden="true">→</span></span>
         </a>
 
-        <a class="card service-card" href="business-services.html">
+        <a class="card service-card" href="/business-services.html">
           <img src="assets/business-services.jpeg" alt="Business Services">
           <h3>Business Services</h3>
           <p>Creative setup, digital support and business growth.</p>
+          <span class="service-card-cta">Explore Business Services <span aria-hidden="true">→</span></span>
         </a>
 
-        <a class="card service-card" href="help-app.html">
+        <a class="card service-card" href="/help-app.html">
           <img src="assets/help-app.jpeg" alt="HUGS Help App">
           <h3>HUGS Help App</h3>
           <p>The mobile help concept and service access point.</p>
+          <span class="service-card-cta">Open HUGS Help <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </section>
