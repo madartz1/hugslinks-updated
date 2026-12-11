@@ -130,3 +130,16 @@ test("original $6.99 link qualifies only with exact Stripe URL, price, live mode
  const altered={...event,data:{object:{...event.data.object,customer_details:{email:"someone-else@example.invalid"}}}};
  assert.equal(verifiedVipFromEvent(accountSecret,altered,pl),null);
 });
+
+test("current opt-in emits v2 while existing signed v1 checkout and payment-link receipts still verify",()=>{
+ const signing=(parts)=>createHmac("sha256",accountSecret).update(JSON.stringify(parts)).digest("hex");
+ const purpose="hugslinks:founding-vip:checkout:v1",v1="founding-vip-3333-v1";
+ assert.match(proof,/^v2\./);
+ assert.equal(issueVipProof(accountSecret,{...qualified,termsVersion:v1},time*1000),null);
+ const old="v1."+time+"."+signing([purpose,v1,true,time,qualified.flow,id,222,"usd",email]);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({metadata:{...original.metadata,hugs_vip_v1:old}})).verifiedAccountEmail,email);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({metadata:{...original.metadata,hugs_vip_v1:old.replace(/^v1/,"v2")}})),null);
+ const paymentLink="plink_FixtureABC",nonce="a".repeat(24);
+ const ref="vip1_"+time+"_"+nonce+"_"+signing([purpose,v1,"legacy-card-payment-link",paymentLink,699,time,nonce,email]);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({payment_link:paymentLink,client_reference_id:ref,amount_total:699,amount_subtotal:699}),paymentLink).verifiedAccountEmail,email);
+});

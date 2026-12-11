@@ -2,9 +2,10 @@ import {createHmac,timingSafeEqual} from "node:crypto";
 import {normalizeVipEmail} from "./vip-membership.mjs";
 
 export const VIP_CHECKOUT_ORIGIN="https://hugslinks.com";
-export const VIP_CHECKOUT_TERMS="founding-vip-3333-v1";
+export const VIP_CHECKOUT_TERMS="founding-vip-3333-v2";
+const consentVersions=Object.freeze({1:"founding-vip-3333-v1",2:VIP_CHECKOUT_TERMS});
 const purpose="hugslinks:founding-vip:checkout:v1";
-const proofShape=/^v1\.([1-9]\d{9})\.([a-f0-9]{64})$/;
+const proofShape=/^v([12])\.([1-9]\d{9})\.([a-f0-9]{64})$/;
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const motion=/^MOTION-\d{4}-[A-F0-9]{12}$/;
 const anniversary=/^ANNIVERSARY-\d{4}-[A-F0-9]{12}$/;
@@ -15,16 +16,16 @@ const success=new Set(["checkout.session.completed","checkout.session.async_paym
 const metadataFlag="hugs_vip_v1";
 export const VIP_LEGACY_CARD_URL="https://buy.stripe.com/cNi4gy1yA0s00e30488ww04";
 export const vipCardPaymentLink=env=>/^plink_[A-Za-z0-9]{5,250}$/.test(env.HUGS_MEMBER_PAYMENT_LINK_ID||"")?env.HUGS_MEMBER_PAYMENT_LINK_ID:null;
-const paymentLinkReference=/^vip1_([1-9]\d{9})_([a-f0-9]{24})_([a-f0-9]{64})$/;
-function signPaymentLink(key,paymentLink,issued,nonce,email){
- return createHmac("sha256",key).update(JSON.stringify([purpose,VIP_CHECKOUT_TERMS,"legacy-card-payment-link",paymentLink,699,issued,nonce,email])).digest("hex");
+const paymentLinkReference=/^vip([12])_([1-9]\d{9})_([a-f0-9]{24})_([a-f0-9]{64})$/;
+function signPaymentLink(key,paymentLink,issued,nonce,email,terms){
+ return createHmac("sha256",key).update(JSON.stringify([purpose,terms,"legacy-card-payment-link",paymentLink,699,issued,nonce,email])).digest("hex");
 }
 export function issueVipPaymentLinkReference(key,{paymentLink,nonce,email,termsAccepted,termsVersion},now=Date.now()){
  email=normalizeVipEmail(email);
  const issued=Math.floor(now/1000);
  if(!key||!email||!/^plink_[A-Za-z0-9]{5,250}$/.test(paymentLink||"")||!/^[a-f0-9]{24}$/.test(nonce||"")||
   termsAccepted!==true||termsVersion!==VIP_CHECKOUT_TERMS||!Number.isInteger(issued)||issued<1_000_000_000||issued>9_999_999_999)return null;
- return "vip1_"+issued+"_"+nonce+"_"+signPaymentLink(key,paymentLink,issued,nonce,email);
+ return "vip2_"+issued+"_"+nonce+"_"+signPaymentLink(key,paymentLink,issued,nonce,email,VIP_CHECKOUT_TERMS);
 }
 export const vipLaunchEnabled=env=>env.HUGS_VIP_3333_ENABLED==="true";
 export const vipLiveKey=key=>typeof key==="string"&&/^(sk|rk)_live_[A-Za-z0-9_-]+$/.test(key);
@@ -48,15 +49,15 @@ function permitted(flow,orderId,amountCents){
  if(!traditional.has(flow)||!uuid.test(orderId))return false;
  return (flow==="birthday_hugs_live_v1"?[222,299,333,399,444,499]:[222,299]).includes(amountCents);
 }
-function sign(key,issued,{flow,orderId,amountCents,email}){
- return createHmac("sha256",key).update(JSON.stringify([purpose,VIP_CHECKOUT_TERMS,true,issued,flow,orderId,amountCents,"usd",email])).digest("hex");
+function sign(key,issued,{flow,orderId,amountCents,email},terms){
+ return createHmac("sha256",key).update(JSON.stringify([purpose,terms,true,issued,flow,orderId,amountCents,"usd",email])).digest("hex");
 }
 export function issueVipProof(key,{flow,orderId,amountCents,email,termsAccepted,termsVersion},now=Date.now()){
  email=normalizeVipEmail(email);
  if(!key||!email||termsAccepted!==true||termsVersion!==VIP_CHECKOUT_TERMS||!permitted(flow,orderId,amountCents))return null;
  const issued=Math.floor(now/1000);
  if(!Number.isSafeInteger(issued)||issued<1_000_000_000||issued>9_999_999_999)return null;
- return "v1."+issued+"."+sign(key,issued,{flow,orderId,amountCents,email});
+ return "v2."+issued+"."+sign(key,issued,{flow,orderId,amountCents,email},VIP_CHECKOUT_TERMS);
 }
 function verifiedFlow(session){
  const meta=session.metadata||{};
@@ -90,11 +91,11 @@ export function verifiedVipFromSession(key,session,paidAt,expectedPaymentLink){
   const actual=typeof session.payment_link==="string"?session.payment_link:session.payment_link.id;
   const reference=paymentLinkReference.exec(session.client_reference_id||"");
   const email=normalizeVipEmail(session.customer_details?.email);
-  const issued=Number(reference?.[1]);
+  const issued=Number(reference?.[2]);
   if(!expectedPaymentLink||actual!==expectedPaymentLink||original!==699||!reference||!email||
     (session.customer_email&&normalizeVipEmail(session.customer_email)!==email)||created<issued-60||created>issued+3600)return null;
-  const expected=signPaymentLink(key,actual,issued,reference[2],email);
-  if(!timingSafeEqual(Buffer.from(reference[3],"hex"),Buffer.from(expected,"hex")))return null;
+  const expected=signPaymentLink(key,actual,issued,reference[3],email,consentVersions[reference[1]]);
+  if(!timingSafeEqual(Buffer.from(reference[4],"hex"),Buffer.from(expected,"hex")))return null;
   return {verifiedAccountEmail:email,checkoutSessionId:sessionId,paidAmountCents:total,currency:"usd",
    paidAt:new Date(paidAt*1000),paymentIntentId:paymentIntent};
  }
@@ -104,9 +105,9 @@ export function verifiedVipFromSession(key,session,paidAt,expectedPaymentLink){
    !permitted(descriptor.flow,descriptor.orderId,original))return null;
  const proof=typeof session.metadata?.[metadataFlag]==="string"?proofShape.exec(session.metadata[metadataFlag]):null;
  if(!proof||!Number.isSafeInteger(created)||!Number.isSafeInteger(paidAt)||paidAt<created||
-   created<Number(proof[1])-60||created>Number(proof[1])+3600)return null;
- const expected=sign(key,Number(proof[1]),{...descriptor,amountCents:original,email});
- if(!timingSafeEqual(Buffer.from(proof[2],"hex"),Buffer.from(expected,"hex")))return null;
+   created<Number(proof[2])-60||created>Number(proof[2])+3600)return null;
+ const expected=sign(key,Number(proof[2]),{...descriptor,amountCents:original,email},consentVersions[proof[1]]);
+ if(!timingSafeEqual(Buffer.from(proof[3],"hex"),Buffer.from(expected,"hex")))return null;
  return {verifiedAccountEmail:email,checkoutSessionId:sessionId,paidAmountCents:session.amount_total,
    currency:"usd",paidAt:new Date(paidAt*1000),paymentIntentId:paymentIntent};
 }

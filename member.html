@@ -18,6 +18,13 @@
     .supporter-box{background:linear-gradient(145deg,#061b34,#0b3157);color:#fff;border-radius:26px;padding:30px}.supporter-box h2{color:#fff}.supporter-box p{color:#d9e9f6}.supporter-note{font-size:.9rem;border-top:1px solid rgba(255,255,255,.14);padding-top:18px;margin-top:22px;color:#bdd5e7}
     .member-status{display:inline-block;padding:7px 12px;border-radius:999px;background:#e9f7ff;color:#075c91;font-weight:900;font-size:.8rem;letter-spacing:.05em}
     @media(max-width:820px){.member-grid{grid-template-columns:1fr}.member-hero{padding-top:48px}}
+    .tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tier-card{border-radius:24px;padding:26px;box-shadow:0 18px 40px rgba(7,31,59,.14)}.tier-card h3{font-size:1.6rem;margin:6px 0 4px}.tier-range{display:inline-block;font-weight:950;letter-spacing:.1em;font-size:.8rem;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.45)}.tier-card ul{margin:14px 0 0;padding-left:1.2rem}.tier-card li{margin:8px 0}
+    .tier-gold{background:linear-gradient(140deg,#7a4d0f,#d89a2e 45%,#ffe08f);color:#1b1203}.tier-gold h3{color:#1b1203}.tier-silver{background:linear-gradient(140deg,#5f6976,#c2cad3 45%,#f4f7fa);color:#141c24}.tier-silver h3{color:#141c24}.tier-sub{font-weight:800;margin:0}
+    .elig-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.elig-box{border:1px solid #dbe6ee;border-radius:22px;padding:22px 24px;background:#fff}.elig-box h3{margin:0 0 8px;color:#071f3b}.elig-box ul{margin:0;padding-left:1.2rem;color:#3f5163}.elig-box li{margin:6px 0}.elig-note{margin-top:18px;color:#526475;font-size:.95rem}
+    @media(max-width:820px){.tier-grid,.elig-grid{grid-template-columns:1fr}}
+    @media(max-width:820px){.member-grid{grid-template-columns:1fr}.member-hero{padding-top:48px}}
+
+    .tier-art{display:block;width:100%;height:auto;border-radius:12px;margin:12px 0}
   </style>
 </head>
 <body>
@@ -36,9 +43,72 @@
     <div class="member-wrap">
       <div class="member-kicker">HUGS VIP • FOUNDING 3,333</div>
       <h1>Become one of the <span>Founding 3,333.</span></h1>
-      <p class="member-lead">The first 3,333 qualifying customers who purchase a paid HUGS Card earn free VIP founding membership. Free promotional cards do not qualify. Existing founding members retain their membership. You must be 18 or older, use a verified HUGS Cards account, and accept the <a href="/member-terms.html">membership terms</a>. Future benefits are subject to availability.</p>
+      <p class="member-lead">The first 3,333 qualifying customers who purchase a paid HUGS Card earn free VIP founding membership: numbers 1–333 become Gold Founding Members and numbers 334–3,333 become Silver Club Members. Free and promotional cards do not qualify. Existing founding members retain their membership. You must be 18 or older, use a verified HUGS Cards account, and accept the <a href='/member-terms'>membership terms</a>. Future benefits are subject to availability.</p>
       <p id="vip-enrollment-status" role="status">New VIP enrollment is not open yet. Existing members can still access their membership.</p>
-      <div class="member-actions"><a class="member-primary" id="vip-purchase-link" href="/app/#collection">Shop HUGS Cards</a><a class="member-secondary" href="member-vault.html">Members Vault</a><a class="member-secondary" href="/app/#saved">My Cards</a><a class="member-secondary" href="art-community.html">Explore HUGS Art</a></div><figure style="max-width:740px;margin:28px 0"><img src="/assets/founding-vip-3333.webp" alt="HUGSLinks Founding 3,333 credential with a blank member-number panel" width="1536" height="1024" style="width:100%;height:auto;border-radius:20px"><figcaption>Sample artwork. Verified members see their number in My Cards.</figcaption></figure>
+      <div class="member-actions"><a class="member-primary" id="vip-purchase-link" href="/app/#collection">Shop HUGS Cards</a><a class='member-secondary' href='/member-vault'>Members Vault</a><a class="member-secondary" href="/app/#saved">My Cards</a><a class='member-secondary' href='/art-community'>Explore HUGS Art</a></div>
+    </div>
+  </section>
+
+  <section class="member-section" id="tiers" aria-labelledby="tiers-title">
+    <div class="member-wrap">
+      <span class="member-status">TWO FOUNDING TIERS</span>
+      <h2 id="tiers-title" style="margin-top:12px">Gold and Silver membership</h2>
+      <p class="intro">Member numbers are assigned in verified payment order. Your number decides your tier, and your numbered card is permanent.</p>
+      <div class="tier-grid">
+        <article class="tier-card tier-gold" aria-labelledby="tier-gold-title">
+          <span class="tier-range">NUMBERS 1–333</span>
+          <h3 id="tier-gold-title">Gold Founding Member</h3>
+          <img class="tier-art" src="/assets/membership-gold-333.webp" alt="Gold Founding Member sample artwork; no member number assigned" width="1536" height="1024" loading="lazy">
+          <p class="tier-sub">The first 333 founding members.</p>
+          <ul>
+            <li>Permanent numbered Gold card</li>
+            <li>Members Vault access</li>
+            <li>Highest early-supporter recognition</li>
+            <li>First priority for eligible previews, opportunities, and selected rewards, as available</li>
+          </ul>
+        </article>
+        <article class="tier-card tier-silver" aria-labelledby="tier-silver-title">
+          <span class="tier-range">NUMBERS 334–3,333</span>
+          <h3 id="tier-silver-title">Silver Club Member</h3>
+          <img class="tier-art" src="/assets/membership-silver-club-3333.webp" alt="Silver Club Member sample artwork; no member number assigned" width="1536" height="1024" loading="lazy">
+          <p class="tier-sub">The next 3,000 founding members.</p>
+          <ul>
+            <li>Permanent numbered Silver card</li>
+            <li>Members Vault access</li>
+            <li>Early-member recognition</li>
+            <li>Eligibility for selected previews, offers, rewards, events, and future projects, as available</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="member-section alt" id="eligibility" aria-labelledby="eligibility-title">
+    <div class="member-wrap">
+      <h2 id="eligibility-title">How to qualify</h2>
+      <div class="elig-grid">
+        <div class="elig-box">
+          <h3>You need all of these</h3>
+          <ul>
+            <li>You are 18 or older.</li>
+            <li>You use a verified HUGS Cards/My Cards account.</li>
+            <li>You complete a successful qualifying paid digital HUGS Card purchase.</li>
+            <li>At checkout, you choose “Enroll me in the Founding 3,333 membership” and accept the <a href='/member-terms'>membership terms</a>.</li>
+          </ul>
+        </div>
+        <div class="elig-box">
+          <h3>These do not qualify</h3>
+          <ul>
+            <li>Free cards</li>
+            <li>Promotional cards</li>
+            <li>Test orders</li>
+            <li>Fully refunded purchases</li>
+            <li>Duplicate memberships</li>
+          </ul>
+        </div>
+      </div>
+      <p class="elig-note">Enrolling is required for membership and optional for buying a card. Each person can hold only one membership number. All benefits are subject to availability and may have separate terms. Membership is not an investment and gives no ownership, equity, revenue share, or guaranteed income.</p>
+      <div class="member-actions"><a class="member-primary" href="/app/#collection">Choose a paid HUGS Card</a><a class='member-secondary' href='/member-terms' style='color:#071f3b;border-color:#b9cfdd;background:#fff'>Read the membership terms</a></div>
     </div>
   </section>
 

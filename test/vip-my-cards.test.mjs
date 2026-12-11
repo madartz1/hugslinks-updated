@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source=readFileSync(new URL("../app/card-account.js",import.meta.url),"utf8");
+const tiers=readFileSync(new URL("../app/membership-tier.js",import.meta.url),"utf8");
 const markup=readFileSync(new URL("../app/index.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../app/app.css",import.meta.url),"utf8");
 const wait=()=>new Promise(resolve=>setImmediate(resolve));
@@ -21,7 +22,7 @@ function makePage({signed=true,loadMembership=async()=>member}={}) {
   const requests=[];
   const loc={hash:"#saved",search:"",pathname:"/app/",replace(){throw Error("Unexpected navigation");}};
   const doc={getElementById:get,createElement:tag=>node(tag),documentElement:{lang:"en"},addEventListener(){}};
-  vm.runInNewContext(source,{location:loc,history:{replaceState(){}},document:doc,
+  vm.runInNewContext(tiers+"\n"+source,{window:{},location:loc,history:{replaceState(){}},document:doc,
     sessionStorage:makeStorage(storage),localStorage:makeStorage(new Map()),
     URLSearchParams,URL,Promise,JSON,Date,Number,String,Map,Array,Error,
     fetch:async (target,opts)=>{
@@ -52,9 +53,9 @@ test("verified membership is pinned from the existing authenticated card API, an
   assert.equal(page.get("vipMembershipCard").hidden,true);
   await wait();
   assert.equal(page.get("vipMembershipCard").hidden,false);
-  assert.equal(page.get("vipMembershipNumber").textContent,"0139 / 3333");
+  assert.equal(page.get("vipMembershipNumber").textContent,"0139");
   assert.equal(page.get("vipMembershipOpen").href,member.cardUrl);
-  assert.equal(page.get("vipMembershipArt").src,"/assets/founding-vip-3333.webp");
+  assert.equal(page.get("vipMembershipArt").src,"/assets/membership-gold-333.webp");
   assert.equal(page.get("vipMembershipIssued").dateTime,member.issuedAt);
   assert.equal(page.get("onlineCardGrid").children.length,0);
   const read=page.requests.find(({url})=>url.pathname==="/.netlify/functions/hugs-card-links");
@@ -107,4 +108,15 @@ test("membership unavailability is separate from saved cards and no proof is sho
   assert.equal(page.get("cardLibrary").hidden,false);
   page.get("cardSignOut").onclick();
   assert.equal(page.get("vipMembershipNotice").hidden,true);
+});
+
+test("numbered Gold and Silver cards use the same authenticated membership across the boundary and cap",async()=>{
+ for(const [number,tier,art] of [[3,"gold","gold-333"],[47,"gold","gold-333"],[333,"gold","gold-333"],[334,"silver","silver-club-3333"],[3333,"silver","silver-club-3333"]]){
+  const page=makePage({loadMembership:async()=>({...member,memberNumber:number,art:"https://example.invalid/wrong"})});
+  await wait();
+  assert.equal(page.get("vipMembershipCard").dataset.tier,tier);
+  assert.equal(page.get("vipMembershipNumber").textContent,String(number).padStart(4,"0"));
+  assert.equal(page.get("vipMembershipArt").src,"/assets/membership-"+art+".webp");
+  assert.match(page.get("vipMembershipTitle").textContent,tier==="gold"?/Gold Original Founding/:/Silver Club/);
+ }
 });

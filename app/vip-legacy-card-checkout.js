@@ -17,7 +17,7 @@
     try{
      const response=await fetch('/.netlify/functions/vip-legacy-card-checkout',{method:'POST',headers:{...optIn.headers,'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify(optIn.fields)});
      const data=await response.json(),url=new URL(data.url);
-     if(!response.ok||url.origin!=='https://buy.stripe.com'||url.pathname!==new URL(target).pathname||!/^vip1_[0-9]{10}_[a-f0-9]{24}_[a-f0-9]{64}$/.test(url.searchParams.get('client_reference_id')||''))throw Error();
+     if(!response.ok||url.origin!=='https://buy.stripe.com'||url.pathname!==new URL(target).pathname||!/^vip2_[0-9]{10}_[a-f0-9]{24}_[a-f0-9]{64}$/.test(url.searchParams.get('client_reference_id')||''))throw Error();
      location.assign(url);
     }catch{status.textContent='VIP checkout could not be verified. You can try again or uncheck VIP membership to continue with the regular checkout.';}
     finally{pending=false;}

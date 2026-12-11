@@ -117,7 +117,7 @@ function route() {
     filter = collectionRoutes[id];
     renderCards();
     document.getElementById('collection').scrollIntoView();
-  } else if (id === 'animated-hugs') {
+  } else if (id === 'animated-hugs' || id === 'catalog-collections') {
     document.getElementById(id).scrollIntoView();
   } else {
     window.scrollTo(0,0);
