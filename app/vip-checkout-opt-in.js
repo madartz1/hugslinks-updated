@@ -1,5 +1,5 @@
 (() => {
- const version="founding-vip-3333-v1";
+ const version="founding-vip-3333-v2";
  const canonical=location.origin==="https://hugslinks.com";
  const supported=canonical||/^https:\/\/deploy-preview-\d+--hugslinks-web-build\.netlify\.app$/.test(location.origin);
  const publicEnrollment=canonical?fetch("/.netlify/functions/vip-enrollment-status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(r=>r?.open===true).catch(()=>false):Promise.resolve(false);
@@ -13,9 +13,12 @@
   check.type="checkbox";check.style.width="auto";check.value="1";check.dataset.vipTerms="1";
   check.disabled=true;
   const terms=document.createElement("a");terms.href="/member-terms.html";terms.target="_blank";terms.rel="noopener noreferrer";
-  terms.textContent="founding VIP membership terms";
-  label.append(check,document.createTextNode(" I am 18 or older and agree to the "),terms,document.createTextNode(" (optional)."));
-  wrap.append(label);
+  terms.textContent="Founding 3,333 membership terms";
+  const copy=document.createElement("strong");copy.textContent="Enroll me in the Founding 3,333 membership. Required for membership; optional for purchasing the card.";
+  label.append(check,document.createTextNode(" "),copy,document.createTextNode(" I confirm I am 18 or older and accept the "),terms,document.createTextNode("."));
+  const note=document.createElement("small");note.style.display="block";
+  note.textContent="Only a successful paid digital HUGS Card purchase from a verified HUGS Cards/My Cards account qualifies. Free cards, promotional cards, test orders, fully refunded purchases and duplicate memberships do not qualify. Benefits are subject to availability.";
+  wrap.append(label,note);
   if(!canonical){const p=document.createElement("p");p.textContent="Preview only. No VIP enrollment or payment is activated here.";wrap.append(p);}
   else {wrap.hidden=true;publicEnrollment.then(open=>{
    if(!open)return;

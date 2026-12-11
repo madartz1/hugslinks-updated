@@ -4,11 +4,12 @@ const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'
 export function membershipMail(number){
  if(!Number.isInteger(number)||number<1||number>3333)throw Error('Invalid member number');
  const badge=String(number).padStart(4,'0');
+ const tier=number<=333?'Gold Founding Member':'Silver Club Member';
  const account='https://hugslinks.com/app/#account';
  return {
-  subject:`You’re HUGSLinks Founding Member #${badge}`,
-  text:`Welcome to the HUGSLinks Founding 3,333! Your VIP membership number is #${badge}.\n\nYour numbered card is saved in My Cards. Sign in with the email you used for your HUGS Card purchase: ${account}\n\nGive a Hug. Get a Hug.\nHUGSLinks`,
-  html:`<main style="background:#081b33;color:#fff;padding:28px;font:16px/1.6 Arial,sans-serif"><h1>Welcome, Founding Member #${badge}</h1><p>You’re part of the HUGSLinks Founding 3,333. Your numbered VIP card is saved in My Cards.</p><p>Sign in with the email you used for your HUGS Card purchase.</p><a style="color:#f4ca78" href="${escapeHtml(account)}">Open HUGSLinks My Cards</a><p>Give a Hug. Get a Hug.</p></main>`
+  subject:`You’re HUGSLinks ${tier} #${badge}`,
+  text:`Welcome to the HUGSLinks Founding 3,333! Your membership number is #${badge}.\n\nYour numbered card is saved in My Cards. Sign in with the email you used for your HUGS Card purchase: ${account}\n\nGive a Hug. Get a Hug.\nHUGSLinks`,
+  html:`<main style="background:#081b33;color:#fff;padding:28px;font:16px/1.6 Arial,sans-serif"><h1>Welcome, ${tier} #${badge}</h1><p>You’re part of the HUGSLinks Founding 3,333. Your numbered member card is saved in My Cards.</p><p>Sign in with the email you used for your HUGS Card purchase.</p><a style="color:#f4ca78" href="${escapeHtml(account)}">Open HUGSLinks My Cards</a><p>Give a Hug. Get a Hug.</p></main>`
  };
 }
 export function membershipMailQueue(sql){

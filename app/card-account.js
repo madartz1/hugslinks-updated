@@ -186,11 +186,12 @@
  get('libraryFilter').onchange=render;
  const date=value=>new Date(value).toLocaleDateString(document.documentElement.lang==='es'?'es':'en-US');
  function verifiedMembership(value){
-  if(!session?.session||!Number.isSafeInteger(value?.memberNumber)||value.memberNumber<1||value.memberNumber>3333)return null;
+  const tier=window.HugsMemberTier?.fromNumber(value?.memberNumber);
+  if(!session?.session||!tier)return null;
   const issued=typeof value.issuedAt==="string"&&/^\d{4}-\d\d-\d\dT/.test(value.issuedAt)?Date.parse(value.issuedAt):NaN;
   // Do not use a returned token or URL outside the existing same-origin member-card viewer.
   const cardUrl=value.cardUrl==='/member-card.html#account'?value.cardUrl:null;
-  return {number:value.memberNumber,issued,cardUrl};
+  return {tier,issued,cardUrl};
  }
  function renderMembership(){
   const panel=get('vipMembershipCard');
@@ -199,10 +200,18 @@
   panel.hidden=!member;
   get('vipMembershipNotice').hidden=!session?.session||!vipMembershipUnavailable;
   const artwork=get('vipMembershipArt');
-  if(member){if(!artwork.getAttribute('src'))artwork.setAttribute('src','/assets/founding-vip-3333.webp');}
-  else artwork.removeAttribute('src');
+  const title=get('vipMembershipTitle');
+  if(member){
+   panel.dataset.tier=member.tier.key;
+   title.textContent=t(member.tier.en,member.tier.es);
+   if(artwork.getAttribute('src')!==member.tier.art)artwork.setAttribute('src',member.tier.art);
+  }else{
+   delete panel.dataset.tier;
+   title.textContent='';
+   artwork.removeAttribute('src');
+  }
   const number=get('vipMembershipNumber'),since=get('vipMembershipSince'),issued=get('vipMembershipIssued'),open=get('vipMembershipOpen');
-  number.textContent=member?String(member.number).padStart(4,'0')+' / 3333':'';
+  number.textContent=member?member.tier.number:'';
   const hasDate=Number.isFinite(member?.issued);
   since.hidden=!hasDate;
   issued.textContent=hasDate?date(member.issued):'';
