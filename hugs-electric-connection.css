@@ -1,0 +1,30 @@
+/* Only marked homepage artwork links participate. Original images remain untouched. */
+[data-hugs-connection] { position:relative; isolation:isolate; touch-action:manipulation; }
+[data-hugs-connection].hce-active img { transform:none; transition:none; }
+[data-hugs-connection].hce-active { outline:2px solid #59caff; outline-offset:3px; }
+.hce-layer { position:absolute; z-index:2; display:block; pointer-events:none; overflow:visible; animation:hce-reveal 1460ms ease both; }
+.hce-rotor,.hce-upright { transform-box:view-box; transform-origin:0 0; }
+.hce-rotor { animation:hce-orbit 1440ms cubic-bezier(.14,.62,.32,1) both; }
+.hce-upright { animation:hce-counter 1440ms cubic-bezier(.14,.62,.32,1) both; }
+.hce-path { fill:none; stroke:#82dfff; stroke-linecap:round; }
+.hce-beam { fill:none; stroke:#baf7ff; stroke-linecap:round; stroke-width:.9; stroke-dasharray:12 88; stroke-dashoffset:13; opacity:0; animation:hce-travel 210ms var(--hce-ray) ease-out both; }
+.hce-node-aura { fill:#3adcff; opacity:0; animation:hce-awaken 330ms var(--hce-hit) ease-out both; }
+.hce-node-plate { fill:#081d37; stroke:#518cb0; stroke-width:.55; }
+.hce-node-icon { color:#c7eaff; animation:hce-energize 360ms var(--hce-hit) ease-out both; }
+.hce-heart { fill:#79e5ff; stroke:#defaff; stroke-width:.45; opacity:0; animation:hce-heart 420ms 975ms ease-out both; }
+.hce-ring { fill:none; stroke:#43ceff; stroke-width:.45; stroke-dasharray:1.2 2.7; opacity:.46; }
+.hce-shimmer { fill:none; stroke:#9aedff; stroke-width:.6; stroke-dasharray:19 81; stroke-linecap:round; animation:hce-sweep 1330ms ease-out both; }
+@keyframes hce-reveal { 0%{opacity:0} 10%,92%{opacity:1} 100%{opacity:.93} }
+@keyframes hce-orbit { from{transform:rotate(0deg)} to{transform:rotate(120deg)} }
+@keyframes hce-counter { from{transform:rotate(0deg)} to{transform:rotate(-120deg)} }
+@keyframes hce-travel { 0%{opacity:0;stroke-dashoffset:13} 16%{opacity:1} 77%{opacity:1} 100%{opacity:0;stroke-dashoffset:-89} }
+@keyframes hce-awaken { 0%{opacity:0} 18%{opacity:.56} 100%{opacity:.13} }
+@keyframes hce-energize { 0%{color:#c7eaff} 18%{color:#fff} 100%{color:#6dddff} }
+@keyframes hce-heart { 0%{opacity:0} 28%{opacity:.91} 100%{opacity:.42} }
+@keyframes hce-sweep { from{stroke-dashoffset:18;opacity:.15} to{stroke-dashoffset:-155;opacity:.76} }
+@media(prefers-reduced-motion:reduce) {
+ [data-hugs-connection] img { transition:none; }
+ [data-hugs-connection]:active img { transform:none; }
+ .hce-layer,.hce-layer * { animation:none!important; }
+ .hce-layer { display:none; }
+}

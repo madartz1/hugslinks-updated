@@ -35,6 +35,7 @@
     .service-image-button:active img{transform:scale(.98)}
   </style>
   <link rel="stylesheet" href="/featured-hug.css">
+  <link rel="stylesheet" href="/hugs-electric-connection.css">
 </head>
 
 <body class="hugs-home-nav-static">
@@ -87,7 +88,7 @@
         </div>
       </div>
 
-      <a class="hero-card" href="help-app.html" aria-label="Open HUGS Help App">
+      <a class="hero-card" data-hugs-connection="help" href="help-app.html" aria-label="Open HUGS Help App">
         <img src="assets/help-app.jpeg" alt="HUGS Help App">
       </a>
     </section>
@@ -171,31 +172,31 @@
 
       <div class="grid cards">
         <article class="card service-card">
-          <a class="service-image-button" href="/art-community.html" aria-label="Art and Community"><img src="assets/art-community.jpeg" alt="Art and Community"></a>
+          <a class="service-image-button" data-hugs-connection="art" href="/art-community.html" aria-label="Art and Community"><img src="assets/art-community.jpeg" alt="Art and Community"></a>
           <h3>Art & Community</h3>
           <p>Premium art, creative programs, and support campaigns.</p>
         </article>
 
         <article class="card service-card">
-          <a class="service-image-button" href="/food-support.html" aria-label="Food Support"><img src="assets/food-support.jpeg" alt="Food Support"></a>
+          <a class="service-image-button" data-hugs-connection="food" href="/food-support.html" aria-label="Food Support"><img src="assets/food-support.jpeg" alt="Food Support"></a>
           <h3>Food Support</h3>
           <p>Fresh food support, outreach and partner coordination.</p>
         </article>
 
         <article class="card service-card">
-          <a class="service-image-button" href="/housing-help.html" aria-label="Housing Help"><img src="assets/housing-help.jpeg" alt="Housing Help"></a>
+          <a class="service-image-button" data-hugs-connection="housing" href="/housing-help.html" aria-label="Housing Help"><img src="assets/housing-help.jpeg" alt="Housing Help"></a>
           <h3>Housing Help</h3>
           <p>Housing navigation, advocacy and resource direction.</p>
         </article>
 
         <article class="card service-card">
-          <a class="service-image-button" href="/business-services.html" aria-label="Business Services"><img src="assets/business-services.jpeg" alt="Business Services"></a>
+          <a class="service-image-button" data-hugs-connection="business" href="/business-services.html" aria-label="Business Services"><img src="assets/business-services.jpeg" alt="Business Services"></a>
           <h3>Business Services</h3>
           <p>Creative setup, digital support and business growth.</p>
         </article>
 
         <article class="card service-card">
-          <a class="service-image-button" href="/help-app.html" aria-label="HUGS Help App"><img src="assets/help-app.jpeg" alt="HUGS Help App"></a>
+          <a class="service-image-button" data-hugs-connection="help" href="/help-app.html" aria-label="HUGS Help App"><img src="assets/help-app.jpeg" alt="HUGS Help App"></a>
           <h3>HUGS Help App</h3>
           <p>The mobile help concept and service access point.</p>
         </article>
@@ -254,6 +255,7 @@
   (()=>{const buttons=[...document.querySelectorAll('[data-home-lang]')];if(!buttons.length)return;const sync=()=>{const lang=document.documentElement.dataset.hugsLanguage||document.documentElement.lang||'en';buttons.forEach(b=>{const on=b.dataset.homeLang===lang;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})};buttons.forEach(b=>b.addEventListener('click',()=>{const select=document.getElementById('hugs-language-select');if(select){select.value=b.dataset.homeLang;select.dispatchEvent(new Event('change',{bubbles:true}))}sync()}));document.addEventListener('hugs-language-change',sync);sync()})();
   </script>
   <script src="/featured-hug.js" defer></script>
+<script src="/hugs-electric-connection.js" defer></script>
 <script src="/card-purchase-effects.js" defer></script></body>
 </html>
 
