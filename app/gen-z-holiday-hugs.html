@@ -321,6 +321,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = cards[index];
+      byId("preview-heading").textContent = card.title;
       selectedCover.src = artworkPath(index);
       selectedCover.alt = card.title + " card cover";
       byId("front").textContent = card.title;
