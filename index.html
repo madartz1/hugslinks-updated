@@ -29,10 +29,10 @@
     .navigator-footer a{color:#8fd3ff;font-weight:800}
     @media(max-width:720px){.navigator-grid{grid-template-columns:1fr}.navigator-support{grid-column:auto}.navigator-shell{border-radius:22px}.navigator-choice{min-height:78px}}
     @media(prefers-reduced-motion:reduce){.navigator-choice{transition:none}.navigator-choice:hover{transform:none}}
-    .service-card{display:flex;flex-direction:column;cursor:pointer;text-decoration:none}
-    .service-card-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding:12px 16px;min-height:48px;font-weight:800;color:#fff;background:#071f3b;border:1px solid #397eac;border-radius:14px;box-shadow:0 4px 12px rgba(7,31,59,.14);text-align:left}.service-card p{margin-bottom:18px}.service-card:hover .service-card-cta,.service-card:focus-visible .service-card-cta{background:#12559b;border-color:#72cfff}
-    
-    .service-card:focus-visible{outline:3px solid #2f9ee7;outline-offset:3px}
+    .service-image-button{display:block;cursor:pointer;border-radius:18px;touch-action:manipulation}
+    .service-image-button img{display:block;width:100%;transition:transform .15s ease}
+    .service-image-button:focus-visible{outline:3px solid #2f9ee7;outline-offset:3px}
+    .service-image-button:active img{transform:scale(.98)}
   </style>
   <link rel="stylesheet" href="/featured-hug.css">
 </head>
@@ -170,40 +170,35 @@
       </div>
 
       <div class="grid cards">
-        <a class="card service-card" href="/art-community.html">
-          <img src="assets/art-community.jpeg" alt="Art and Community">
+        <article class="card service-card">
+          <a class="service-image-button" href="/art-community.html" aria-label="Art and Community"><img src="assets/art-community.jpeg" alt="Art and Community"></a>
           <h3>Art & Community</h3>
           <p>Premium art, creative programs, and support campaigns.</p>
-          <span class="service-card-cta">Explore Art &amp; Community <span aria-hidden="true">→</span></span>
-        </a>
+        </article>
 
-        <a class="card service-card" href="/food-support.html">
-          <img src="assets/food-support.jpeg" alt="Food Support">
+        <article class="card service-card">
+          <a class="service-image-button" href="/food-support.html" aria-label="Food Support"><img src="assets/food-support.jpeg" alt="Food Support"></a>
           <h3>Food Support</h3>
           <p>Fresh food support, outreach and partner coordination.</p>
-          <span class="service-card-cta">Find Food Support <span aria-hidden="true">→</span></span>
-        </a>
+        </article>
 
-        <a class="card service-card" href="/housing-help.html">
-          <img src="assets/housing-help.jpeg" alt="Housing Help">
+        <article class="card service-card">
+          <a class="service-image-button" href="/housing-help.html" aria-label="Housing Help"><img src="assets/housing-help.jpeg" alt="Housing Help"></a>
           <h3>Housing Help</h3>
           <p>Housing navigation, advocacy and resource direction.</p>
-          <span class="service-card-cta">Get Housing Help <span aria-hidden="true">→</span></span>
-        </a>
+        </article>
 
-        <a class="card service-card" href="/business-services.html">
-          <img src="assets/business-services.jpeg" alt="Business Services">
+        <article class="card service-card">
+          <a class="service-image-button" href="/business-services.html" aria-label="Business Services"><img src="assets/business-services.jpeg" alt="Business Services"></a>
           <h3>Business Services</h3>
           <p>Creative setup, digital support and business growth.</p>
-          <span class="service-card-cta">Explore Business Services <span aria-hidden="true">→</span></span>
-        </a>
+        </article>
 
-        <a class="card service-card" href="/help-app.html">
-          <img src="assets/help-app.jpeg" alt="HUGS Help App">
+        <article class="card service-card">
+          <a class="service-image-button" href="/help-app.html" aria-label="HUGS Help App"><img src="assets/help-app.jpeg" alt="HUGS Help App"></a>
           <h3>HUGS Help App</h3>
           <p>The mobile help concept and service access point.</p>
-          <span class="service-card-cta">Open HUGS Help <span aria-hidden="true">→</span></span>
-        </a>
+        </article>
       </div>
     </section>
 
