@@ -1,5 +1,8 @@
 import { getStore } from "@netlify/blobs";
 export const CARD_STORE="hugs-motion-cards",ORDER_STORE="hugs-motion-orders",CATALOG_KEY="catalog";
+// Temporary storefront hold only; existing paid orders use their saved snapshots.
+const pausedOriginalSlug = "heres-a-hug-original";
+export const motionCardForSale = card => card.slug !== pausedOriginalSlug && card.published === true && card.archived !== true;
 export const seedCard={id:"motion-reference-001",product_type:"motion-story",slug:"heres-a-hug-original",title:"Here’s a Hug",subtitle:"A Hug Story",description:"Preview the hug story, then unlock the full interactive motion-card experience.",cover_url:"https://hugscard.netlify.app/assets/front.png",audio_url:"https://hugscard.netlify.app/assets/preview-music.mp3",price_cents:699,currency:"usd",preview_scene_count:3,scene_interval_ms:3600,hearts_enabled:true,published:true,archived:false,scenes:[
 {id:"scene-1",image_url:"https://hugscard.netlify.app/assets/scene-01.png",caption:"Scene 1",duration_ms:3600},{id:"scene-2",image_url:"https://hugscard.netlify.app/assets/scene-02.png",caption:"Scene 2",duration_ms:3600},{id:"scene-3",image_url:"https://hugscard.netlify.app/assets/scene-03.png",caption:"Scene 3",duration_ms:3600},{id:"scene-4",image_url:"https://hugscard.netlify.app/assets/scene-04.png",caption:"Scene 4",duration_ms:3600},{id:"scene-5",image_url:"https://hugscard.netlify.app/assets/scene-05.png",caption:"Scene 5",duration_ms:3600},{id:"scene-6",image_url:"https://hugscard.netlify.app/assets/couple-heart.png",caption:"Couple Heart",duration_ms:3600}],created_at:"2026-11-09T00:00:00.000Z",updated_at:"2026-11-09T00:00:00.000Z"};
 export const ANNIVERSARY_SLUG = "anniversary-motion";

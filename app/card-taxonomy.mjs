@@ -395,11 +395,8 @@ export const CARD_TAGS = {
   "motion-story:heres-a-hug-original": T("everyday", ["art-music-collector"], ["thinking-of-you", "music-cards"], ["love", "comfort"], ["anyone"])
 };
 
-// Supplemental card record not stored in the ready-made catalog: the original motion story.
-export const SUPPLEMENTAL_CARDS = [
-  { id: "motion-story:heres-a-hug-original", title: "Here’s a Hug", cover: "https://hugscard.netlify.app/assets/front.png",
-    previewUrl: "/motion-hug.html?card=heres-a-hug-original", description: "A six-scene HUG story with music." }
-];
+// Here’s a Hug is paused; its taxonomy tags stay reserved for a future return.
+export const SUPPLEMENTAL_CARDS = [];
 // Motion-story slugs that are the same product as a catalog record (not counted twice).
 export const MOTION_STORY_ALIASES = { "anniversary-motion": "motion:0", "heres-a-hug-original": "motion-story:heres-a-hug-original" };
 

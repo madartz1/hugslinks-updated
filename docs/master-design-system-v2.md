@@ -7,13 +7,12 @@ Status: **release candidate, deploy preview only.** Nothing here is published to
 | Figure | Count | Notes |
 |---|---|---|
 | Catalog records (`ready-made-card-catalog.mjs`) | 149 | 11 source collections, including the Create Your Own Christmas template `christmas:17` |
-| Plus the original motion story | +1 | `motion-story:heres-a-hug-original` (hugscard assets) |
-| **Taxonomy records** | **150** | One record per card, IDs `<source>:<index>` unchanged |
-| **Ready to send** | **149** | 150 − the Create Your Own template |
-| Animated | 6 | `winter-hug:0`, `birthday:18`, `christmas:0`, `motion:0` (Anniversary), `motion:1` (NYC Ride), Here's a Hug |
+| **Taxonomy records** | **149** | One record per card, IDs `<source>:<index>` unchanged |
+| **Ready to send** | **148** | Excludes the Create Your Own template and the paused Here’s a Hug |
+| Animated | 5 | `winter-hug:0`, `birthday:18`, `christmas:0`, `motion:0` (Anniversary), `motion:1` (NYC Ride) |
 | Classic three-page | 144 | Includes `christmas:0` |
 
-**Why the earlier animated totals disagreed.** `christmas:0` ("Deck the Halls. Not Your Relatives.", penguins) is a $2.22 classic three-page card with an inside video. It carries both the classic and the animated format, so "144 classic + 6 animated" adds up to 150, not 149. The 149 ready-to-send cards break down by price as 143 × $2.22, 1 × $3.33 (Signature Birthday & Christmas HUG, $4.44 from 2026-12-26), 2 free (Winter HUG, 9/11 memorial), 1 × $3.99 (Anniversary Motion) and 2 × $6.99 (NYC Ride, Here's a Hug). The /app/ "Exclusive Animated HUGs" showcase lists five of the six; the Signature Birthday & Christmas HUG has its own featured slot. Both are unchanged.
+The $2.22 Christmas penguin card overlaps the classic and animated counts. Here’s a Hug stays in the Motion Story library, but is paused in the storefront and excluded from the catalog and new checkout.
 
 **Taxonomy.** 30 collections in 6 navigation groups and 293 subcategories. 29 collections are live and Invitations & Announcements is "coming soon". 153 subcategories have cards. The other 140 are listed to customers as "coming soon" text, with no link and nothing to buy.
 
@@ -90,20 +89,22 @@ A card or stack is accepted only when every box is checked:
 - [ ] The Owner Workspace → Test Card Delivery (no charge) succeeds on production after merge.
 - [ ] A test purchase and delivery is verified by the owner before announcing.
 
-## 6. Draft production backlog — 70 cards (planning only)
+## 6. Draft production backlog — 71 cards (planning only)
+
+The gap report includes one additional Everyday slot while Here’s a Hug is paused.
 
 These are **slots, not cards**. Nothing below has artwork, copy, a price or a listing. None of it is shown to customers or counted as inventory. Slots go to the subcategories with the fewest existing cards first. The Owner Workspace → Card Taxonomy tab shows the same list live (`draftBacklog`).
 
 | Target | Qualifying now | Target | Draft slots |
 |---|---|---|---|
-| Everyday | 11 | 18 | 7 |
+| Everyday | 10 | 18 | 8 |
 | HUGS Impact | 10 | 18 | 8 |
 | Caregiver | 4 | 18 | 14 |
 | Words I Never Said | 12 | 18 | 6 |
 | Faith & Spiritual / Ancestral & Cultural | 7 | 18 | 11 |
 | Resilience & New Beginnings | 8 | 18 | 10 |
 | Sympathy, Grief & Remembrance | 4 | 18 | 14 |
-| **Total** | | | **70** |
+| **Total** | | | **71** |
 
 Birthday (19), Truth Heals (21) and Mental & Emotional Wellness (25) already meet the target. Character guidance per slot: HUGS Impact, Faith and Ancestral slots are "characters optional, no bear required". All others may use the approved characters.
 
@@ -192,17 +193,17 @@ Giveaway, subscription and Founding 3,333 membership policy are untouched.
 
 ## 8. Launch checklist
 
-- [x] 149 ready-to-send cards reconciled, with one taxonomy record each and permanent IDs preserved
+- [x] 148 ready-to-send cards reconciled, with one taxonomy record each and permanent IDs preserved
 - [x] /app/ Ready to Send offers the full master catalog (24 per page, "Show more cards"), with loading and error states and retry
 - [x] /app/shop.html shows the full expandable 30-collection / 293-subcategory hierarchy with deep links, search and filters
 - [x] Classic, animated and free separation, approved frame, navy preview windows and readable titles kept on mobile and desktop
 - [x] No empty purchase listings. Empty collections and subcategories are "coming soon" text only
-- [x] Owner gap report includes the 70-slot draft backlog
+- [x] Owner gap report includes the 71-slot draft backlog
 - [ ] Owner approves this preview and the price exceptions decision
 - [ ] Merge to production (the card app only accepts checkout from `https://hugslinks.com`, see §9)
 - [ ] After merge: Owner Workspace → Test Card Delivery (no charge) for one card per collection
 - [ ] After merge: one owner-verified real purchase and delivery (email and phone) on a $2.22 classic card
-- [ ] After merge: confirm `/api/card-catalog` returns 149 cards on hugslinks.com and /app/shop.html loads
+- [ ] After merge: confirm `/api/card-catalog` returns 148 cards on hugslinks.com and /app/shop.html loads
 
 ## 9. Outstanding blockers for true end-to-end owner verification
 
@@ -218,7 +219,7 @@ Giveaway, subscription and Founding 3,333 membership policy are untouched.
 
 - The current Gold/Silver membership artwork and buyer opt-in are kept intact. This release does not verify or change paid membership.
 - The existing Owner Workspace no-payment sender and recipient email button remains unchanged. The Card Taxonomy report shows whether each record is registered with it. The supplemental **Here’s a Hug** motion story is not registered for the direct no-payment email test. Keep that as a delivery verification gap rather than silently substituting another card.
-- This release candidate changes the storefront and read-only taxonomy reporting only. It sends no messages, performs no generation, and does not change payment or fulfillment handlers. The 70 planning slots remain outside the storefront.
+- This release candidate changes the storefront and read-only taxonomy reporting only. It sends no messages, performs no generation, and does not change payment or fulfillment handlers. The 71 planning slots remain outside the storefront.
 
 ### Here’s a Hug: owner-only no-payment motion test
 

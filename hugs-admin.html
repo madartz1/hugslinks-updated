@@ -1094,17 +1094,7 @@
 <button class="secondary-button" type="button" data-open-tab="birthdaySend">Open no-payment delivery tests</button>
 <button class="secondary-button" type="button" id="taxonomyLoad">Load taxonomy report</button>
 <p id="taxonomyStatus" role="status"></p><div id="taxonomyReport"></div></div></section>
-<section class="admin-section" id="motionCardsSection"><div class="record-card">
-  <h3>Here’s a Hug · No-payment delivery test</h3>
-  <p>Send the original six-scene motion story with its music to an approved test inbox. This sends a separate sender confirmation and never creates an order or membership.</p>
-  <form id="motionOwnerTestForm">
-    <div class="field"><label for="motionOwnerRecipient">Test recipient email</label><input id="motionOwnerRecipient" type="email" maxlength="254" required></div>
-    <div class="field"><label for="motionOwnerSender">Test sender confirmation email</label><input id="motionOwnerSender" type="email" maxlength="254" required></div>
-    <label><input id="motionOwnerConfirm" type="checkbox" required> Send these two test emails to owner-controlled inboxes.</label>
-    <div class="actions"><button id="motionOwnerTestSend" class="secondary-button" type="submit" disabled>Send Test Without Payment</button></div>
-    <p id="motionOwnerTestStatus" role="status" aria-live="polite">Live email sending is disabled in deploy previews.</p>
-  </form>
-</div><div class="record-card"><h3>Motion Story HUG Builder</h3><p>Duplicate the original motion-card format, replace its storyboard images and music, preview it, set the price and publish a new variation.</p><input id="motionId" type="hidden"><div class="motion-editor-grid"><div class="field"><label>Card title</label><input id="motionTitle"></div><div class="field"><label>URL slug</label><input id="motionSlug"></div><div class="field"><label>Subtitle</label><input id="motionSubtitle"></div><div class="field"><label>Price in dollars</label><input id="motionPrice" type="number" min="1" step=".01" value="6.99"></div><div class="field wide"><label>Description</label><textarea id="motionDescription"></textarea></div><div class="field"><label>Cover image URL</label><input id="motionCoverUrl"><input id="motionCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Music URL</label><input id="motionAudioUrl"><input id="motionAudioFile" type="file" accept="audio/mpeg,audio/wav,audio/mp4"></div><div class="field"><label>Free preview scenes</label><input id="motionPreviewCount" type="number" min="1" max="30" value="3"></div><div class="field"><label>Default scene timing (milliseconds)</label><input id="motionInterval" type="number" min="1200" max="15000" value="3600"></div><label><input id="motionHearts" type="checkbox" checked> Floating heart effect</label><label><input id="motionPublished" type="checkbox"> Published for buyers</label></div><h4>Storyboard Scenes</h4><div id="motionScenes"></div><div class="motion-card-actions"><button class="secondary-button" id="motionAddScene" type="button">+ Add Scene</button><button class="secondary-button" id="motionPreviewButton" type="button">Preview Draft</button><button class="primary-button" id="motionSaveButton" type="button">Save Motion Card</button><button class="hold-button" id="motionNewButton" type="button">New Blank Card</button></div><p id="motionStatus" role="status" aria-live="polite"></p><div class="motion-preview" id="motionPreviewBox" hidden><img id="motionPreviewImage" alt=""><div><h3 id="motionPreviewTitle"></h3><p id="motionPreviewCaption"></p><div class="motion-card-actions"><button class="secondary-button" id="motionPreviewPrev" type="button">Previous</button><button class="secondary-button" id="motionPreviewNext" type="button">Next</button></div></div></div></div><h3 style="margin-top:24px">Saved Motion Story HUGS</h3><div class="record-grid" id="motionCardList"></div><h3 style="margin-top:24px">Recent Motion Card Orders</h3><div class="record-grid" id="motionOrderList"></div></section>    <!-- REQUESTS -->
+<section class="admin-section" id="motionCardsSection"><div class="record-card"><h3>Motion Story HUG Builder</h3><p>Duplicate the original motion-card format, replace its storyboard images and music, preview it, set the price and publish a new variation.</p><input id="motionId" type="hidden"><div class="motion-editor-grid"><div class="field"><label>Card title</label><input id="motionTitle"></div><div class="field"><label>URL slug</label><input id="motionSlug"></div><div class="field"><label>Subtitle</label><input id="motionSubtitle"></div><div class="field"><label>Price in dollars</label><input id="motionPrice" type="number" min="1" step=".01" value="6.99"></div><div class="field wide"><label>Description</label><textarea id="motionDescription"></textarea></div><div class="field"><label>Cover image URL</label><input id="motionCoverUrl"><input id="motionCoverFile" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Music URL</label><input id="motionAudioUrl"><input id="motionAudioFile" type="file" accept="audio/mpeg,audio/wav,audio/mp4"></div><div class="field"><label>Free preview scenes</label><input id="motionPreviewCount" type="number" min="1" max="30" value="3"></div><div class="field"><label>Default scene timing (milliseconds)</label><input id="motionInterval" type="number" min="1200" max="15000" value="3600"></div><label><input id="motionHearts" type="checkbox" checked> Floating heart effect</label><label><input id="motionPublished" type="checkbox"> Published for buyers</label></div><h4>Storyboard Scenes</h4><div id="motionScenes"></div><div class="motion-card-actions"><button class="secondary-button" id="motionAddScene" type="button">+ Add Scene</button><button class="secondary-button" id="motionPreviewButton" type="button">Preview Draft</button><button class="primary-button" id="motionSaveButton" type="button">Save Motion Card</button><button class="hold-button" id="motionNewButton" type="button">New Blank Card</button></div><p id="motionStatus" role="status" aria-live="polite"></p><div class="motion-preview" id="motionPreviewBox" hidden><img id="motionPreviewImage" alt=""><div><h3 id="motionPreviewTitle"></h3><p id="motionPreviewCaption"></p><div class="motion-card-actions"><button class="secondary-button" id="motionPreviewPrev" type="button">Previous</button><button class="secondary-button" id="motionPreviewNext" type="button">Next</button></div></div></div></div><h3 style="margin-top:24px">Saved Motion Story HUGS</h3><div class="record-grid" id="motionCardList"></div><h3 style="margin-top:24px">Recent Motion Card Orders</h3><div class="record-grid" id="motionOrderList"></div></section>    <!-- REQUESTS -->
 
     <section
       class="admin-section"
@@ -4950,32 +4940,6 @@ document.getElementById("taxonomyLoad")?.addEventListener("click",async()=>{
   out.append(h("h4","Cards without a character tag"),table(["ID","Title"],rep.untaggedCharacters.map(c=>[c.id,c.title])));
   out.append(h("h4","All records"),table(["ID","Title","Primary","Secondary","Price","Preview","Direct no-payment email test"],d.records.map(x=>[x.id,x.title,x.primary,x.secondary.join(", "),x.price,x.previewUrl||"—",x.noPaymentEmail?"Available in Test Card Delivery":"Not registered"])));
  }catch(e){status.textContent=e.message||"Report unavailable."}});})();
-</script>
-<script>
-(()=>{
-const form=document.getElementById("motionOwnerTestForm");
-if(!form)return;
-const button=document.getElementById("motionOwnerTestSend"),status=document.getElementById("motionOwnerTestStatus");
-if(location.origin!=="https://hugslinks.com")return;
-button.disabled=false;
-status.textContent="Use your approved test inboxes. The card link expires after 30 minutes.";
-let pending=null;
-form.addEventListener("submit",async event=>{
- event.preventDefault();
- const recipient=document.getElementById("motionOwnerRecipient").value.trim(),sender=document.getElementById("motionOwnerSender").value.trim();
- if(!document.getElementById("motionOwnerConfirm").checked||button.disabled)return;
- const now=Math.floor(Date.now()/1000),key=recipient.toLowerCase()+" "+sender.toLowerCase();
- if(!pending||pending.key!==key||now-pending.issued>=600)pending={key,issued:now,id:crypto.randomUUID()};
- button.disabled=true;status.textContent="Sending the two test emails…";
- try{
-  const result=await adminFetch("/.netlify/functions/admin-send-motion-hug-test",{method:"POST",body:JSON.stringify({recipient,sender,id:pending.id,issued:pending.issued,confirmed:true})});
-  if(result.ok!==true||!result.recipientAccepted||!result.senderAccepted)throw new Error("Both test emails were not confirmed for sending.");
-  status.textContent="Both emails were accepted for sending. Open the recipient’s link to check the full card and music.";
-  pending=null;form.reset();
- }catch(error){status.textContent=error.message||"Could not confirm the send."}
- finally{button.disabled=false}
-});
-})();
 </script>
 </body>
 </html>
