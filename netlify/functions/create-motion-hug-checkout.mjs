@@ -3,7 +3,7 @@ import { getStore } from "@netlify/blobs";
 import {readSession} from "./_shared/hugs-card-links.mjs";
 import {normalizeVipEmail} from "./_shared/vip-membership.mjs";
 import {issueVipProof,productionVipRequest,vipAccountSecret,vipLaunchEnabled,vipLiveStripeKey} from "./_shared/vip-checkout-proof.mjs";
-import { ANNIVERSARY_PAGE,ANNIVERSARY_SLUG,clean,hashSecret,json,ORDER_STORE,publicCard,readCards } from "../function-libs/_motion-hugs.mjs";
+import { ANNIVERSARY_PAGE,ANNIVERSARY_SLUG,clean,hashSecret,json,motionCardForSale,ORDER_STORE,publicCard,readCards } from "../function-libs/_motion-hugs.mjs";
 
 export default async (request,context)=>{
   if(request.method!=="POST")return json({ok:false,error:"Method not allowed."},405);
@@ -20,7 +20,7 @@ export default async (request,context)=>{
     if(!personalization.recipient_name||!personalization.sender_name){
       return json({ok:false,error:"Recipient name and sender name are required."},400);
     }
-    const card=(await readCards()).find(c=>c.slug===slug&&c.published===true&&c.archived!==true);
+    const card=(await readCards()).find(c=>c.slug===slug&&motionCardForSale(c));
     if(!card)return json({ok:false,error:"This Motion Story HUG is unavailable."},404);
     const isAnniversary = slug === ANNIVERSARY_SLUG;
     if (isAnniversary && (new URL(request.url).origin !== "https://hugslinks.com" ||
