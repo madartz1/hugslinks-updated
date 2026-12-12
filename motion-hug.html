@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Motion Story HUG | HUGSLinks</title>
   <meta name="description" content="Preview or open an interactive HUGSLinks Motion Story HUG.">
@@ -51,11 +52,22 @@
   <audio id="music" loop playsinline></audio>
   <script>
     const q=new URLSearchParams(location.search),slug=q.get("card"),order=q.get("order"),access=q.get("access"),sessionId=q.get("session_id"),el=id=>document.getElementById(id);
+    const motionTest=new URLSearchParams(location.hash.slice(1)).get("motion-test");
+    if(motionTest)history.replaceState(null,"",location.pathname);
     let card=null,full=false,current=0,timer=null,heartTimer=null,sharePath="",personalization={};
     const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format((c||0)/100);
     async function api(url,options){const r=await fetch(url,{cache:"no-store",...options}),d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||"Request failed"),{pending:d.pending});return d}
     function recipientURL(){return sharePath?new URL(sharePath,location.origin).href:location.href}
     function prepareDelivery(){
+      if(motionTest){
+        el("deliveryLabel").textContent="Owner delivery test";
+        el("deliveryTitle").textContent="Your full test HUG is ready";
+        el("deliveryIntro").textContent="Play every scene and check the music. This is not a purchase.";
+        el("orderLine").hidden=true;el("deliverySteps").hidden=true;
+        el("delivery").querySelectorAll("a,button").forEach(button=>{if(button.id!=="playFullBtn")button.hidden=true});
+        el("delivery").hidden=false;
+        return;
+      }
       const buyerReturn=Boolean(sessionId);
       el("deliveryLabel").textContent=buyerReturn?"Payment Confirmed":"A HUG Was Sent to You";
       el("deliveryTitle").textContent=buyerReturn?"Your full HUG is ready":"Someone sent you a full HUG";
@@ -69,7 +81,11 @@
     async function load(){
       if(q.get("checkout")==="cancelled")el("cancelled").hidden=false;
       try{
-        if(order&&access){
+        if(motionTest){
+          const data=await api("/.netlify/functions/motion-hug-test-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:motionTest})});
+          if(data.test!==true)throw Error("This motion test could not open.");
+          card=data.card;full=true;
+        }else if(order&&access){
           let attempts=0;
           while(true){
             try{const d=await api("/.netlify/functions/motion-hug-access",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_id:order,access_key:access,session_id:sessionId})});card=d.card;full=true;sharePath=d.share_path;personalization=d.personalization||{};break}
@@ -81,7 +97,7 @@
     }
     function render(){
       document.title=card.title+" | HUGSLinks";el("title").textContent=card.title;el("description").textContent=card.description||card.subtitle||"";el("cover").src=card.cover_url;el("cover").alt=card.title;el("cover").hidden=false;
-      el("modeLabel").textContent=full?(sessionId?"Purchased Motion Story HUG":"Your Motion Story HUG"):"Motion Story HUG";
+      el("modeLabel").textContent=motionTest?"No-payment Motion HUG test":full?(sessionId?"Purchased Motion Story HUG":"Your Motion Story HUG"):"Motion Story HUG";
       el("price").textContent=full?"Full card unlocked":money(card.price_cents)+" · Digital Motion Story";
       const visible=card.scenes;el("story").replaceChildren();
       visible.forEach(s=>{const f=document.createElement("figure"),i=document.createElement("img"),c=document.createElement("figcaption");i.src=s.image_url;i.alt=s.caption;c.textContent=s.caption;f.append(i,c);el("story").append(f)});
@@ -89,7 +105,7 @@
       if(!full&&locked){const f=document.createElement("figure"),i=document.createElement("img"),l=document.createElement("div");i.src=card.cover_url;i.alt="Locked scenes";i.className="locked";l.className="lock-label";l.textContent=locked+" more scenes";f.append(i,l);el("story").append(f)}
       el("story").hidden=false;el("previewBtn").hidden=false;el("buyBtn").hidden=full;el("buyBtn").textContent="Unlock Full Card — "+money(card.price_cents);
       el("personalize").hidden=full;
-      el("status").textContent=full?(sessionId?"Payment confirmed. Your card is ready to send.":"Your complete HUG is ready to enjoy."):"Preview before purchasing.";
+      el("status").textContent=motionTest?"No payment was taken.":full?(sessionId?"Payment confirmed. Your card is ready to send.":"Your complete HUG is ready to enjoy."):"Preview before purchasing.";
       if(full){const hasNote=personalization.recipient_name||personalization.sender_name||personalization.message;if(hasNote){el("giftFor").textContent=personalization.recipient_name?"For "+personalization.recipient_name:"A HUG for you";el("giftMessage").textContent=personalization.message||"Sending you warmth, care, and a HUG.";el("giftFrom").textContent=personalization.sender_name?"With love from "+personalization.sender_name:"";el("giftNote").hidden=false}prepareDelivery()}
     }
     function scenes(){return full?card.scenes:card.scenes.slice(0,Math.max(1,card.preview_scene_count||3))}
