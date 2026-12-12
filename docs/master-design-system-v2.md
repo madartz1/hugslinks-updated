@@ -219,3 +219,9 @@ Giveaway, subscription and Founding 3,333 membership policy are untouched.
 - The current Gold/Silver membership artwork and buyer opt-in are kept intact. This release does not verify or change paid membership.
 - The existing Owner Workspace no-payment sender and recipient email button remains unchanged. The Card Taxonomy report shows whether each record is registered with it. The supplemental **Here’s a Hug** motion story is not registered for the direct no-payment email test. Keep that as a delivery verification gap rather than silently substituting another card.
 - This release candidate changes the storefront and read-only taxonomy reporting only. It sends no messages, performs no generation, and does not change payment or fulfillment handlers. The 70 planning slots remain outside the storefront.
+
+### Here’s a Hug: owner-only no-payment motion test
+
+The draft adds a separate **Motion Cards → Here’s a Hug → Send Test Without Payment** form, rather than changing the existing general per-card delivery registry. Only the original motion story may be sent through this path. Both messages are labeled tests. The recipient link enters the existing full motion player with its scenes and music; it lasts 30 minutes and contains no personal information. Partial mail failure can be retried using the same form and deduplication keys. No Stripe, order, or membership storage is used.
+
+Live sending is disabled by default and is never available from a deploy preview. A separate production rollout must explicitly enable it, provision its own signing secret, and allowlist the owner-approved test inboxes. Do not count this as delivered until both emails arrive and the recipient opens and plays the motion card.
