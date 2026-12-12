@@ -1,0 +1,76 @@
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shop-head-link{min-height:40px;margin:0;padding:8px 14px;font-size:12px}
+.shop-hero{background:var(--navy);color:#fff;border-radius:28px;padding:clamp(24px,5vw,48px)}
+.shop-hero .eyebrow{color:var(--blue)}
+.shop-hero h1{margin:12px 0 12px;font-size:clamp(30px,4.4vw,50px)}
+.shop-hero>p{color:#cfdeea;max-width:620px;margin:0 0 20px}
+.shop-search label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
+.shop-search>div{display:flex;gap:8px;max-width:620px}
+.shop-search input{flex:1;min-width:0;min-height:48px;border-radius:13px;border:1px solid #8fb4cc;padding:10px 14px;font:inherit;font-size:16px}
+.shop-search button{min-height:48px;background:var(--cream);color:var(--navy);font-weight:800}
+.shop-search .small{color:#b8cddd;margin:8px 0 0}
+.shop-by{margin:26px 0 8px}
+.shop-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.shop-tabs [role=tab]{flex:none;border-radius:24px;font-size:14px;font-weight:750;white-space:nowrap}
+.shop-tabs [role=tab][aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.shop-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.shop-panel h3{font-size:15px;letter-spacing:0;margin:14px 0 8px;color:var(--navy)}
+.shop-panel h3:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:22px;font-size:13px;min-height:40px;padding:6px 13px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .count{opacity:.7;font-size:11px;margin-left:4px}
+.create-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.create-tile{display:block;text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--cream)}
+.create-tile strong{display:block;color:var(--navy)}
+.create-tile span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.create-tile em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;margin-top:8px;color:var(--navy)}
+.featured-wrap h2,.results h2,.all-collections h2{font-size:24px;margin:28px 0 12px}
+.featured-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.featured-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#0b2f59,#143f6e);color:#fff;border:0;min-height:96px}
+.featured-tile strong{font-size:17px}
+.featured-tile span{font-size:12px;color:#cfe5f5}
+.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.active-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.active-filters button{border-radius:22px;font-size:12px;min-height:36px;background:#e9f3fa}
+.subcategory-wrap{margin:0 0 16px}
+.subcategory-wrap .small{margin:0 0 6px}
+.shop-grid .card-cover{aspect-ratio:.86}
+.shop-grid .card-body{padding:14px 16px 16px}
+.shop-grid .card-body h3{font-size:17px;letter-spacing:-.3px;margin:8px 0 4px}
+.shop-grid .card-body p{min-height:0;margin:0 0 10px;font-size:13px}
+.shop-grid .card-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.shop-grid .pill.animated{background:#071f3b;color:#9beaff}
+.shop-grid .button{width:100%;margin:6px 0 0}
+.card-coming-soon{background:#fff;border:1px dashed var(--line);border-radius:18px;padding:20px;text-align:center}
+.shop-error{background:#fff4f2;border:1px solid #f1c1b8;border-radius:14px;padding:14px}
+.collection-group h3{font-size:15px;letter-spacing:0;margin:18px 0 8px;color:var(--navy)}
+.coming-soon{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.coming-soon summary{font-weight:800;cursor:pointer;min-height:32px}
+.coming-soon ul{margin:8px 0 0;padding-left:20px;columns:2;font-size:14px;color:var(--muted)}
+.shop-note{margin:28px 0}
+@media(max-width:760px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.shop-grid .card-body h3{font-size:15px}.shop-grid .card-body p{display:none}.coming-soon ul{columns:1}.shop-search>div{flex-direction:column}}
+@media(max-width:360px){.shop-grid{grid-template-columns:1fr}}
+.active-filters .clear-all{background:#fff;font-weight:800}
+@media(max-width:760px){.shop-hero{padding:20px;border-radius:22px}.shop-hero h1{font-size:28px;margin:8px 0}.shop-hero>p{font-size:14px;margin-bottom:14px}.shop-search .small{display:none}
+.shop-panel .chip-row,.subcategory-wrap .chip-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.shop-panel .chip,.subcategory-wrap .chip{flex:none}
+.shop-panel{padding:12px}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.featured-tile{min-height:80px;padding:12px}}
+.featured-tile[aria-pressed=true]{outline:3px solid #9beaff;outline-offset:2px;background:linear-gradient(135deg,#123f73,#1d5a96)}
+/* Approved navy preview window (matches /app/ Ready to Send tiles). */
+.shop-grid .card-cover{background:#0b1c42!important;padding:0;display:flex;align-items:center;justify-content:center}
+.shop-grid .card-cover>a{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.shop-grid .card-body h3{overflow-wrap:anywhere;line-height:1.2}
+/* Expandable taxonomy tree */
+.tree,.tree-subs{list-style:none;margin:0;padding:0}
+.tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.tree-collection{margin:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:0}
+.tree-collection summary{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;min-height:44px}
+.tree-collection .count{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+.tree-collection.soon summary{color:var(--muted)}
+.tree-subs{padding:0 14px 12px;font-size:14px}
+.tree-subs li{padding:3px 0}
+.tree-subs a{display:inline-block;min-height:32px;padding:4px 0;color:var(--navy);font-weight:650}
+.tree-subs a[aria-current]{text-decoration-thickness:3px}
+.tree-subs .tree-all a{font-weight:850}
+.tree-subs .planned{color:var(--muted)}
+.tree-subs .planned small{margin-left:6px;font-size:11px;border:1px solid var(--line);border-radius:10px;padding:1px 6px}
