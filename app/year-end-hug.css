@@ -1,0 +1,58 @@
+.year-hug-feature,.year-hug-page{--year-ink:#f7f2e9;--year-ice:#c0e9ff;--year-blue:#7ed6ff;--year-navy:#0b1b36}
+.year-hug-feature{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.87fr);gap:clamp(1.3rem,5vw,4rem);align-items:center;padding:clamp(1.25rem,5vw,3.4rem);margin:0 0 1.35rem;border:1px solid #355477;border-radius:24px;background:radial-gradient(ellipse at 88% 20%,#253f67,transparent 62%),#0b1b36;color:var(--year-ink);overflow:hidden}
+.year-hug-copy h2,.year-hug-intro h1,.year-hug-card h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;letter-spacing:-.035em}
+.year-hug-copy h2{font-size:clamp(2.4rem,5.5vw,4.8rem);line-height:.99;margin:.5rem 0 .75rem;color:var(--year-ink)}
+.year-hug-feature .year-hug-line{color:var(--year-ice);font-size:clamp(1rem,2.1vw,1.35rem);line-height:1.45;max-width:28ch;margin-bottom:1.15rem}
+.year-hug-kicker,.year-hug-feature .year-hug-kicker{color:var(--year-blue);font:700 .69rem/1.4 system-ui,sans-serif;letter-spacing:.18em;margin:0}
+.year-hug-links{display:flex;align-items:flex-start;flex-direction:column;gap:.55rem}
+.year-hug-primary,.year-nav-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:.65rem 1rem;border:1px solid transparent;border-radius:10px;font:750 .94rem/1.2 system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.year-hug-primary,.year-hug-feature .year-hug-primary{background:#b9e8ff;color:#0a233d}
+.year-hug-primary:hover{background:#e2f5ff}
+.year-hug-secondary,.year-hug-feature .year-hug-secondary{color:#d6efff;line-height:1.4;text-underline-offset:4px;padding:.45rem 0}
+.year-hug-art{display:block;max-width:330px;width:100%;margin:auto;border:1px solid #6993b8;border-radius:14px;background:#102546;padding:7px;box-shadow:0 16px 32px #030a1680;overflow:hidden}
+.year-hug-art img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.year-hug-feature :focus-visible,.year-hug-page :focus-visible{outline:3px solid #96daff;outline-offset:3px}
+.year-hug-page{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 15%,#263f65,transparent 56%),#081426;color:var(--year-ink);font:400 1rem/1.5 system-ui,sans-serif}
+.year-hug-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem max(1rem,calc((100vw - 820px)/2));border-bottom:1px solid #57719166}
+.year-hug-header a{color:#d5efff;font-size:.9rem;text-underline-offset:4px}
+.year-hug-header a:first-child{display:flex;align-items:center;gap:.5rem;text-decoration:none;font-weight:800}
+.year-hug-header img,.year-hug-card-close>img{object-fit:contain}
+.year-hug-reader{width:min(510px,100% - 28px);margin:1.2rem auto 2rem}
+.year-hug-intro{text-align:center;margin-bottom:1rem}
+.year-hug-intro h1{font-size:clamp(2rem,6vw,3.1rem);margin:.25rem 0;line-height:1.04}
+.year-hug-intro>p:last-child{margin:.35rem 0;color:#c3d7eb;font-size:.95rem}
+.year-hug-card{box-sizing:border-box;position:relative;isolation:isolate;border:1px solid #7396b6;border-radius:16px;overflow:hidden;min-height:clamp(350px,90vw,550px);background:#112744;box-shadow:0 15px 45px #02071090;margin:0 0 .8rem}
+.year-hug-card[hidden],.year-hug-nav[hidden],.year-note[hidden]{display:none}
+.year-hug-card h2{margin:.55rem 0;font-size:clamp(1.75rem,5.3vw,2.75rem);line-height:1.08}
+.year-card-image{display:block;width:100%;height:100%;object-fit:cover}
+.year-hug-card-cover{display:flex;align-items:end}
+.year-hug-card-cover .year-card-image{position:absolute;inset:0;z-index:-2;object-position:center 45%}
+.year-cover-caption{box-sizing:border-box;width:100%;padding:2.8rem 1.2rem 1.15rem;background:linear-gradient(transparent,#071328 35%);color:#fff8ed}
+.year-cover-caption h2{max-width:18ch}
+.year-snow{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#e3f5ffd9 0 1px,transparent 1.6px),radial-gradient(circle,#d1efff86 0 1.3px,transparent 2px);background-size:100px 92px,143px 118px;background-position:10px 0,31px 14px;opacity:.25;animation:year-snow 7s ease-out 1 both;mask-image:linear-gradient(#0008,transparent 65%)}
+@keyframes year-snow{from{transform:translateY(-15px);opacity:0}to{transform:translateY(12px);opacity:.25}}
+.year-letter-photo{height:clamp(145px,46vw,240px);position:relative;background:#162b47}
+.year-letter-photo img{object-position:center 54%}
+.year-wave{display:flex;align-items:center;gap:3px;position:absolute;right:12px;bottom:12px;padding:8px 10px;border:1px solid #b8e4ff7d;border-radius:14px;background:#071b34de}
+.year-wave i{display:block;width:3px;height:16px;border-radius:6px;background:#a8e8ff;animation:year-wave .85s ease-in-out 5 alternate}
+.year-wave i:nth-child(2n){height:8px;animation-delay:120ms}
+.year-wave i:nth-child(3){height:23px;animation-delay:230ms}
+@keyframes year-wave{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.year-letter-copy{padding:1.15rem 1.25rem 1.45rem}
+.year-letter-copy>p:last-child{color:#daeafd;max-width:35ch;margin-bottom:0}
+.year-hug-card-close{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:1.3rem;background:radial-gradient(circle at 50% 30%,#294e74,#112744 70%);gap:.55rem}
+.year-hug-card-close h2{max-width:15ch}
+.year-note{width:100%;max-width:340px;text-align:left}
+.year-note label{font-size:.85rem;color:#d0edff;font-weight:700;display:block;margin:.5rem 0 .3rem}
+.year-note textarea{box-sizing:border-box;width:100%;min-height:85px;resize:vertical;color:#102747;background:#f5faff;border:1px solid #7cb4da;border-radius:9px;padding:10px;font:inherit}
+.year-note-hint,.year-hug-card-close small,.year-hug-demo{color:#b8d0e5;font-size:.8rem}
+.year-note-hint{margin:.25rem 0 0}
+.year-hug-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.55rem}
+.year-hug-nav p{margin:0;text-align:center;font-size:.8rem;color:#c6e1f5}
+.year-nav-back{color:#dcedff;border-color:#486580;background:#182e4b}
+.year-nav-back:disabled{opacity:.5;cursor:default}
+.year-hug-demo,.year-hug-free{text-align:center;margin:.7rem 0}
+.year-hug-free a{color:#c4eaff;font-size:.9rem;text-underline-offset:4px}
+@media(max-width:580px){.year-hug-feature{grid-template-columns:minmax(0,1fr) minmax(0,.74fr);gap:10px;padding:14px;border-radius:16px}.year-hug-copy h2{font-size:clamp(1.65rem,6.4vw,2.4rem)}.year-hug-feature .year-hug-line{font-size:.9rem;margin-bottom:.7rem}.year-hug-feature .year-hug-kicker{font-size:.6rem;letter-spacing:.11em}.year-hug-primary{padding:.55rem .62rem;font-size:.8rem}.year-hug-secondary{font-size:.8rem}.year-hug-art{padding:4px}}
+@media(max-width:350px){.year-hug-feature{grid-template-columns:1fr}.year-hug-art{max-width:180px}.year-hug-header a{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.year-snow,.year-wave i{animation:none}}
