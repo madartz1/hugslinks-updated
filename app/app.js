@@ -34,12 +34,14 @@ const catalog=[
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
 let lang=read('hugs-cards-language','en');if(!['en','es'].includes(lang))lang='en';
-let favorites=read('hugs-cards-favorites',[]);if(!Array.isArray(favorites))favorites=[];favorites=favorites.filter(id=>catalog.some(c=>c.id===id));
+let favorites=read('hugs-cards-favorites',[]);if(!Array.isArray(favorites))favorites=[];favorites=favorites.filter(id=>typeof id==='string'&&id.length<=80);
 let filter='all',installPrompt=null,toastTimer;
+// Master catalog state: 'loading' until /api/card-catalog answers, then 'ready' or 'error' (featured cards stay usable).
+let masterState='loading',shownLimit=24;const PAGE_SIZE=24;
 const animatedPrice=document.getElementById('featured-animation-price');if(animatedPrice && Date.now()>=Date.parse('2026-12-26T05:00:00Z'))animatedPrice.textContent='SIGNATURE ANIMATED · $4.44';
 const tr=(en,es)=>lang==='es'?es:en;
 function toast(en,es){const el=document.getElementById('toast');el.textContent=tr(en,es);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
-function cardNode(card){const n=lang==='es'?1:0;const article=document.createElement('article');article.className='card';const isAnimated=!card.collection&&['anniversary-motion','nyc','winter-hug'].includes(card.id);if(isAnimated)article.classList.add('animated-hug-identified');
+function cardNode(card){const n=lang==='es'?1:0;const article=document.createElement('article');article.className='card';const isAnimated=!card.collection&&(card.animated===true||['anniversary-motion','nyc','winter-hug'].includes(card.id));if(isAnimated)article.classList.add('animated-hug-identified');
  const cover=document.createElement('div');cover.className='card-cover';const img=document.createElement('img');img.src=card.image;img.alt=card.title[n];img.loading='lazy';const frame=document.createElement('span');frame.className='catalog-hug-frame';frame.append(img);
  {
    const collection=document.createElement('a');
@@ -69,26 +71,45 @@ function renderCards() {
   const matches = catalog.filter(card => matchesCategory(card) && includesSearch([
     ...card.title, ...card.description, ...card.tag, ...(card.topics || []), card.occasion || ''
   ].join(' ')));
-  grid.replaceChildren(...matches.filter(card => !card.collection && filter !== 'animated').map(cardNode));
+  const individual = matches.filter(card => !card.collection && filter !== 'animated');
+  const visible = individual.slice(0, shownLimit);
+  grid.replaceChildren(...visible.map(cardNode));
+  const more = document.getElementById('catalog-more');
+  more.hidden = visible.length >= individual.length;
+  more.textContent = tr('Show more cards (' + (individual.length - visible.length) + ' more)', 'Ver más tarjetas (' + (individual.length - visible.length) + ' más)');
   collectionGrid.replaceChildren(...matches.filter(card => card.collection).map(cardNode));
   if (filter === 'animated') {
+    const showcased = new Set();
     for (const source of document.querySelectorAll('#animated-hugs .card-grid > article')) {
       if (!includesSearch(source.textContent)) continue;
       const clone = source.cloneNode(true);
       clone.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+      const path = clone.querySelector('a[href]')?.getAttribute('href');
+      if (path) showcased.add(path.replace(/\.html(?=\?|$)/, '').replace(/&preview=1$/, ''));
       grid.append(clone);
     }
+    for (const card of matches) {
+      const path = card.url.replace(/\.html(?=\?|$)/, '').replace(/&preview=1$/, '');
+      if (!card.collection && !showcased.has(path)) grid.append(cardNode(card));
+    }
   }
-  const count = grid.childElementCount + collectionGrid.childElementCount;
+  const count = (filter === 'animated' ? grid.childElementCount : individual.length) + collectionGrid.childElementCount;
+  const status = document.getElementById('catalog-status');
+  status.hidden = masterState === 'ready';
+  status.querySelector('span').textContent = masterState === 'loading'
+    ? tr('Loading the full card catalog…', 'Cargando el catálogo completo…')
+    : tr('Showing featured cards. The full catalog didn’t load.', 'Mostrando tarjetas destacadas. El catálogo completo no cargó.');
+  document.getElementById('catalog-retry').hidden = masterState !== 'error';
   document.getElementById('individual-cards').hidden = !grid.childElementCount;
   document.getElementById('catalog-collections').hidden = !collectionGrid.childElementCount;
-  document.getElementById('category-empty').hidden = count > 0;
+  // Never show "no matches" while the full catalog is still loading.
+  document.getElementById('category-empty').hidden = count > 0 || masterState === 'loading';
   document.getElementById('catalog-count').textContent = tr(
     count === 1 ? '1 result' : count + ' results',
     count === 1 ? '1 resultado' : count + ' resultados'
   );
   saved.replaceChildren(...catalog.filter(card => favorites.includes(card.id)).map(cardNode));
-  document.getElementById('saved-empty').hidden = favorites.length > 0;
+  document.getElementById('saved-empty').hidden = saved.childElementCount > 0;
   document.querySelectorAll('[data-filter]').forEach(button => {
     const selected = button.dataset.filter === filter;
     button.classList.toggle('selected', selected);
@@ -115,6 +136,7 @@ function route() {
   ) + ' · HUGSLinks';
   if (Object.hasOwn(collectionRoutes, id)) {
     filter = collectionRoutes[id];
+    shownLimit = PAGE_SIZE;
     renderCards();
     document.getElementById('collection').scrollIntoView();
   } else if (id === 'animated-hugs' || id === 'catalog-collections') {
@@ -126,12 +148,80 @@ function route() {
 }
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
   filter = button.dataset.filter;
+  shownLimit = PAGE_SIZE;
   history.replaceState(null, '', '#collection');
   renderCards();
 }));
-search.addEventListener('input', renderCards);
+search.addEventListener('input', () => { shownLimit = PAGE_SIZE; renderCards(); });
+document.getElementById('catalog-more').addEventListener('click', () => {
+  const before = document.getElementById('card-grid').childElementCount;
+  shownLimit += PAGE_SIZE;
+  renderCards();
+  document.getElementById('card-grid').children[before]?.querySelector('a')?.focus();
+});
+// Full master catalog (all ready-to-send cards) from the taxonomy API. Existing hand-written
+// entries keep their ids, Spanish copy and links; the API only adds cards not already listed.
+function masterTopics(card) {
+  const has = (list, ...values) => values.some(value => list.includes(value));
+  const topics = [...card.secondary, card.primary, ...card.subcategories, ...card.emotions, ...card.recipients, ...card.characters];
+  if (has(card.secondary.concat(card.primary), 'birthday')) topics.push('birthday');
+  if (has(card.subcategories, 'thinking-of-you', 'checking-in', 'miss-you', 'just-because')) topics.push('thinking-of-you');
+  if (has(card.emotions, 'encouragement', 'hope')) topics.push('encouragement');
+  if (has(card.emotions, 'gratitude') || has(card.secondary.concat(card.primary), 'gratitude-appreciation')) topics.push('thanks');
+  if (has(card.emotions, 'humor') || card.formats.includes('comedy')) topics.push('funny');
+  if (has(card.emotions, 'love')) topics.push('love');
+  if (card.subcategories.some(sub => sub.startsWith('anniversary'))) topics.push('anniversary');
+  if (card.animated) topics.push('animated');
+  return topics;
+}
+function masterEntry(card) {
+  const label = card.price === 'Free' ? ['FREE · $0.00', 'GRATIS · $0.00']
+    : card.animated ? ['Animated · ' + card.price, 'Animada · ' + card.price] : ['Classic · ' + card.price, 'Clásica · ' + card.price];
+  return { id: card.id, type: card.price === 'Free' ? 'free' : 'ready', animated: card.animated, holiday: card.secondary.concat(card.primary).includes('holiday'),
+    title: [card.title, card.title], tag: label, description: [card.description || '', card.description || ''], image: card.cover, url: card.previewUrl, topics: masterTopics(card) };
+}
+async function loadMasterCatalog() {
+  masterState = 'loading';
+  renderCards();
+  try {
+    const response = await fetch('/api/card-catalog', { headers: { Accept: 'application/json' }, signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined });
+    const body = await response.json();
+    if (!response.ok || body.ok !== true || !Array.isArray(body.cards)) throw new Error('catalog');
+    const routeKey = value => {
+      const url = new URL(value, location.origin);
+      url.searchParams.delete('preview');
+      url.searchParams.sort();
+      return url.pathname.replace(/\.html$/, '').replace(/\/$/, '') + url.search;
+    };
+    const byRoute = new Map(catalog.filter(card => !card.collection).map(card => [routeKey(card.url), card]));
+    const added = [];
+    for (const card of body.cards) {
+      if (typeof card.id !== 'string' || typeof card.title !== 'string' || typeof card.cover !== 'string' ||
+          typeof card.previewUrl !== 'string' || !/^\/(?![\/\\])/.test(card.previewUrl) ||
+          !['secondary','subcategories','emotions','recipients','characters','formats'].every(key => Array.isArray(card[key]))) continue;
+      const key = routeKey(card.previewUrl);
+      const existing = byRoute.get(key);
+      if (existing) {
+        existing.topics = [...new Set([...(existing.topics || []), ...masterTopics(card)])];
+        if (card.animated) existing.animated = true;
+        continue;
+      }
+      const entry = masterEntry(card);
+      if (catalog.some(c => c.id === entry.id) || added.some(c => c.id === entry.id)) continue;
+      byRoute.set(key, entry);
+      added.push(entry);
+    }
+    catalog.splice(featuredCards.length, 0, ...added);
+    masterState = 'ready';
+  } catch {
+    masterState = 'error';
+  }
+  renderCards();
+}
+document.getElementById('catalog-retry').addEventListener('click', loadMasterCatalog);
 document.getElementById('clear-card-search').addEventListener('click', () => {
   filter = 'all';
+  shownLimit = PAGE_SIZE;
   search.value = '';
   renderCards();
   search.focus();
@@ -140,5 +230,5 @@ document.getElementById('language').addEventListener('click',()=>{lang=lang==='e
 document.getElementById('clear-saved').addEventListener('click',()=>{if(!confirm(tr('Clear all favorites saved on this device?','¿Borrar todas las favoritas de este dispositivo?')))return;favorites=[];write('hugs-cards-favorites',favorites);renderCards();toast('Saved favorites cleared.','Favoritas borradas.')});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});const dialog=document.getElementById('install-dialog');document.querySelectorAll('.install-trigger').forEach(b=>b.addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else dialog.showModal()}));dialog.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});window.addEventListener('appinstalled',()=>document.querySelectorAll('.install-trigger').forEach(b=>b.hidden=true));
 function connection(){document.getElementById('offline').hidden=navigator.onLine}window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();
-window.addEventListener('hashchange',route);translate();route();if(matchMedia('(display-mode: standalone)').matches)document.querySelectorAll('.install-trigger').forEach(b=>b.hidden=true);
+window.addEventListener('hashchange',route);translate();route();loadMasterCatalog();if(matchMedia('(display-mode: standalone)').matches)document.querySelectorAll('.install-trigger').forEach(b=>b.hidden=true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{});

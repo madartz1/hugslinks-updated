@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071f3b">
+<meta name="description" content="Shop every HUGSLinks card by occasion, emotion, recipient, character or animation. Preview any card, then personalize and send it.">
+<title>Shop All Cards · HUGS Cards · HUGSLinks</title>
+<link rel="manifest" href="/app/manifest.webmanifest"><link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/app.css"><link rel="stylesheet" href="/hugs-cards-brand.css"><link rel="stylesheet" href="/app/shop.css">
+<script type="module" src="/app/shop.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><a class="brand" href="/app/#cards" aria-label="HUGS Cards home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="42" height="42" alt="" style="object-fit:contain"><span>HUGS Cards<small>SHOP ALL CARDS</small></span></a>
+<nav class="head-actions" aria-label="Card shortcuts"><a class="button navy shop-head-link" href="/app/#saved">My Cards</a></nav></header>
+<main id="main" tabindex="-1" class="shop">
+  <section class="shop-hero" aria-labelledby="shop-title">
+    <span class="eyebrow">HUGS CARDS · EVERY COLLECTION</span>
+    <h1 id="shop-title">Find the card that says it right.</h1>
+    <p>Browse every ready-to-send HUG by occasion, feeling, who it’s for or the characters on the card. Preview any card first, then personalize and send it.</p>
+    <form class="shop-search" role="search" id="shop-search-form">
+      <label for="shop-search">Search cards</label>
+      <div><input id="shop-search" type="search" maxlength="100" autocomplete="off" placeholder="Try “mom”, “sorry”, “subway” or “rest”" aria-describedby="shop-search-hint"><button type="submit">Search</button></div>
+      <p id="shop-search-hint" class="small">Search understands everyday words, like “bestie”, “bday”, “stressed” or “evicted”.</p>
+    </form>
+  </section>
+
+  <section aria-labelledby="shop-by-title" class="shop-by">
+    <h2 id="shop-by-title" class="visually-hidden">Shop by</h2>
+    <div class="shop-tabs" role="tablist" aria-label="Shop by" id="shop-tabs"></div>
+    <div id="shop-panel" role="tabpanel" class="shop-panel" tabindex="0"></div>
+  </section>
+
+  <section aria-labelledby="featured-title" id="featured-wrap" class="featured-wrap" hidden>
+    <h2 id="featured-title">Featured collections</h2>
+    <div class="featured-grid" id="featured-grid"></div>
+  </section>
+
+  <section aria-labelledby="results-title" class="results">
+    <div class="results-head">
+      <h2 id="results-title" tabindex="-1">Ready to send</h2>
+      <p id="results-count" class="small" role="status" aria-live="polite">Loading cards…</p>
+    </div>
+    <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
+    <div id="subcategory-wrap" class="subcategory-wrap" hidden><p class="small" id="subcategory-label">Narrow it down</p><div class="chip-row" id="subcategory-chips" role="group" aria-labelledby="subcategory-label"></div></div>
+    <div class="card-grid shop-grid" id="shop-grid"></div>
+    <div id="shop-empty" class="card-coming-soon" hidden><p>No ready-to-send cards match yet. Try another word or clear a filter.</p><button type="button" id="shop-clear">Clear all filters</button></div>
+    <p id="shop-error" class="shop-error" role="alert" hidden>Cards could not load right now. <a href="/app/#collection">Open Ready to Send</a> instead.</p>
+  </section>
+
+  <section aria-labelledby="all-collections-title" class="all-collections">
+    <h2 id="all-collections-title">All collections &amp; subcategories</h2>
+    <p class="small" id="taxonomy-summary"></p>
+    <p class="small">Open a collection to see every subcategory. Subcategories marked “coming soon” have no cards yet.</p>
+    <div id="collection-groups"></div>
+    <details class="coming-soon" id="coming-soon" hidden><summary>Coming soon</summary><p class="small">These collections are in development. Nothing here is for sale yet.</p><ul id="coming-soon-list"></ul></details>
+  </section>
+  <p class="small shop-note">Prices shown are the current card prices. Your exact total is confirmed at secure checkout before payment.</p>
+</main>
+<nav class="bottom-nav" aria-label="Cards navigation"><a href='/app/create-card'><span aria-hidden="true">＋</span><b>Create</b></a><a href="/app/#collection"><span aria-hidden="true">♡</span><b>Ready to Send</b></a><a aria-current='page' href='/app/shop'><span aria-hidden="true">⌕</span><b>Shop All</b></a><a href="/app/#saved"><span aria-hidden="true">▤</span><b>My Cards</b></a></nav>
+<script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"c61cad6fa910ef06f1410b348722724a"})});</script></body></html>
