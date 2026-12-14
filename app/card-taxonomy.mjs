@@ -429,6 +429,7 @@ export function buildRecords(catalogCollections, now = Date.now()) {
   const records = [];
   const unmapped = [];
   const add = (id, design) => {
+    if (design.ownerTestOnly === true) return;
     const tags = CARD_TAGS[id];
     if (!tags) { unmapped.push({ id, title: design.title }); return; }
     const source = id.split(":")[0];
