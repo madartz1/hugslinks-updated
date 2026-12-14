@@ -459,7 +459,11 @@
     }
 
     async function openDeliveredCard(token) {
-      if(!JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session){sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"christmas",token}));location.replace("/app/#account");return;}
+      if (new URLSearchParams(location.search).get("claim") === "1" || !JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")?.session) {
+        sessionStorage.setItem("hugs-pending-traditional",JSON.stringify({collection:"christmas",token}));
+        location.replace("/app/#account");
+        return;
+      }
       byId("delivery-result").hidden = false;
       byId("delivery-status").textContent = "Opening your HUG…";
       try {
