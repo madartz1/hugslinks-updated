@@ -134,7 +134,7 @@
         </div>
         <img class="selected-cover" id="selected-cover" alt="" width="720" height="960">
         <div id="personalize">
-        <label>Inside greeting <textarea id="message" maxlength="600"></textarea></label>
+        <label><span id="personal-message-label">Inside greeting</span> <textarea id="message" maxlength="600"></textarea></label>
         <label>Recipient name <input id="recipient" maxlength="80" placeholder="Optional"></label>
         <label>Your name <input id="sender" maxlength="80" placeholder="Optional"></label>
         <label>Envelope color <select id="color">
@@ -180,6 +180,10 @@
               <span class="story-rule" aria-hidden="true"></span>
               <p id="inside"></p>
               <p id="signature" hidden></p>
+              <div id="featured-closing" hidden>
+                <p>Give a Hug. Get a Hug.</p>
+                <img src="/assets/hugs-card-back-navy-watermark.png" alt="HUGS Cards navy back cover" width="96" height="128" loading="lazy" style="width:96px;height:auto;border-radius:6px">
+              </div>
             </article>
           </div>
           <nav id="page-controls" class="page-controls" aria-label="Christmas card pages" hidden>
@@ -210,8 +214,10 @@
       ["Wishing You Peace, Healing & Light", "Healing", "May peace and gentle light find you this Christmas.", "I’m wishing you time to rest and someone to lean on when you need it.", "A lantern lighting a snowy village lane"],
       ["Family Is Where Love Lives.", "Family", "Thank you for making room for me.", "Family is also the people who show up. I’m grateful you’re one of mine.", "Two teddy bears sit together by the fire"],
       ["Merry Christmas!", "Joy", "Wishing you a warm and beautiful Christmas.", "May family, friends, and the people you love bring happiness to your day.", "Family and friends share a Christmas hug"],
-      ["Create Your Own Christmas HUG.", "Personalize", "", "May the care you put into this HUG make someone’s Christmas a little brighter.", "Navy holiday stationery with gold and blue hearts"]
+      ["Create Your Own Christmas HUG.", "Personalize", "", "May the care you put into this HUG make someone’s Christmas a little brighter.", "Navy holiday stationery with gold and blue hearts"],
+      ["Everyone Needs a Hug This Holiday", "Featured", "", "Whether this season finds you laughing, healing, missing someone, or simply doing your best, I’m sending you warmth, love, and a holiday hug.", "Two warm mugs on a brownstone windowsill looking out onto a snowy city street at night"]
     ];
+    const featuredChristmas = 18;
     const categories = ["All", ...new Set(cards.map(card => card[1]))];
     const byId = id => document.getElementById(id);
     const drafts = new Map();
@@ -236,6 +242,7 @@
     let openingTimer;
 
     function artworkPath(index, type = "card") {
+      if(index === featuredChristmas) return "/assets/seasonal/christmas-2026/everyone-needs-a-hug-" + (type === "inside" ? "inside.svg" : "cover.webp");
       return "https://hugslinks-card-app.netlify.app/assets/christmas-2026/" + type + "-" + String(index + 1).padStart(2, "0") + ".webp";
     }
 
@@ -262,6 +269,11 @@
       wishArt.alt = artDescription;
       wishArt.src = artworkPath(index, "inside");
       byId("wish").textContent = wish;
+      const featured = index === featuredChristmas;
+      byId("featured-closing").hidden = !featured;
+      byId("personal-message-label").textContent = featured ? "Add your own note (optional)" : "Inside greeting";
+      byId("send-hug").querySelector("button[type=submit]").textContent = featured ? "♥ Send This HUG · $3.33" : "♥ Send This HUG · $2.22";
+      byId("preview-cover").alt = featured ? title : "";
       byId("message").value = drafts.get(index) ?? greeting;
       updatePreview();
       resetStory();
@@ -296,6 +308,7 @@
       penguinNote.textContent = personal;
       penguinNote.hidden = !personal;
       byId("inside").textContent = personal ? cards[0][2] : message;
+      byId("inside").hidden = selected === featuredChristmas && !message.trim();
       const sender = byId("sender").value.trim();
       const signature = byId("signature");
       signature.textContent = sender ? "With care, " + sender : "";

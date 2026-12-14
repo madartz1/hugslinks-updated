@@ -214,6 +214,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
               <span class="story-rule" aria-hidden="true"></span>
               <p id="inside"></p>
               <p id="signature" hidden></p>
+              <p id="birthday-complimentary-closing" hidden></p>
             </article>
           </div>
           <nav id="page-controls" class="page-controls" aria-label="Card pages" hidden>
@@ -276,6 +277,9 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
     function showSelectedCard(index) {
       selected = index;
       const card = complimentaryDesign || cards[index];
+      const extraClosing = byId("birthday-complimentary-closing");
+      extraClosing.textContent = complimentaryDesign?.closing || "";
+      extraClosing.hidden = !extraClosing.textContent;
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));

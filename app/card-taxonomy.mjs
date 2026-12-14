@@ -223,6 +223,7 @@ export const PRICE_TIERS = {
 // Displayed price exactly as each existing product page shows it today. Checkout amounts are set by the card app.
 export function priceFor(id, now = Date.now()) {
   if (id === "winter-hug:0") return { label: "Free", tier: "free" };
+  if (id === "christmas:18") return { label: "$3.33", tier: "featured-holiday" };
   if (id === "memorial:0") return { label: "Free", tier: "free" };
   if (id === "birthday:18") return now < Date.parse("2026-12-26T05:00:00Z") ? { label: "$3.33", tier: "featured-holiday" } : { label: "$4.44", tier: "animated" };
   if (id === "motion:0") return { label: "$3.99", tier: "legacy-premium" };
@@ -350,6 +351,7 @@ export const CARD_TAGS = {
   "christmas:15": T("family-connection", ["holiday"], ["chosen-family", "family-love", "christmas"], ["love", "gratitude"], ["family", "chosen-family"], { characters: ["hugs-bears"] }),
   "christmas:16": T("holiday", ["family-connection"], ["christmas", "family-love"], ["joy"], ["anyone", "family"], { characters: ["illustrated-people"] }),
   "christmas:17": T("holiday", [], ["christmas"], ["love"], ["anyone"], { kind: "create", formats: ["custom"] }),
+  "christmas:18": T("holiday", ["mental-emotional-wellness", "family-connection"], ["christmas", "holiday-grief", "okay-not-okay"], ["comfort", "love"], ["anyone", "family"], { characters: ["illustrated-people"] }),
 
   "thanksgiving:0": T("holiday", ["comedy-real-talk", "pet-animal"], ["thanksgiving", "holiday-humor", "holiday-comedy", "animal-friends"], ["humor"], ["family"], { characters: ["animal-friends"] }),
   "thanksgiving:1": T("holiday", ["gratitude-appreciation", "comedy-real-talk"], ["thanksgiving", "grateful-season", "holiday-comedy"], ["gratitude", "joy"], ["anyone"], { characters: ["animal-friends"] }),

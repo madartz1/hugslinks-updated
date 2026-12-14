@@ -309,6 +309,15 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "wish": "May the care you put into this HUG make someone’s Christmas a little brighter.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-18.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-18.webp"
+      },
+      {
+        "title": "Everyone Needs a Hug This Holiday",
+        "group": "Featured",
+        "greeting": "",
+        "wish": "Whether this season finds you laughing, healing, missing someone, or simply doing your best, I’m sending you warmth, love, and a holiday hug.",
+        "closing": "Give a Hug. Get a Hug.",
+        "cover": "/assets/seasonal/christmas-2026/everyone-needs-a-hug-cover.webp",
+        "inside": "/assets/seasonal/christmas-2026/everyone-needs-a-hug-inside.svg"
       }
     ]
   },

@@ -8,10 +8,10 @@ import {matchesQuery} from '../app/card-taxonomy.mjs';
 
 const when=Date.parse('2026-12-12T00:16:00Z');
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('148 public ready cards have unique permanent IDs and a classified route; future plans cannot be purchased',()=>{
+test('149 public ready cards have unique permanent IDs and a classified route; future plans cannot be purchased',()=>{
  const p=catalogPayload(when);
- assert.equal(p.cards.length,148);
- assert.equal(new Set(p.cards.map(c=>c.id)).size,148);
+ assert.equal(p.cards.length,149);
+ assert.equal(new Set(p.cards.map(c=>c.id)).size,149);
  assert.equal(p.collections.length,30);
  assert.equal(p.collections.flatMap(c=>[...c.subcategories,...c.plannedSubcategories]).length,293);
  for(const c of p.cards){
@@ -28,7 +28,7 @@ test('148 public ready cards have unique permanent IDs and a classified route; f
 });
 test('inventory comes from the existing delivery registry; the report excludes the paused motion story from its ready inventory',()=>{
  const q=ownerCatalogReport(when), ready=q.records.filter(c=>c.kind==='ready');
- assert.deepEqual(q.report.totals,{records:149,ready:148,create:1,animated:5,unmapped:0});
+ assert.deepEqual(q.report.totals,{records:150,ready:149,create:1,animated:5,unmapped:0});
  assert.equal(q.report.draftBacklog.length,71);
  assert(q.report.draftBacklog.every(s=>s.purchasable===false&&s.artwork===null));
  assert(ready.every(c=>c.noPaymentEmail));
@@ -36,7 +36,7 @@ test('inventory comes from the existing delivery registry; the report excludes t
 });
 test('animated formats, holiday cutoff, and existing price exceptions stay unchanged',()=>{
  const p=catalogPayload(when), find=(id,q=p)=>q.cards.find(c=>c.id===id);
- for(const [id,label] of [['winter-hug:0','Free'],['birthday:18','$3.33'],['motion:0','$3.99'],['motion:1','$6.99'],['thinking-of-you:0','$2.22']])assert.equal(find(id)?.price,label);
+ for(const [id,label] of [['winter-hug:0','Free'],['birthday:18','$3.33'],['motion:0','$3.99'],['motion:1','$6.99'],['thinking-of-you:0','$2.22'],['christmas:18','$3.33'],['christmas:0','$2.22']])assert.equal(find(id)?.price,label);
  assert(find('christmas:0').animated);
  assert.equal(p.cards.filter(c=>c.animated).length,5);
  assert.equal(find('birthday:18',catalogPayload(Date.parse('2026-12-26T05:00:00Z'))).price,'$4.44');
