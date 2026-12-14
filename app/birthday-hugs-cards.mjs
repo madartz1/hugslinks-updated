@@ -3,7 +3,7 @@ export const cards = [
     "categories": "friends",
     "title": "You Make Getting Older Look Suspiciously Good.",
     "wish": "Another year and somehow the evidence keeps pointing to you getting cooler.",
-    "greeting": "Happy birthday, bestie. I’m ready for cake and whatever story we swear we’ll never tell."
+    "greeting": "Happy birthday, bestie. I’m ready for cake and whatever stories we share."
   },
   {
     "categories": "funny",
