@@ -145,3 +145,7 @@
   .storefront-covers a { font-size: .82rem; }
   .storefront-covers img { max-height: 10rem; object-fit: contain; background: #081c33; }
 }
+
+/* Master catalog paging and loading/error status on the Ready to Send grid. */
+.catalog-more-wrap{text-align:center;margin:18px 0 0}.catalog-more-wrap button{font-weight:800;min-width:220px}
+.catalog-status{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}.catalog-status button{font-size:13px}
