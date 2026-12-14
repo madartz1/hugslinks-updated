@@ -10,7 +10,56 @@ const params=new URLSearchParams(location.search);if(params.has('card')&&!locati
 
 // Customer-generated animation purchases paused for holiday launch. Existing card playback remains available.
 
-let animation=0,full='';function background(){if(art?.src)letter.style.setProperty('--inside-art','url('+JSON.stringify(art.src)+')');}
-function render(){cancelAnimationFrame(animation);background();const value=wish.textContent;if(value&&value!==full)full=value;if(inside.hidden||story.hidden)return;const note=get('inside');if(note)note.hidden=note.textContent.trim()===full.trim()||!note.textContent.trim();if(!full||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const chars=Array.from(full);wish.setAttribute('aria-label',full);wish.textContent='';const start=performance.now(),duration=Math.min(2600,chars.length*45);function tick(now){const count=Math.min(chars.length,Math.floor((now-start)*chars.length/duration));wish.textContent=chars.slice(0,count).join('');if(count<chars.length)animation=requestAnimationFrame(tick);}animation=requestAnimationFrame(tick);}
-const observer=new MutationObserver(()=>{if(inside.hidden||story.hidden){cancelAnimationFrame(animation);if(full)wish.textContent=full;}else render();});observer.observe(inside,{attributes:true,attributeFilter:['hidden']});observer.observe(story,{attributes:true,attributeFilter:['hidden']});if(art)new MutationObserver(background).observe(art,{attributes:true,attributeFilter:['src']});background();
+// Animate a decorative copy so closing a preview cannot overwrite the next card's greeting.
+const reveal = document.createElement('p');
+reveal.className = 'approved-wish-reveal';
+reveal.setAttribute('aria-hidden', 'true');
+reveal.hidden = true;
+letter.append(reveal);
+
+let animation = 0;
+function background() {
+  if (art?.src) letter.style.setProperty('--inside-art', 'url(' + JSON.stringify(art.src) + ')');
+}
+function stopReveal() {
+  cancelAnimationFrame(animation);
+  reveal.hidden = true;
+  wish.classList.remove('approved-wish-typing');
+}
+function render() {
+  stopReveal();
+  if (inside.hidden || story.hidden) return;
+  const text = wish.textContent;
+  const note = get('inside');
+  if (note) {
+    const personalText = note.textContent.trim();
+    note.hidden = !personalText || personalText === text.trim();
+  }
+  if (!text || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const chars = Array.from(text);
+  const start = performance.now();
+  const duration = Math.min(2600, chars.length * 45);
+  reveal.textContent = '';
+  reveal.hidden = false;
+  wish.classList.add('approved-wish-typing');
+  function tick(now) {
+    if (now - start >= duration) {
+      stopReveal();
+      return;
+    }
+    const count = Math.max(0, Math.floor((now - start) * chars.length / duration));
+    reveal.textContent = chars.slice(0, count).join('');
+    animation = requestAnimationFrame(tick);
+  }
+  animation = requestAnimationFrame(tick);
+}
+
+const observer = new MutationObserver(render);
+const visibility = { attributes: true, attributeFilter: ['hidden'] };
+observer.observe(inside, visibility);
+observer.observe(story, visibility);
+observer.observe(wish, { childList: true, characterData: true, subtree: true });
+if (art) new MutationObserver(background).observe(art, { attributes: true, attributeFilter: ['src'] });
+background();
+render();
 })();
