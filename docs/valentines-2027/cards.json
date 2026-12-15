@@ -1,0 +1,112 @@
+[
+  {
+    "date": "2027",
+    "id": "you-make-love-feel-safe",
+    "title": "You Make Love Feel Safe",
+    "theme": "Featured · Deep romance / attachment",
+    "featured": true,
+    "greeting": "With you, I don’t have to rehearse what I’m about to say. I can tell you what hurt, laugh too loud, or sit beside you and say nothing at all. You listen without making me smaller. I love who I get to be beside you.",
+    "closing": "I feel at home being myself with you.",
+    "path": "art/you-make-love-feel-safe-cover.svg",
+    "inside": "art/you-make-love-feel-safe-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "youre-my-favorite-place-to-be",
+    "title": "You’re My Favorite Place to Be",
+    "theme": "Long-distance partners",
+    "featured": false,
+    "greeting": "I miss the ordinary parts of us. The grocery aisle debates, the way you steal the blanket, the last thing you say before the call cuts out. Until we’re in the same room again, here’s a little piece of being there.",
+    "closing": "Different clocks. Still us.",
+    "path": "art/youre-my-favorite-place-to-be-cover.svg",
+    "inside": "art/youre-my-favorite-place-to-be-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "love-looks-good-on-us",
+    "title": "Love Looks Good on Us",
+    "theme": "Long-term partnership / marriage",
+    "featured": false,
+    "greeting": "We’ve worn a few versions of ourselves over the years. The one who knew everything. The one who fell asleep on the sofa at nine. The one who finally asked for help. My favorite look is still the one where we’re laughing together.",
+    "closing": "Here’s to looking good together for another year.",
+    "path": "art/love-looks-good-on-us-cover.svg",
+    "inside": "art/love-looks-good-on-us-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "wrapped-in-your-love",
+    "title": "Wrapped in Your Love",
+    "theme": "Comfort / love in action · Moma & Poppa Bear",
+    "featured": false,
+    "greeting": "You never make a big speech about looking after me. You pull the blanket up over my toes, leave the light on, and remember the little things I forget to ask for. I notice. And I love you for it.",
+    "closing": "Let me tuck you in next time.",
+    "path": "art/wrapped-in-your-love-cover.svg",
+    "inside": "art/wrapped-in-your-love-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "my-heart-feels-at-home-with-you",
+    "title": "My Heart Feels at Home With You",
+    "theme": "Making a home together",
+    "featured": false,
+    "greeting": "Home used to mean a place I could lock the door. Now it also means hearing you set your keys down, making enough for two without thinking, and knowing I can finally take my shoes off.",
+    "closing": "Every day with you feels a little more like ours.",
+    "path": "art/my-heart-feels-at-home-with-you-cover.svg",
+    "inside": "art/my-heart-feels-at-home-with-you-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "bestie-i-love-you-for-real",
+    "title": "Bestie, I Love You for Real",
+    "theme": "Friendship / Gen Z voice",
+    "featured": false,
+    "greeting": "You can tell me I’m being ridiculous and still be on my side. You send the voice note, remember the weird date, and always ask if I got home. I’m so glad we found each other.",
+    "closing": "Your fries are still not safe.",
+    "path": "art/bestie-i-love-you-for-real-cover.svg",
+    "inside": "art/bestie-i-love-you-for-real-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "be-my-valentine",
+    "title": "Be My Valentine",
+    "theme": "Playful first invitation",
+    "featured": false,
+    "greeting": "I like how the conversation keeps going after we both say we should leave. Want to make time for a little more of that?",
+    "closing": "No pressure. Just a very enthusiastic invitation.",
+    "path": "art/be-my-valentine-cover.svg",
+    "inside": "art/be-my-valentine-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "thinking-of-you-with-love",
+    "title": "Thinking of You With Love",
+    "theme": "Affection without an occasion / chosen family",
+    "featured": false,
+    "greeting": "I saw something today that made me think of you, then caught myself smiling at nothing. No big reason for this card. I just wanted you to know you’re somebody I’m glad to have in my life.",
+    "closing": "No reply needed. Just a little love.",
+    "path": "art/thinking-of-you-with-love-cover.svg",
+    "inside": "art/thinking-of-you-with-love-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "love-can-heal",
+    "title": "Love Can Heal",
+    "theme": "Repair / reconciliation",
+    "featured": false,
+    "greeting": "I know saying I care doesn’t undo what happened. I want to listen without explaining it away, and do the work that words can’t. You don’t owe me an answer. I’ll respect whatever space you need.",
+    "closing": "I’ll let my actions do the asking.",
+    "path": "art/love-can-heal-cover.svg",
+    "inside": "art/love-can-heal-inside.svg"
+  },
+  {
+    "date": "2027",
+    "id": "choose-you-love-you-mean-it",
+    "title": "Choose You. Love You. Mean It.",
+    "theme": "Self-love / self-respect",
+    "featured": false,
+    "greeting": "You don’t have to earn a little tenderness by getting everything right first. Cancel what you can. Keep the promise you made to yourself. Talk to yourself the way you talk to someone you’d go out of your way to protect.",
+    "closing": "I’m someone worth showing up for, too.",
+    "path": "art/choose-you-love-you-mean-it-cover.svg",
+    "inside": "art/choose-you-love-you-mean-it-inside.svg"
+  }
+]
