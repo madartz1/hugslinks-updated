@@ -38,7 +38,8 @@ function render() {
   if (!text || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const chars = Array.from(text);
   const start = performance.now();
-  const duration = Math.min(2600, chars.length * 45);
+  // Keep the greeting readable without making long cards wait indefinitely.
+  const duration = Math.min(4800, chars.length * 80);
   reveal.textContent = '';
   reveal.hidden = false;
   wish.classList.add('approved-wish-typing');
