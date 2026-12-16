@@ -1,3 +1,4 @@
+import {withVerifiedMugs} from '../function-libs/hugs-mug-printful-variants.mjs';
 import { confirmBundleFromLedger } from '../function-libs/hugs-bundle-confirm-fulfillment.mjs';
 import { handOffBundleDraft, verifyCheckout } from '../function-libs/hugs-bundle-draft-handoff.mjs';
 import { bundleOrderRepository } from '../function-libs/hugs-bundle-order-repository.mjs';
@@ -22,7 +23,7 @@ async function productionAdapters(env) {
   const { neon } = await import('@neondatabase/serverless');
   const supplier = bundleSupplier({
     token: env.PRINTFUL_API_TOKEN, storeId: Number(env.HUGS_BUNDLE_PRINTFUL_STORE_ID),
-    variants: JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS ?? 'null'),
+    variants: withVerifiedMugs(JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS ?? 'null'),Number(env.HUGS_BUNDLE_PRINTFUL_STORE_ID)),
     allowConfirmation: env.HUGS_BUNDLE_CONFIRM_ENABLED === 'true'
   });
   return { orders: bundleOrderRepository(neon(env.HUGS_HOLD_DATABASE_URL)), supplier };

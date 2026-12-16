@@ -28,9 +28,22 @@ async function supplier(env,fetchImpl){
  const variants=Object.fromEntries(await Promise.all(products.map(async ([sku,id])=>[sku,await variant(config,id)])));
  if(variants[products[0][0]].fileId===variants[products[1][0]].fileId)fail('printful_artwork_not_distinct');
  const lines=products.map(([variantId])=>({variantId,quantity:1}));
+ let observedCosts=null;
  try{
   const rates=await quoteMappedPrintfulBundle({destination,lines},{...config,variants});
-  const estimate=await estimateMappedPrintfulBundle({destination,lines,method:'STANDARD'},{...config,variants});
+  let estimate;
+  try{estimate=await estimateMappedPrintfulBundle({destination,lines,method:'STANDARD'},{...config,variants,
+    fetchImpl:async(url,opts)=>{
+     const r=await fetchImpl(url,opts);
+     if(url.endsWith('/orders/estimate-costs')){
+      const body=await r.clone().json().catch(()=>null), costs=body?.result?.costs;
+      const safe=x=>typeof x==='number'&&Number.isFinite(x)||typeof x==='string'&&/^\d{1,5}(?:\.\d{1,4})?$/.test(x)?x:null;
+      observedCosts={currency:costs?.currency==='USD'?'USD':null,total:safe(costs?.total),
+       shipping:safe(costs?.shipping),subtotal:safe(costs?.subtotal),tax:safe(costs?.tax)};
+     }
+     return r;
+    }});}catch(e){return {variants,standardAvailable:true,rateCents:rates.shippingCents,estimateCosts:observedCosts,
+      quoteIssue:e?.code==='SUPPLIER_ESTIMATE_INVALID'?'SUPPLIER_ESTIMATE_INVALID':'SUPPLIER_ESTIMATE_UNAVAILABLE'};}
   return {variants,sampleShippingCents:estimate.shippingCents,standardAvailable:rates.method==='STANDARD',sampleSupplierTotalCents:estimate.totalCents};
  }catch(e){
   const code=String(e?.code??e?.message??'');

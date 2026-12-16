@@ -1,3 +1,4 @@
+import {withVerifiedMugs} from '../function-libs/hugs-mug-printful-variants.mjs';
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {bundleOrderRepository} from '../function-libs/hugs-bundle-order-repository.mjs';
 import {prepareBundleStripeSession, startBundleStripeSession, prepareBundleShippingUpdate} from '../function-libs/hugs-bundle-checkout-session.mjs';
@@ -45,7 +46,7 @@ async function production(env){
  const stripe=new Stripe(liveKey,{apiVersion:'2026-11-18.endive',timeout:6000,maxNetworkRetries:0});
  const sql=neon(env.HUGS_HOLD_DATABASE_URL);
  const config={token:env.PRINTFUL_API_TOKEN,storeId:Number(env.HUGS_BUNDLE_PRINTFUL_STORE_ID),
-   variants:JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS??'null')};
+   variants:withVerifiedMugs(JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS??'null'),Number(env.HUGS_BUNDLE_PRINTFUL_STORE_ID))};
  if(config.storeId!==18621017||!config.variants||[...skus].some(x=>!Object.hasOwn(config.variants,x)))throw Error('configuration');
  const [account,schema]=await Promise.all([stripe.accounts.retrieve(),
    sql`SELECT table_name FROM information_schema.tables WHERE table_schema='hugs_bundle'`]);
