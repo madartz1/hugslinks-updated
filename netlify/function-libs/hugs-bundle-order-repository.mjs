@@ -1,5 +1,29 @@
+const orderIdPattern = /^[A-Za-z0-9_-]{10,80}$/;
+const liveSessionPattern = /^cs_live_[A-Za-z0-9]{6,150}$/;
+
 export function bundleOrderRepository(sql) {
   return {
+    // Called with a server-generated quote only, before returning a Checkout secret.
+    // Exact retry is safe, but a conflicting retry must never replace an order.
+    async saveQuotedOrder({ id, sessionId, ...quote }) {
+      if (!orderIdPattern.test(id ?? '') || !liveSessionPattern.test(sessionId ?? '') ||
+          !Array.isArray(quote.lines) || quote.lines.length === 0 || !quote.destination ||
+          !quote.card || !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents <= 0 ||
+          !Number.isSafeInteger(quote.maxSupplierCents) || quote.maxSupplierCents <= 0) {
+        throw new Error('INVALID_LIVE_ORDER');
+      }
+      const json = JSON.stringify(quote);
+      const inserted = await sql`
+        INSERT INTO hugs_bundle.orders (id, stripe_session_id, quoted_order)
+        VALUES (${id}, ${sessionId}, ${json}::jsonb) ON CONFLICT DO NOTHING RETURNING id
+      `;
+      if (inserted.length === 1) return;
+      const matching = await sql`
+        SELECT id FROM hugs_bundle.orders WHERE id = ${id} AND stripe_session_id = ${sessionId}
+          AND quoted_order = ${json}::jsonb
+      `;
+      if (matching.length !== 1) throw new Error('CHECKOUT_ORDER_CONFLICT');
+    },
     async getOrder(orderId, sessionId) {
       const rows = await sql`
         SELECT id, stripe_session_id, quoted_order
