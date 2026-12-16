@@ -60,9 +60,10 @@ async function database(env){
    targetFingerprint:createHash('sha256').update(u.hostname.replace('-pooler.','.')+u.pathname).digest('hex')};
 }
 async function stripe(env){
- if(!/^rk_live_/.test(env.HUGS_HOLD_STRIPE_LIVE_KEY??''))fail('stripe_live_config_missing');
+ const key=env.HUGS_MUG_STRIPE_LIVE_KEY??env.HUGS_HOLD_STRIPE_LIVE_KEY;
+ if(!/^rk_live_/.test(key??''))fail('stripe_live_config_missing');
  const {default:Stripe}=await import('stripe');
- const s=new Stripe(env.HUGS_HOLD_STRIPE_LIVE_KEY,{apiVersion:'2026-11-18.endive',timeout:5100,maxNetworkRetries:0});
+ const s=new Stripe(key,{apiVersion:'2026-11-18.endive',timeout:5100,maxNetworkRetries:0});
  let a;
  try{a=await s.accounts.retrieve();}catch(e){
   return {error:'stripe_account_not_readable',httpStatus:Number.isInteger(e?.statusCode)?e.statusCode:null,

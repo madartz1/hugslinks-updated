@@ -38,7 +38,7 @@ function validate(body){
  return {email,name,destination:body.destination,cart:{cardId:null,lines:body.lines.map(({variantId,quantity})=>({variantId,quantity}))}};
 }
 async function production(env){
- const accountId=env.HUGS_MUG_STRIPE_ACCOUNT, liveKey=env.HUGS_HOLD_STRIPE_LIVE_KEY;
+ const accountId=env.HUGS_MUG_STRIPE_ACCOUNT, liveKey=env.HUGS_MUG_STRIPE_LIVE_KEY;
  if(!/^acct_[A-Za-z0-9]{8,64}$/.test(accountId??'')||!/^rk_live_[A-Za-z0-9]+$/.test(liveKey??'')||
     !/^postgres(?:ql)?:\/\//.test(env.HUGS_HOLD_DATABASE_URL??'')||
     !/^whsec_[A-Za-z0-9_-]{16,128}$/.test(env.HUGS_BUNDLE_STRIPE_WEBHOOK_SECRET??''))throw Error('configuration');
@@ -84,6 +84,7 @@ export function makeMugCheckout({env=process.env,dependencies=production,now=Dat
    const {stripe,saveOrder,quote,estimateSupplier,limit}=await dependencies(env);
    if(!await limit(ctx.ip))return reply(429,{error:'Too many attempts. Please try again shortly.'});
    const prepared=await prepareBundleStripeSession({...input,quote,estimateSupplier,now:now()});
+   prepared.params.metadata.hugslinks_merch='mugs_v1';
    prepared.params.customer_email=input.email;
    prepared.params.payment_intent_data={receipt_email:input.email};
    const {clientSecret}=await startBundleStripeSession({prepared,stripe,saveOrder,live:true,

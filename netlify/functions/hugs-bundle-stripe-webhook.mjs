@@ -11,8 +11,8 @@ const maxBytes = 256 * 1024;
 const supported = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
-async function stripeInstance(env) {
-  const key = env.HUGS_HOLD_STRIPE_LIVE_KEY;
+async function stripeInstance(env, {mugs=false}={}) {
+  const key = mugs ? env.HUGS_MUG_STRIPE_LIVE_KEY : env.HUGS_HOLD_STRIPE_LIVE_KEY;
   if (!/^(rk|sk)_live_[A-Za-z0-9]+$/.test(key ?? '')) throw new Error('STRIPE_KEY_REQUIRED');
   const { default: Stripe } = await import('stripe');
   return new Stripe(key, { apiVersion: '2026-11-18.endive', timeout: 7000, maxNetworkRetries: 0 });
@@ -86,6 +86,7 @@ export function makeBundleWebhook({ env = process.env, stripeFactory = stripeIns
     }
     if (env.HUGS_BUNDLE_DRAFTS_ENABLED !== 'true') return reply(503, { error: 'bundle_drafts_inactive' });
     try {
+      if (summary.metadata?.hugslinks_merch==='mugs_v1') stripe=await stripeFactory(env,{mugs:true});
       const { orders, supplier } = await adapters(env);
       const order = await orders.getOrder(summary.client_reference_id, summary.id);
       if (!order) return reply(503, { error: 'order_not_recorded' });
