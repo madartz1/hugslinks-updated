@@ -22,3 +22,8 @@ button:disabled{opacity:.55;cursor:default}
 .cart li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:.65rem 0}
 .cart li button{background:#203e59;color:#f4f8ff}
 .cart li div{display:flex;gap:.55rem;align-items:center}
+#details {display:grid; gap:.9rem; max-width:30rem}
+#details[hidden], #details label[hidden] {display:none}
+#details label {display:grid; gap:.25rem; font-weight:650}
+#details input {width:100%; font:inherit; color:#fff; background:#0b1829; padding:.6rem .8rem; border:1px solid #6280a5; border-radius:.55rem}
+#pay {margin-top:1rem}

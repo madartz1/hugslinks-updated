@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <script src="https://js.stripe.com/clover/stripe.js" defer></script>
+  <title>Shop Mugs · HUGSLinks</title>
+  <link rel="stylesheet" href="./shop-mugs-preview.css">
+  <script type="module" src="./shop-mugs.mjs"></script>
+</head>
+<body>
+  <header><a href="/shop">HUGSLinks Shop</a><span>HUGSLinks Mugs</span></header>
+  <main>
+    <div class="intro"><p>A LITTLE WARMTH</p><h1>HUGS you can hold.</h1><p>Two original HUGSLinks designs on white 11 oz mugs. Give a little warmth with two original designs.</p></div>
+    <div id="assortment" aria-label="Mug designs" class="grid"></div>
+    <section aria-labelledby="cart-title" class="cart">
+      <h2 id="cart-title">Your HUGSLinks Cart</h2>
+      <ul id="cart-lines"></ul>
+      <p id="subtotal" role="status" aria-live="polite">Your cart is empty.</p>
+      <p class="muted">Customer-paid shipping in the contiguous U.S. and any applicable sales tax will be shown before payment. Your final total is shown before you confirm payment.</p>
+    </section>
+    <section class="cart" id="checkout" aria-labelledby="checkout-title" hidden>
+      <h2 id="checkout-title">Delivery and payment</h2>
+      <p>Ships within the contiguous United States.</p>
+      <form id="details">
+        <label>Full name <input name="name" autocomplete="shipping name" required maxlength="120"></label>
+        <label>Email for your receipt <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>Street address <input name="address1" autocomplete="shipping address-line1" required maxlength="120"></label>
+        <label>Apartment or unit (optional) <input name="address2" autocomplete="shipping address-line2" maxlength="120"></label>
+        <label>City <input name="city" autocomplete="shipping address-level2" required maxlength="80"></label>
+        <label>State (e.g. NY) <input name="state" autocomplete="shipping address-level1" required minlength="2" maxlength="2"></label>
+        <label>ZIP code <input name="zip" autocomplete="shipping postal-code" required pattern="[0-9]{5}(-[0-9]{4})?"></label>
+        <label id="pilot-label" hidden>Private pilot access code <input name="pilot" type="password" autocomplete="off" maxlength="64"></label>
+        <button id="review" type="submit">Review total</button>
+      </form>
+      <p id="checkout-status" role="status" aria-live="polite"></p>
+      <section id="payment-review" aria-label="Final order total" hidden>
+        <p id="final-total"></p>
+        <div id="payment-element"></div>
+        <button id="pay" type="button" disabled>Pay now</button>
+      </section>
+    </section>
+    <noscript>Enable JavaScript to use the cart.</noscript>
+  </main>
+</body>
+</html>

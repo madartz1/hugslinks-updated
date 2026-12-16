@@ -35,3 +35,10 @@ CREATE TABLE IF NOT EXISTS hugs_bundle.confirmations (
   supplier_status text CHECK (supplier_status IN ('pending','inprocess','partial','fulfilled')),
   CHECK ((accepted_at IS NULL)=(supplier_status IS NULL))
 );
+
+CREATE TABLE IF NOT EXISTS hugs_bundle.checkout_limits (
+  bucket bigint NOT NULL,
+  key text NOT NULL,
+  n integer NOT NULL CHECK (n>0),
+  PRIMARY KEY (bucket,key)
+);

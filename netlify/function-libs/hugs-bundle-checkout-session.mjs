@@ -52,7 +52,9 @@ export async function prepareBundleStripeSession({cart,destination,quote,checkCa
   const params={
     mode:'payment',ui_mode:'elements',client_reference_id:ref,
     integration_identifier:'hugslinks-merch-kjcmrpng',
-    return_url:'https://hugslinks.com/app/hugs-bundles.html?result=checkout',
+    return_url:priced.cardId === null
+      ? 'https://hugslinks.com/app/shop-mugs.html?result=return'
+      : 'https://hugslinks.com/app/hugs-bundles.html?result=checkout',
     automatic_tax:{enabled:true},
     permissions:{update_shipping_details:'server_only'},
     shipping_address_collection:{allowed_countries:['US']},
@@ -69,7 +71,7 @@ export async function prepareBundleStripeSession({cart,destination,quote,checkCa
 
 // Dependencies accept only server-authenticated callers. Injected operations
 // let rehearsals use in-memory storage and a fake Stripe client.
-export async function startBundleStripeSession({prepared,stripe,saveOrder,live=false}) {
+export async function startBundleStripeSession({prepared,stripe,saveOrder,finalize,live=false}) {
   if (!stripe?.checkout?.sessions || typeof saveOrder!=='function') fail('CHECKOUT_NOT_CONFIGURED');
   const {order,params}=prepared;
   const session=await stripe.checkout.sessions.create(params,{idempotencyKey:'hugs-bundle-start-'+order.id});
@@ -81,6 +83,7 @@ export async function startBundleStripeSession({prepared,stripe,saveOrder,live=f
         typeof session.client_secret!=='string' || !session.client_secret.startsWith(session.id+'_secret_'))
       fail('CHECKOUT_SESSION_UNVERIFIED');
     await saveOrder({...order,sessionId:session.id});
+    if (finalize) await finalize(session,{...order,sessionId:session.id});
   } catch {
     // The client never receives the secret on a failed/ambiguous write.
     await stripe.checkout.sessions.expire(session.id).catch(()=>{});
