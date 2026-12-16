@@ -32,6 +32,36 @@ export function bundleOrderRepository(sql) {
       const row = rows[0];
       return row ? { ...row.quoted_order, id: row.id, sessionId: row.stripe_session_id } : null;
     },
+    async recordedDraft(orderId) {
+      const [row] = await sql`
+        SELECT supplier_draft_id, supplier_total_cents FROM hugs_bundle.drafts
+        WHERE order_id=${orderId} AND recorded_at IS NOT NULL
+      `;
+      return row ? {supplierDraftId:Number(row.supplier_draft_id),
+        supplierTotalCents:Number(row.supplier_total_cents)} : null;
+    },
+    async claimConfirmation(orderId, supplierId) {
+      const rows=await sql`
+        INSERT INTO hugs_bundle.confirmations (order_id,supplier_id)
+        SELECT order_id,supplier_draft_id FROM hugs_bundle.drafts WHERE order_id=${orderId}
+        AND supplier_draft_id=${supplierId} AND recorded_at IS NOT NULL
+        ON CONFLICT DO NOTHING RETURNING order_id
+      `;
+      return rows.length===1;
+    },
+    async recordConfirmation(orderId, supplierId, status) {
+      const rows=await sql`
+        INSERT INTO hugs_bundle.confirmations (order_id,supplier_id,accepted_at,supplier_status)
+        SELECT order_id,supplier_draft_id,now(),${status} FROM hugs_bundle.drafts
+        WHERE order_id=${orderId} AND supplier_draft_id=${supplierId} AND recorded_at IS NOT NULL
+        ON CONFLICT (order_id) DO UPDATE SET
+          accepted_at=COALESCE(hugs_bundle.confirmations.accepted_at,EXCLUDED.accepted_at),
+          supplier_status=COALESCE(hugs_bundle.confirmations.supplier_status,EXCLUDED.supplier_status)
+        WHERE hugs_bundle.confirmations.supplier_id=EXCLUDED.supplier_id
+        RETURNING order_id
+      `;
+      if(rows.length!==1)throw new Error('CONFIRMATION_LEDGER_MISMATCH');
+    },
     forOrder(orderId) {
       return {
         async claim(externalId) {

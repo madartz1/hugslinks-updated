@@ -1,4 +1,5 @@
-import { handOffBundleDraft } from '../function-libs/hugs-bundle-draft-handoff.mjs';
+import { confirmBundleFromLedger } from '../function-libs/hugs-bundle-confirm-fulfillment.mjs';
+import { handOffBundleDraft, verifyCheckout } from '../function-libs/hugs-bundle-draft-handoff.mjs';
 import { bundleOrderRepository } from '../function-libs/hugs-bundle-order-repository.mjs';
 import { bundleSupplier } from '../function-libs/hugs-bundle-supplier.mjs';
 
@@ -21,7 +22,8 @@ async function productionAdapters(env) {
   const { neon } = await import('@neondatabase/serverless');
   const supplier = bundleSupplier({
     token: env.PRINTFUL_API_TOKEN, storeId: Number(env.HUGS_BUNDLE_PRINTFUL_STORE_ID),
-    variants: JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS ?? 'null')
+    variants: JSON.parse(env.HUGS_BUNDLE_PRINTFUL_VARIANTS ?? 'null'),
+    allowConfirmation: env.HUGS_BUNDLE_CONFIRM_ENABLED === 'true'
   });
   return { orders: bundleOrderRepository(neon(env.HUGS_HOLD_DATABASE_URL)), supplier };
 }
@@ -103,6 +105,27 @@ export function makeBundleWebhook({ env = process.env, stripeFactory = stripeIns
         limit: 100, expand: ['data.price.product']
       });
       if (items.has_more !== false || !Array.isArray(items.data)) return reply(503, { error: 'incomplete_checkout_items' });
+      if (env.HUGS_BUNDLE_CONFIRM_ENABLED === 'true') {
+        const recipient = verifyCheckout(event, session, items.data, order, 'live');
+        const recorded = await orders.recordedDraft(order.id) ?? await handOffBundleDraft({
+          event,session,stripeLines:items.data,order,mode:'live',
+          resolveVariants:supplier.resolveVariants,ledger:orders.forOrder(order.id),supplier
+        });
+        if (!recorded.supplierDraftId) return reply(503,{error:'draft_pending'});
+        const result = await confirmBundleFromLedger({
+          enabled:true,order:{...order,...recorded,recipientName:recipient.name},ledger:orders,
+          resolveVariants:supplier.resolveVariants,lookup:supplier.lookup,confirm:supplier.confirm,
+          readPayment:async id=>{
+            const checked=await stripe.checkout.sessions.retrieve(id,{expand:['payment_intent.latest_charge']});
+            if (checked?.payment_status!=='paid') return checked;
+            verifyCheckout(event,checked,items.data,order,'live');
+            return checked;
+          }
+        });
+        return result.status==='supplier_accepted'
+          ? reply(200,{received:true,supplierAccepted:true})
+          : reply(503,{error:'supplier_confirmation_pending'});
+      }
       const result = await handOffBundleDraft({
         event, session, stripeLines: items.data, order, mode: 'live',
         resolveVariants: supplier.resolveVariants, ledger: orders.forOrder(order.id), supplier

@@ -68,7 +68,7 @@ function cleanDestination(source) {
   return recipient;
 }
 
-function verifyCheckout(event, session, stripeLines, order, mode) {
+export function verifyCheckout(event, session, stripeLines, order, mode) {
   if (!['test', 'live'].includes(mode) || !acceptedEvents.has(event?.type) ||
       event.livemode !== (mode === 'live') || session?.livemode !== event.livemode ||
       !new RegExp('^cs_' + mode + '_[a-zA-Z0-9]{6,150}$').test(session?.id) ||

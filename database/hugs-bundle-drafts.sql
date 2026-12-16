@@ -26,3 +26,12 @@ CREATE TABLE IF NOT EXISTS hugs_bundle.shipments (
   observed_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (external_id, shipment_id)
 );
+
+CREATE TABLE IF NOT EXISTS hugs_bundle.confirmations (
+  order_id text PRIMARY KEY REFERENCES hugs_bundle.orders(id),
+  supplier_id bigint NOT NULL UNIQUE CHECK (supplier_id>0),
+  claimed_at timestamptz NOT NULL DEFAULT now(),
+  accepted_at timestamptz,
+  supplier_status text CHECK (supplier_status IN ('pending','inprocess','partial','fulfilled')),
+  CHECK ((accepted_at IS NULL)=(supplier_status IS NULL))
+);

@@ -4,7 +4,7 @@ const origin = 'https://api.printful.com';
 const validId = value => Number.isSafeInteger(value) && value > 0;
 const reference = /^[A-Za-z0-9_-]{6,50}$/;
 
-export function bundleSupplier({ token, storeId, variants, request = fetch }) {
+export function bundleSupplier({ token, storeId, variants, request = fetch, allowConfirmation = false }) {
   if (typeof token !== 'string' || token.length < 16 || /\s/.test(token) ||
       !validId(storeId) || !variants || typeof variants !== 'object' || Array.isArray(variants)) {
     throw new Error('PRINTFUL_BUNDLE_CONFIG_REQUIRED');
@@ -59,6 +59,10 @@ export function bundleSupplier({ token, storeId, variants, request = fetch }) {
     lookup(id) {
       if (!/^hgb-[a-f0-9]{28}$/.test(id)) throw new Error('INVALID_DRAFT_REFERENCE');
       return api('/orders/@' + id, undefined, true);
+    },
+    confirm(id) {
+      if (allowConfirmation !== true || !validId(id)) throw new Error('CONFIRMATION_DISABLED');
+      return api('/orders/' + id + '/confirm', {});
     },
     createDraft(payload) {
       return api('/orders?confirm=false&update_existing=false', payload);
