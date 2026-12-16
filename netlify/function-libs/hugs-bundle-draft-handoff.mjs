@@ -26,6 +26,7 @@ function expectedLines(order) {
     variants.add(row.variantId);
     return { sku: row.variantId, unit: RETAIL_CENTS[detail.product.id], quantity: row.quantity };
   });
+  if (order.card === null) return lines;
   if (!order.card || typeof order.card.sku !== 'string' ||
       !/^card:[a-z0-9-]+:[a-z0-9-]+$/.test(order.card.sku) || !cents(order.card.unit)) {
     reject('INVALID_ORDER');
@@ -68,7 +69,7 @@ function cleanDestination(source) {
   return recipient;
 }
 
-function verifyCheckout(event, session, stripeLines, order, mode) {
+export function verifyCheckout(event, session, stripeLines, order, mode) {
   if (!['test', 'live'].includes(mode) || !acceptedEvents.has(event?.type) ||
       event.livemode !== (mode === 'live') || session?.livemode !== event.livemode ||
       !new RegExp('^cs_' + mode + '_[a-zA-Z0-9]{6,150}$').test(session?.id) ||

@@ -2,9 +2,11 @@ import { lineDetail, RETAIL_CENTS } from '../../app/hugs-bundle-model.mjs';
 
 const origin = 'https://api.printful.com';
 const validId = value => Number.isSafeInteger(value) && value > 0;
+// Pin the two visually distinct mug designs to their verified store products.
+const pinnedProductIds = new Map([['hugs-mug',505542132],['fluff-mug',509533925]]);
 const reference = /^[A-Za-z0-9_-]{6,50}$/;
 
-export function bundleSupplier({ token, storeId, variants, request = fetch }) {
+export function bundleSupplier({ token, storeId, variants, request = fetch, allowConfirmation = false }) {
   if (typeof token !== 'string' || token.length < 16 || /\s/.test(token) ||
       !validId(storeId) || !variants || typeof variants !== 'object' || Array.isArray(variants)) {
     throw new Error('PRINTFUL_BUNDLE_CONFIG_REQUIRED');
@@ -31,7 +33,9 @@ export function bundleSupplier({ token, storeId, variants, request = fetch }) {
       const requested = lines.map(line => {
         const detail = lineDetail(line);
         const config = Object.hasOwn(variants, line.variantId) && variants[line.variantId];
-        if (!detail || !validId(config?.productId) || !validId(config.catalogVariantId) ||
+        const pinnedProductId = pinnedProductIds.get(detail?.product.id);
+        if (!detail || !validId(config?.productId) ||
+            (pinnedProductId && config.productId !== pinnedProductId) || !validId(config.catalogVariantId) ||
             !reference.test(config.externalId ?? '') || typeof config.file !== 'string' || !config.file ||
             !['front', 'default'].includes(config.placement)) throw new Error('PRINTFUL_VARIANT_UNMAPPED');
         return { line, detail, config };
@@ -59,6 +63,10 @@ export function bundleSupplier({ token, storeId, variants, request = fetch }) {
     lookup(id) {
       if (!/^hgb-[a-f0-9]{28}$/.test(id)) throw new Error('INVALID_DRAFT_REFERENCE');
       return api('/orders/@' + id, undefined, true);
+    },
+    confirm(id) {
+      if (allowConfirmation !== true || !validId(id)) throw new Error('CONFIRMATION_DISABLED');
+      return api('/orders/' + id + '/confirm', {});
     },
     createDraft(payload) {
       return api('/orders?confirm=false&update_existing=false', payload);
