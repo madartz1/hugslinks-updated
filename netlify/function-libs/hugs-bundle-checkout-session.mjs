@@ -32,15 +32,21 @@ export async function prepareBundleStripeSession({cart,destination,quote,checkCa
   const priced = await getBundlePaymentDraft({cart,destination,quote,checkCard,now});
   const lines = priced.lines.filter(l=>l.variantId).map(({variantId,quantity})=>({variantId,quantity}));
   const supplier = await estimateSupplier({lines,destination:priced.destination,method:'STANDARD'});
-  const grossBeforeTax = priced.subtotalCents+priced.shippingCents;
+  // Printful's displayed rate and its store-specific order estimate can differ.
+  // Quote availability first, then charge the exact estimated supplier shipping
+  // for this same Standard service, address, quantities and verified variants.
+  if (supplier?.currency !== 'USD' || !safeInt(supplier.shippingCents) ||
+      !safeInt(supplier.totalCents) || supplier.shippingCents >= supplier.totalCents)
+    fail('SUPPLIER_ESTIMATE_INVALID');
+  const shippingCents = supplier.shippingCents;
+  const grossBeforeTax = priced.subtotalCents + shippingCents;
   // Set aside the digital-card revenue and use a conservative payment-fee reserve.
   const cardAmount = priced.lines.find(l=>!l.variantId)?.unitAmount??0;
   const feeReserve = Math.ceil((grossBeforeTax + Math.ceil(grossBeforeTax * .15)) * .04)+50;
   const cushion = Math.max(100,Math.ceil(grossBeforeTax*.05));
-  if (supplier?.currency !== 'USD' || !safeInt(supplier.totalCents) ||
-      supplier.totalCents > grossBeforeTax-cardAmount-feeReserve-cushion) fail('SUPPLIER_MARGIN_TOO_LOW');
+  if (supplier.totalCents > grossBeforeTax-cardAmount-feeReserve-cushion) fail('SUPPLIER_MARGIN_TOO_LOW');
   const expiresAt=Math.floor(now/1000)+31*60;
-  const order={id:ref,lines,destination:priced.destination,shippingCents:priced.shippingCents,
+  const order={id:ref,lines,destination:priced.destination,shippingCents,
     maxSupplierCents:grossBeforeTax-cardAmount-feeReserve-cushion,
     card:{sku:'card:'+priced.cardId,unit:cardAmount},quoteValidUntil:priced.expiresAt,expiresAt};
   const params={
@@ -56,7 +62,7 @@ export async function prepareBundleStripeSession({cart,destination,quote,checkCa
       unit_amount:l.unitAmount,tax_behavior:'exclusive',
       product_data:{name:l.title,tax_code:l.taxCode,metadata:{hugslinks_sku:l.variantId??order.card.sku}}}})),
     shipping_options:[{shipping_rate_data:{display_name:'Standard U.S. shipping',type:'fixed_amount',
-      fixed_amount:{currency:'usd',amount:priced.shippingCents},tax_behavior:'exclusive',tax_code:priced.shippingTaxCode}}]
+      fixed_amount:{currency:'usd',amount:shippingCents},tax_behavior:'exclusive',tax_code:priced.shippingTaxCode}}]
   };
   return {params,order};
 }

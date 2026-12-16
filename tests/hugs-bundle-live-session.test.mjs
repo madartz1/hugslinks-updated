@@ -39,7 +39,7 @@ test('the actual SQL schema persists a private checkout snapshot and deduplicate
     const orders = bundleOrderRepository(sql);
     const order = await orders.getOrder(params.client_reference_id,started.sessionId);
     assert.equal(order.card.unit,222);
-    assert.equal(order.shippingCents,1164);
+    assert.equal(order.shippingCents,1204);
     assert.deepEqual(order.lines,inputs.cart.lines);
     const saved = await sql`SELECT quoted_order FROM hugs_bundle.orders`;
     assert.equal(Object.hasOwn(saved[0].quoted_order,'sessionId'),false);
@@ -66,9 +66,9 @@ test('the actual SQL schema persists a private checkout snapshot and deduplicate
       resolveVariants:async lines=>lines.map(({variantId,quantity},i)=>({sku:variantId,quantity,syncVariantId:i+1}))
     });
     await assert.rejects(pay(),{code:'CHECKOUT_NOT_VERIFIED'});
-    Object.assign(session,{payment_status:'paid',status:'complete',amount_subtotal:4620,amount_total:6056,
+    Object.assign(session,{payment_status:'paid',status:'complete',amount_subtotal:4620,amount_total:6099,
       automatic_tax:{enabled:true,status:'complete'},
-      total_details:{amount_tax:272,amount_shipping:1164,amount_discount:0},
+      total_details:{amount_tax:275,amount_shipping:1204,amount_discount:0},
       collected_information:{shipping_details:{name:'Sample Customer',address:{
         country:'US',state:'NY',city:'New York',line1:'421 8th Avenue',postal_code:'10001'
       }}}
@@ -88,7 +88,7 @@ function fixture(sql,id) {
     cart:{cardId:'christmas:0',lines:[{variantId:'noodle-tee:black:m',quantity:1},{variantId:'hugs-mug:white:11-oz',quantity:1}]},
     destination:{country_code:'US',state_code:'NY',city:'New York',address1:'421 8th Avenue',zip:'10001'},
     quote:async ({requestKey})=>({requestKey,quotedAt:Date.now(),shippingCents:1164,currency:'USD',method:'STANDARD',source:'printful-rates'}),
-    estimateSupplier:async()=>({currency:'USD',totalCents:3163}),
+    estimateSupplier:async()=>({currency:'USD',totalCents:3163,shippingCents:1204}),
     stripe:{checkout:{sessions:{async create(params) {
       const session={id,livemode:true,client_reference_id:params.client_reference_id, metadata:params.metadata, mode:'payment',
         currency:'usd',payment_status:'unpaid',status:'open',automatic_tax:{enabled:true},client_secret:id+'_secret_fixture'};

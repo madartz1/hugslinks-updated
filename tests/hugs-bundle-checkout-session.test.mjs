@@ -8,7 +8,7 @@ const inputs={
   cart:{cardId:'christmas:0',lines:[{variantId:'noodle-tee:black:m',quantity:1},{variantId:'hugs-mug:white:11-oz',quantity:1}]},
   destination:{country_code:'US',state_code:'NY',city:'New York',address1:'421 8th Avenue',zip:'10001'},
   quote:async ({requestKey})=>({requestKey,quotedAt:now,shippingCents:1164,currency:'USD',method:'STANDARD',source:'printful-rates'}),
-  estimateSupplier:async ()=>({currency:'USD',totalCents:3163}),checkCard:async()=>true,now,ref
+  estimateSupplier:async ()=>({currency:'USD',totalCents:3163,shippingCents:1204}),checkCard:async()=>true,now,ref
 };
 const prepared=await prepareBundleStripeSession(inputs);
 const session={id:sid,livemode:false,mode:'payment',currency:'usd',client_reference_id:ref,payment_status:'unpaid',
@@ -22,12 +22,12 @@ test('builds unique Stripe SKUs and keeps only the digital line nontaxable',()=>
   assert.deepEqual(params.line_items.map(x=>x.price_data.product_data.tax_code),['txcd_30011000','txcd_99999999','txcd_00000000']);
   assert.deepEqual(params.line_items.map(x=>x.price_data.product_data.metadata.hugslinks_sku),
     ['noodle-tee:black:m','hugs-mug:white:11-oz','card:christmas:0']);
-  assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount,1164);
+  assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount,1204);
   assert.equal(params.shipping_options[0].shipping_rate_data.tax_code,'txcd_92010001');
   assert.equal('payment_method_types' in params,false);
 });
 test('fails before Stripe if exact supplier costs would wipe out the margin',async()=>{
-  await assert.rejects(prepareBundleStripeSession({...inputs,estimateSupplier:async()=>({currency:'USD',totalCents:5580})}),
+  await assert.rejects(prepareBundleStripeSession({...inputs,estimateSupplier:async()=>({currency:'USD',totalCents:5580,shippingCents:1204})}),
     {code:'SUPPLIER_MARGIN_TOO_LOW'});
 });
 test('no Checkout secret is released until the canonical handoff order exists',async()=>{
@@ -52,4 +52,12 @@ test('shipping approval matches only the existing rate and rejects stale or chan
     {code:'NEW_SHIPPING_QUOTE_REQUIRED'});
   assert.throws(()=>prepareBundleShippingUpdate({order,session,now,shipping:{...shipping,address:{...shipping.address,postal_code:'10002'}}}),
     {code:'NEW_SHIPPING_QUOTE_REQUIRED'});
+});
+
+test('pins the supplier shipping estimate, not a lower rate response',async()=>{
+  assert.equal(prepared.order.shippingCents,1204);
+  assert.equal(prepared.params.shipping_options[0].shipping_rate_data.fixed_amount.amount,1204);
+  await assert.rejects(prepareBundleStripeSession({...inputs,
+    estimateSupplier:async()=>({currency:'USD',totalCents:3163})}),
+    {code:'SUPPLIER_ESTIMATE_INVALID'});
 });
