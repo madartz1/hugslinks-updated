@@ -28,22 +28,33 @@ async function supplier(env,fetchImpl){
  const variants=Object.fromEntries(await Promise.all(products.map(async ([sku,id])=>[sku,await variant(config,id)])));
  if(variants[products[0][0]].fileId===variants[products[1][0]].fileId)fail('printful_artwork_not_distinct');
  const lines=products.map(([variantId])=>({variantId,quantity:1}));
- const rates=await quoteMappedPrintfulBundle({destination,lines},{...config,variants});
- const estimate=await estimateMappedPrintfulBundle({destination,lines,method:'STANDARD'},{...config,variants});
- return {variants,sampleShippingCents:estimate.shippingCents,standardAvailable:rates.method==='STANDARD',sampleSupplierTotalCents:estimate.totalCents};
+ try{
+  const rates=await quoteMappedPrintfulBundle({destination,lines},{...config,variants});
+  const estimate=await estimateMappedPrintfulBundle({destination,lines,method:'STANDARD'},{...config,variants});
+  return {variants,sampleShippingCents:estimate.shippingCents,standardAvailable:rates.method==='STANDARD',sampleSupplierTotalCents:estimate.totalCents};
+ }catch(e){
+  const code=String(e?.code??e?.message??'');
+  return {variants,quoteIssue:/^[A-Z_]{3,64}$/.test(code)?code:'QUOTE_NOT_AVAILABLE'};
+ }
 }
 async function database(env){
  if(!/^postgres(?:ql)?:\/\//.test(env.HUGS_HOLD_DATABASE_URL??''))fail('database_config_missing');
  const {neon}=await import('@neondatabase/serverless');
  const sql=neon(env.HUGS_HOLD_DATABASE_URL);
  const rows=await sql`SELECT table_name FROM information_schema.tables WHERE table_schema='hugs_bundle'`;
- return {missingTables:required.filter(n=>!rows.some(r=>r.table_name===n))};
+ const u=new URL(env.HUGS_HOLD_DATABASE_URL);
+ return {missingTables:required.filter(n=>!rows.some(r=>r.table_name===n)),
+   targetFingerprint:createHash('sha256').update(u.hostname.replace('-pooler.','.')+u.pathname).digest('hex')};
 }
 async function stripe(env){
  if(!/^rk_live_/.test(env.HUGS_HOLD_STRIPE_LIVE_KEY??''))fail('stripe_live_config_missing');
  const {default:Stripe}=await import('stripe');
  const s=new Stripe(env.HUGS_HOLD_STRIPE_LIVE_KEY,{apiVersion:'2026-11-18.endive',timeout:5100,maxNetworkRetries:0});
- const a=await s.accounts.retrieve();
+ let a;
+ try{a=await s.accounts.retrieve();}catch(e){
+  return {error:'stripe_account_not_readable',httpStatus:Number.isInteger(e?.statusCode)?e.statusCode:null,
+   reason:/^[a-z_]{3,50}$/.test(e?.code??'')?e.code:'account_read_error'};
+ }
  const tax=await s.tax.registrations.list({status:'active',limit:25}).then(r=>({
   newYork:r.data.some(x=>x.country==='US'&&x.country_options?.us?.state==='NY')
  })).catch(()=>({readUnavailable:true}));
