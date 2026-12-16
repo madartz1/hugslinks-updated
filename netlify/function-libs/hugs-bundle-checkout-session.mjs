@@ -48,7 +48,7 @@ export async function prepareBundleStripeSession({cart,destination,quote,checkCa
   const expiresAt=Math.floor(now/1000)+31*60;
   const order={id:ref,lines,destination:priced.destination,shippingCents,
     maxSupplierCents:grossBeforeTax-cardAmount-feeReserve-cushion,
-    card:{sku:'card:'+priced.cardId,unit:cardAmount},quoteValidUntil:priced.expiresAt,expiresAt};
+    card:priced.cardId === null ? null : {sku:'card:'+priced.cardId,unit:cardAmount},quoteValidUntil:priced.expiresAt,expiresAt};
   const params={
     mode:'payment',ui_mode:'elements',client_reference_id:ref,
     integration_identifier:'hugslinks-merch-kjcmrpng',

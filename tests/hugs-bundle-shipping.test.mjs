@@ -40,3 +40,13 @@ test('seller product mismatches fail before a supplier quote',async()=>{
     /PRINTFUL_VARIANT_NOT_VERIFIED/);
   assert.deepEqual(calls,['/store/products/100']);
 });
+
+test('the Cozy Bear supplier product cannot be used in place of Born to Be Fluff',async()=>{
+  const input={destination:{country_code:'US',state_code:'NY',zip:'10001',city:'New York',address1:'421 8th Avenue'},
+    lines:[{variantId:'fluff-mug:white:11-oz',quantity:1}]};
+  await assert.rejects(quoteMappedPrintfulBundle(input,{
+    token:'example-private-fixture',storeId:18621017,variants:{
+      'fluff-mug:white:11-oz':{productId:505542132,catalogVariantId:1320,externalId:'cozy-mug-reference',file:'cozy.png',placement:'default'}
+    },fetchImpl:async()=>assert.fail('mismapped variant must fail without supplier activity')
+  }),{message:'PRINTFUL_VARIANT_UNMAPPED'});
+});

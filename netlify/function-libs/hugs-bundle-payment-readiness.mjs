@@ -25,8 +25,8 @@ function quoteKey({ lines, recipient }) {
 export function bundleQuoteRequest(cart, destination, now = Date.now()) {
   const cards = makeCards(catalogPayload(now).cards);
   const clean = safeCart(cart, cards);
-  const card = clean && cards.get(clean.cardId);
-  if (!card || !isCents(card.price) || !clean.lines.length || clean.lines.length !== cart.lines.length ||
+  const card = clean?.cardId === null ? null : cards.get(clean?.cardId);
+  if (!clean || (clean.cardId !== null && (!card || !isCents(card.price))) || !clean.lines.length || clean.lines.length !== cart.lines.length ||
       clean.lines.some((line, index) => line.variantId !== cart.lines[index]?.variantId ||
                                        line.quantity !== cart.lines[index]?.quantity)) fail('INVALID_CART');
   const {recipient} = printfulShippingInput({lines:clean.lines,destination});
@@ -42,10 +42,10 @@ export function bundleQuoteRequest(cart, destination, now = Date.now()) {
 
 export async function getBundlePaymentDraft({cart,destination,quote,checkCard,cardTaxCode=BUNDLE_DIGITAL_CARD_TAX_CODE,now=Date.now()} = {}) {
   const draft = bundleQuoteRequest(cart,destination,now);
-  if (typeof quote !== 'function' || typeof checkCard !== 'function') fail('PAYMENT_NOT_CONFIGURED');
+  if (typeof quote !== 'function' || (draft.card && typeof checkCard !== 'function')) fail('PAYMENT_NOT_CONFIGURED');
   // A priced catalog entry alone does not guarantee paid delivery exists for it.
-  if (!(await checkCard(draft.card.id))) fail('CARD_DELIVERY_UNAVAILABLE');
-  if (draft.card.price > 0 && !taxCode(cardTaxCode)) fail('CARD_TAX_CLASSIFICATION_REQUIRED');
+  if (draft.card && !(await checkCard(draft.card.id))) fail('CARD_DELIVERY_UNAVAILABLE');
+  if (draft.card?.price > 0 && !taxCode(cardTaxCode)) fail('CARD_TAX_CLASSIFICATION_REQUIRED');
   const rate = await quote({lines:draft.lines.map(({variantId,quantity}) => ({variantId,quantity})),
     destination:draft.recipient,requestKey:draft.requestKey});
   if (!rate || rate.requestKey !== draft.requestKey || rate.source !== 'printful-rates' ||
@@ -55,9 +55,9 @@ export async function getBundlePaymentDraft({cart,destination,quote,checkCard,ca
   const lines = draft.lines.map(({productId, ...row}) => ({
     ...row, taxCode:productId === 'noodle-tee' ? 'txcd_30011000' : 'txcd_99999999'
   }));
-  if (draft.card.price > 0) lines.push({title:draft.card.title + ' (digital card)',
+  if (draft.card?.price > 0) lines.push({title:draft.card.title + ' (digital card)',
     quantity:1,unitAmount:draft.card.price,taxCode:cardTaxCode});
-  return {cardId:draft.card.id,lines,currency:'usd',destination:draft.recipient,
+  return {cardId:draft.card?.id ?? null,lines,currency:'usd',destination:draft.recipient,
     subtotalCents:lines.reduce((cents,{unitAmount,quantity}) => cents + unitAmount*quantity,0),
     shippingCents:rate.shippingCents,shippingTaxCode:'txcd_92010001',
     expiresAt:rate.quotedAt+MAX_QUOTE_MS};

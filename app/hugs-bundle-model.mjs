@@ -14,17 +14,19 @@ const product = (id, title, family, description, image, colors, fitSizes, status
 export const PRODUCTS = [
   product('noodle-tee', 'Noodle Night Two-Bear Tee', 'Tees', 'Moma and Poppa on a soft unisex tee: cream ink on Black, charcoal ink on Soft Cream.', 'noodle-tee', ['Black','Soft Cream'], sizes.tee,
     'Featured tee · sample pending', { 'Soft Cream': '/app/bundle-assets/noodle-tee-cream.jpg' }),
-  product('hugs-mug', 'HUGSLinks 11 oz Mug', 'Mugs', 'A simple gift to pair with a digital card.', 'mug', ['White'], ['11 oz'],
-    'Optional gift add-on')
+  product('hugs-mug', 'HUGSLinks Cozy Bear Mug', 'Mugs', 'The blue-hat HUGSLinks bear on a white glossy mug.', 'mug', ['White'], ['11 oz'],
+    '11 oz · White glossy'),
+  product('fluff-mug', 'HUGSLinks Born to Be Fluff Mug', 'Mugs', 'The vintage biker bear on a white glossy mug.', 'born-to-be-fluff-mug', ['White'], ['11 oz'],
+    '11 oz · White glossy')
 ];
 // Approved retail in this private draft only; supplier quotes and live pricing are separate.
-export const RETAIL_CENTS = Object.freeze({ 'noodle-tee': 2499, 'hugs-mug': 1899 });
+export const RETAIL_CENTS = Object.freeze({ 'noodle-tee': 2499, 'hugs-mug': 1899, 'fluff-mug': 1899 });
 export function bundleSubtotal(cart, cards) {
   const products = (cart?.lines || []).reduce((sum, row) => {
     const detail = lineDetail(row);
     return sum + (detail ? RETAIL_CENTS[detail.product.id] * row.quantity : 0);
   }, 0);
-  const card = cards.get(cart?.cardId)?.price ?? null;
+  const card = cart?.cardId === null ? 0 : cards.get(cart?.cardId)?.price ?? null;
   return { products, beforeShipping: card === null ? null : card + products };
 }
 export const NEXT_DROP = Object.freeze({
@@ -45,7 +47,7 @@ export function makeCards(raw) {
   return out;
 }
 export function safeCart(input, cards) {
-  if (!input || !cards.has(input.cardId) || !Array.isArray(input.lines)) return null;
+  if (!input || (input.cardId !== null && !cards.has(input.cardId)) || !Array.isArray(input.lines)) return null;
   const lines = new Map();
   for (const row of input.lines.slice(0,MAX_LINES * 2)) {
     if (!row || !lookup.has(row.variantId) || !Number.isInteger(row.quantity) || row.quantity < 1) continue;
@@ -87,7 +89,7 @@ export function searchProducts(query, group) {
   return PRODUCTS.filter(p => (!group || group===p.family) && words.every(w=>[p.title,p.description,p.family,p.variants.map(v=>v.color).join(' ')].join(' ').toLowerCase().includes(w)));
 }
 // Published Printful standard category rates, verified 2026-12-15.
-const FLAT_RATES = Object.freeze({'noodle-tee': [495,220], 'hugs-mug': [669,350]});
+const FLAT_RATES = Object.freeze({'noodle-tee': [495,220], 'hugs-mug': [669,350], 'fluff-mug': [669,350]});
 export function shippingReview(cart, {market='contiguous-us',now=Date.now()}={}) {
   const invalid = reason => ({valid:false,canCheckout:false,reason});
   if (!cart?.lines.length) return invalid('Add a product before estimating shipping.');
@@ -99,7 +101,8 @@ export function shippingReview(cart, {market='contiguous-us',now=Date.now()}={})
         !Number.isInteger(row.quantity) || row.quantity < 1 || row.quantity > MAX_QUANTITY ||
         variants.has(row.variantId)) return invalid('Shipping could not be estimated for these items.');
     variants.add(row.variantId);
-    groups.set(productId,(groups.get(productId)||0)+row.quantity);
+    const category = productId === 'fluff-mug' ? 'hugs-mug' : productId;
+    groups.set(category,(groups.get(category)||0)+row.quantity);
   }
   // The mug may be shipped separately. Apply one first-item rate per category.
   let baseCents=0;

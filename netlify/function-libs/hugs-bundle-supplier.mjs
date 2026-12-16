@@ -2,6 +2,8 @@ import { lineDetail, RETAIL_CENTS } from '../../app/hugs-bundle-model.mjs';
 
 const origin = 'https://api.printful.com';
 const validId = value => Number.isSafeInteger(value) && value > 0;
+// Pin the two visually distinct mug designs to their verified store products.
+const pinnedProductIds = new Map([['hugs-mug',505542132],['fluff-mug',509533925]]);
 const reference = /^[A-Za-z0-9_-]{6,50}$/;
 
 export function bundleSupplier({ token, storeId, variants, request = fetch, allowConfirmation = false }) {
@@ -31,7 +33,9 @@ export function bundleSupplier({ token, storeId, variants, request = fetch, allo
       const requested = lines.map(line => {
         const detail = lineDetail(line);
         const config = Object.hasOwn(variants, line.variantId) && variants[line.variantId];
-        if (!detail || !validId(config?.productId) || !validId(config.catalogVariantId) ||
+        const pinnedProductId = pinnedProductIds.get(detail?.product.id);
+        if (!detail || !validId(config?.productId) ||
+            (pinnedProductId && config.productId !== pinnedProductId) || !validId(config.catalogVariantId) ||
             !reference.test(config.externalId ?? '') || typeof config.file !== 'string' || !config.file ||
             !['front', 'default'].includes(config.placement)) throw new Error('PRINTFUL_VARIANT_UNMAPPED');
         return { line, detail, config };

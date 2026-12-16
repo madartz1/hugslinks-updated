@@ -61,3 +61,18 @@ test('pins the supplier shipping estimate, not a lower rate response',async()=>{
     estimateSupplier:async()=>({currency:'USD',totalCents:3163})}),
     {code:'SUPPLIER_ESTIMATE_INVALID'});
 });
+
+test('both 11 oz mugs use separate payable SKUs with no card required',async()=>{
+  const lines=[{variantId:'hugs-mug:white:11-oz',quantity:1},{variantId:'fluff-mug:white:11-oz',quantity:1}];
+  const result=await prepareBundleStripeSession({...inputs,cart:{cardId:null,lines},
+    estimateSupplier:async({lines:quoted})=>{
+      assert.deepEqual(quoted,lines);
+      return {currency:'USD',totalCents:2500,shippingCents:1024};
+    },
+    checkCard:async()=>assert.fail('a physical-only order must not use card delivery')});
+  assert.equal(result.order.card,null);
+  assert.deepEqual(result.params.line_items.map(l=>[l.price_data.product_data.metadata.hugslinks_sku,l.price_data.unit_amount]),
+    [['hugs-mug:white:11-oz',1899],['fluff-mug:white:11-oz',1899]]);
+  assert.ok(result.params.line_items.every(l=>l.price_data.product_data.tax_code==='txcd_99999999'));
+  await assert.rejects(prepareBundleStripeSession({...inputs,cart:{lines}}),{code:'INVALID_CART'});
+});

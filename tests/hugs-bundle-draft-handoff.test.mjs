@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handOffBundleDraft } from '../netlify/function-libs/hugs-bundle-draft-handoff.mjs';
+import { handOffBundleDraft, verifyCheckout } from '../netlify/function-libs/hugs-bundle-draft-handoff.mjs';
 
 function rehearsal() {
   const order = {
@@ -153,4 +153,18 @@ test('rejects an existing non-draft or a draft priced above the supplier cap', a
     assert.equal(operations.create, 1);
     assert.equal(operations.records, 0);
   }
+});
+
+test('paid two-mug order requires both exact SKUs and no surprise card line',()=>{
+  const {input:{order,session,stripeLines}}=rehearsal();
+  order.card=null;
+  order.lines=[{variantId:'hugs-mug:white:11-oz',quantity:1},{variantId:'fluff-mug:white:11-oz',quantity:1}];
+  const cozy=stripeLines[1];
+  const fluff={...cozy,price:{...cozy.price,product:{metadata:{hugslinks_sku:'fluff-mug:white:11-oz'}}}};
+  session.amount_subtotal=3798;
+  session.amount_total=3798+1204+497;
+  const event={livemode:false,type:'checkout.session.completed',data:{object:{id:session.id}}};
+  assert.equal(verifyCheckout(event,session,[cozy,fluff],order,'test').zip,'10001');
+  assert.throws(()=>verifyCheckout(event,session,[cozy,cozy],order,'test'),{code:'CHECKOUT_ITEMS_MISMATCH'});
+  assert.throws(()=>verifyCheckout(event,session,[cozy,fluff,stripeLines[2]],order,'test'),{code:'CHECKOUT_ITEMS_MISMATCH'});
 });

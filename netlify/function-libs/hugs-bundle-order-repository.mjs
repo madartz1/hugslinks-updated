@@ -8,7 +8,7 @@ export function bundleOrderRepository(sql) {
     async saveQuotedOrder({ id, sessionId, ...quote }) {
       if (!orderIdPattern.test(id ?? '') || !liveSessionPattern.test(sessionId ?? '') ||
           !Array.isArray(quote.lines) || quote.lines.length === 0 || !quote.destination ||
-          !quote.card || !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents <= 0 ||
+          (!quote.card && quote.card !== null) || !Number.isSafeInteger(quote.shippingCents) || quote.shippingCents <= 0 ||
           !Number.isSafeInteger(quote.maxSupplierCents) || quote.maxSupplierCents <= 0) {
         throw new Error('INVALID_LIVE_ORDER');
       }

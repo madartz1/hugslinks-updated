@@ -26,6 +26,7 @@ function expectedLines(order) {
     variants.add(row.variantId);
     return { sku: row.variantId, unit: RETAIL_CENTS[detail.product.id], quantity: row.quantity };
   });
+  if (order.card === null) return lines;
   if (!order.card || typeof order.card.sku !== 'string' ||
       !/^card:[a-z0-9-]+:[a-z0-9-]+$/.test(order.card.sku) || !cents(order.card.unit)) {
     reject('INVALID_ORDER');
