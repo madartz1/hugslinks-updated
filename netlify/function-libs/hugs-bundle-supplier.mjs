@@ -1,5 +1,12 @@
 import { lineDetail, RETAIL_CENTS } from '../../app/hugs-bundle-model.mjs';
 
+// Printful can return estimates and draft costs as numbers or decimal strings.
+export function printfulMoneyCents(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const match = /^(\d{1,5})(?:\.(\d{1,2}))?$/.exec(String(value));
+  return match ? Number(match[1])*100 + Number((match[2]??'').padEnd(2,'0')) : null;
+}
+
 const origin = 'https://api.printful.com';
 const validId = value => Number.isSafeInteger(value) && value > 0;
 // Pin the two visually distinct mug designs to their verified store products.

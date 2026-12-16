@@ -1,11 +1,10 @@
+import {printfulMoneyCents} from './hugs-bundle-supplier.mjs';
 import { createHash } from 'node:crypto';
 
 const statuses = new Set(['pending','inprocess','partial','fulfilled']);
 const positive = n=>Number.isSafeInteger(n) && n>0;
 const norm = value=>String(value??'').trim().replace(/\s+/g,' ').toLowerCase();
 const blocked = status=>({status});
-const cents = price=>typeof price==='string'&&/^\d{1,5}\.\d{2}$/.test(price)
-  ? Number(price.replace('.','')) : null;
 
 // An internal worker contract only. The ledger's confirmation claim must be
 // durable and unique. The payment reader must freshly retrieve Stripe, including
@@ -30,7 +29,7 @@ export async function confirmBundleFromLedger({
  const checkedDraft=draft=>draft?.id===order.supplierDraftId && draft.external_id===externalId &&
    (!order.recipientName || norm(draft.recipient?.name)===norm(order.recipientName)) &&
    draft.shipping==='STANDARD' && draft.costs?.currency==='USD' &&
-   cents(draft.costs?.total)===order.supplierTotalCents &&
+   printfulMoneyCents(draft.costs?.total)===order.supplierTotalCents &&
    ['address1','address2','city','state_code','country_code','zip'].every(
      key=>norm(draft.recipient?.[key])===norm(order.destination?.[key])) &&
    Array.isArray(draft.items) && draft.items.length===expectedVariants.length &&

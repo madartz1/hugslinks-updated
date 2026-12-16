@@ -50,3 +50,12 @@ test('the Cozy Bear supplier product cannot be used in place of Born to Be Fluff
     },fetchImpl:async()=>assert.fail('mismapped variant must fail without supplier activity')
   }),{message:'PRINTFUL_VARIANT_UNMAPPED'});
 });
+
+test('accepts Printful numeric dollar quotes without accepting sub-cent amounts',async()=>{
+  const responseFor=shipping=>async (url,opts)=>url.endsWith('/orders/estimate-costs')?
+    Response.json({code:200,result:{costs:{currency:'USD',total:24.75,shipping}}}):mock([])(url,opts);
+  const input={lines,destination,method:'STANDARD'};
+  assert.deepEqual(await estimateMappedPrintfulBundle(input,{...config,fetchImpl:responseFor(10.59)}),
+    {currency:'USD',totalCents:2475,shippingCents:1059});
+  await assert.rejects(estimateMappedPrintfulBundle(input,{...config,fetchImpl:responseFor(10.591)}),{code:'SUPPLIER_ESTIMATE_INVALID'});
+});

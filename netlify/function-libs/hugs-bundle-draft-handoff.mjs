@@ -1,3 +1,4 @@
+import {printfulMoneyCents} from './hugs-bundle-supplier.mjs';
 import { createHash } from 'node:crypto';
 import { MAX_LINES, MAX_QUANTITY, RETAIL_CENTS, lineDetail } from '../../app/hugs-bundle-model.mjs';
 
@@ -105,9 +106,7 @@ export function supplierReference(orderId) {
 }
 
 function verifyDraft(draft, request, maximum) {
-  const rawTotal = draft?.costs?.total;
-  const total = typeof rawTotal === 'string' && /^\d{1,5}\.\d{2}$/.test(rawTotal)
-    ? Number(rawTotal.replace('.', '')) : null;
+  const total=printfulMoneyCents(draft?.costs?.total);
   if (!positiveInteger(draft?.id) || draft.external_id !== request.external_id ||
       draft.status !== 'draft' || draft.shipping !== request.shipping ||
       draft.costs?.currency !== 'USD' || !cents(total) || total === 0 || total > maximum ||

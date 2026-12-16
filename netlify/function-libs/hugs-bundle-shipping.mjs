@@ -1,5 +1,5 @@
 import { lineDetail } from '../../app/hugs-bundle-model.mjs';
-import { bundleSupplier } from './hugs-bundle-supplier.mjs';
+import { bundleSupplier, printfulMoneyCents } from './hugs-bundle-supplier.mjs';
 
 // Quote helper only. Never creates or confirms an order.
 const states = new Set('AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
@@ -79,9 +79,7 @@ export async function estimateMappedPrintfulBundle({lines,destination,method},co
  }catch{fail('SUPPLIER_ESTIMATE_UNAVAILABLE');}
  if(!response.ok||body?.code!==200)fail('SUPPLIER_ESTIMATE_UNAVAILABLE');
  const cost=body.result?.costs;
- const toCents=value=>typeof value==='string'&&/^\d{1,5}\.\d{2}$/.test(value)
-  ? Number(value.replace('.','')) : null;
- const totalCents=toCents(cost?.total), shippingCents=toCents(cost?.shipping);
+ const totalCents=printfulMoneyCents(cost?.total), shippingCents=printfulMoneyCents(cost?.shipping);
  if(cost?.currency!=='USD'||!totalCents||shippingCents===null||shippingCents>=totalCents)
   fail('SUPPLIER_ESTIMATE_INVALID');
  return {currency:'USD',totalCents,shippingCents};
