@@ -122,7 +122,21 @@
     const res=await fetch(giftApi+"?"+query,{headers:{Authorization:"Bearer "+session.session},cache:"no-store",referrerPolicy:"no-referrer"});
     const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load complimentary HUGs.");return data;
    };
-   if(pendingGift){try{await giftRequest("hug="+encodeURIComponent(pendingGift.token));sessionStorage.removeItem("hugs-pending-complimentary");}catch(e){complimentaryError=e.message;}}
+   if(pendingGift){
+    try{
+     const gift=await giftRequest("hug="+encodeURIComponent(pendingGift.token));
+     if(!session||stamp!==version)return;
+     const nextGift=read("hugs-pending-complimentary");
+     if(nextGift?.token===pendingGift.token){
+      sessionStorage.removeItem("hugs-pending-complimentary");
+      // Return to the exact featured preview after the signed-in account has claimed it.
+      if(gift.card?.collection==="christmas"&&gift.card.card===18&&gift.design?.ownerTestOnly===true){
+       location.replace("/app/birthday-hugs.html#complimentary="+encodeURIComponent(pendingGift.token));
+       return;
+      }
+     }
+    }catch(e){complimentaryError=e.message;}
+   }
    if(!more){try{const gifts=await giftRequest("library=1");if(stamp!==version)return;complimentary=gifts.cards||[];}catch(e){complimentaryError=complimentaryError||e.message;}}
    const traditionalInvite=read("hugs-pending-traditional");let traditionalError;
    if(traditionalInvite){try{await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);sessionStorage.removeItem("hugs-pending-traditional");}catch(e){traditionalError=e.message;}}
