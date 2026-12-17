@@ -477,6 +477,10 @@
         byId("back-to-cards").hidden = true;
         byId("preview-intro").hidden = true;
         byId("preview-instructions").hidden = true;
+        if (card.card === featuredChristmas) {
+          byId("delivery-result").hidden = true;
+          openEnvelope.focus();
+        }
       } catch (error) {
         byId("delivery-status").textContent = error.message;
       }

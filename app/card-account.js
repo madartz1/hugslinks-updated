@@ -122,10 +122,37 @@
     const res=await fetch(giftApi+"?"+query,{headers:{Authorization:"Bearer "+session.session},cache:"no-store",referrerPolicy:"no-referrer"});
     const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load complimentary HUGs.");return data;
    };
-   if(pendingGift){try{await giftRequest("hug="+encodeURIComponent(pendingGift.token));sessionStorage.removeItem("hugs-pending-complimentary");}catch(e){complimentaryError=e.message;}}
+   if(pendingGift){
+    try{
+     const gift=await giftRequest("hug="+encodeURIComponent(pendingGift.token));
+     if(!session||stamp!==version)return;
+     const nextGift=read("hugs-pending-complimentary");
+     if(nextGift?.token===pendingGift.token){
+      sessionStorage.removeItem("hugs-pending-complimentary");
+      // Return to the exact featured preview after the signed-in account has claimed it.
+      if(gift.card?.collection==="christmas"&&gift.card.card===18){
+       location.replace("/app/birthday-hugs.html#complimentary="+encodeURIComponent(pendingGift.token));
+       return;
+      }
+     }
+    }catch(e){complimentaryError=e.message;}
+   }
    if(!more){try{const gifts=await giftRequest("library=1");if(stamp!==version)return;complimentary=gifts.cards||[];}catch(e){complimentaryError=complimentaryError||e.message;}}
    const traditionalInvite=read("hugs-pending-traditional");let traditionalError;
-   if(traditionalInvite){try{await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);sessionStorage.removeItem("hugs-pending-traditional");}catch(e){traditionalError=e.message;}}
+   if(traditionalInvite){
+    try{
+     const claim=await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);
+     if(!session||stamp!==version)return;
+     const pending=read("hugs-pending-traditional");
+     if(pending?.token===traditionalInvite.token&&pending.collection===traditionalInvite.collection){
+      sessionStorage.removeItem("hugs-pending-traditional");
+      if(claim.featuredChristmas===true&&traditionalInvite.collection==="christmas"){
+       location.replace("/app/christmas-2026.html#hug="+encodeURIComponent(traditionalInvite.token));
+       return;
+      }
+     }
+    }catch(e){traditionalError=e.message;}
+   }
    if(!more){
     const results=await Promise.allSettled(traditionalCollections.map(collection=>traditionalRequest(collection).then(data=>(data.cards||[]).map(card=>({...card,collection})))));
     if(stamp!==version)return;
