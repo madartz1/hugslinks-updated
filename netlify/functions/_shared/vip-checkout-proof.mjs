@@ -47,7 +47,7 @@ function permitted(flow,orderId,amountCents){
  if(flow==="anniversary-motion")return anniversary.test(orderId)&&amountCents===399;
  if(flow==="motion_live_v1")return uuid.test(orderId)&&amountCents===699;
  if(!traditional.has(flow)||!uuid.test(orderId))return false;
- return (flow==="birthday_hugs_live_v1"?[222,299,333,399,444,499]:[222,299]).includes(amountCents);
+ return (flow==="birthday_hugs_live_v1"?[222,299,333,399,444,499]:flow==="christmas_live_v1"?[222,299,333]:[222,299]).includes(amountCents);
 }
 function sign(key,issued,{flow,orderId,amountCents,email},terms){
  return createHmac("sha256",key).update(JSON.stringify([purpose,terms,true,issued,flow,orderId,amountCents,"usd",email])).digest("hex");

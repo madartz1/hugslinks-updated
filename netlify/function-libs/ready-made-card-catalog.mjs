@@ -312,7 +312,6 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
       },
       {
         "title": "Everyone Needs a Hug This Holiday",
-        "ownerTestOnly": true,
         "group": "Featured",
         "greeting": "",
         "wish": "Whether this season finds you laughing, healing, missing someone, or simply doing your best, I’m sending you warmth, love, and a holiday hug.",
