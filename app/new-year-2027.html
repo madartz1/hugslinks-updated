@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081d36">
+  <meta name="robots" content="noindex">
+  <title>The Renewal Collection · HUGSLinks Cards</title>
+  <link rel="stylesheet" href="/app/new-year-2027.css">
+  <script src="/app/new-year-2027.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" aria-label="HUGSLinks home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="40" height="40" alt=""></a>
+    <a href="/app/">HUGS Cards</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="season">New Year 2027</p>
+      <h1>The Renewal Collection</h1>
+      <p>For the first quiet breath of the year, the people who helped you get here, and the good you’re ready to make room for.</p>
+    </div>
+    <ul class="collection" id="renewal-cards" aria-label="Renewal cards"></ul>
+  </main>
+  <dialog id="card-preview" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <h2 id="preview-title"></h2>
+      <button type="button" id="close-preview" aria-label="Close card preview">×</button>
+    </header>
+    <div id="preview-pages"></div>
+    <nav class="preview-nav" aria-label="Card pages">
+      <button type="button" id="previous-page">Back</button>
+      <p id="page-count" aria-live="polite"></p>
+      <button type="button" id="next-page">Read inside</button>
+    </nav>
+    <div class="personalize">
+      <label for="personal-note">Try a personal note</label>
+      <textarea id="personal-note" maxlength="240" rows="2" aria-describedby="preview-note"></textarea>
+      <p id="preview-note">Your note is shown in this preview.</p>
+    </div>
+  </dialog>
+</body>
+</html>
