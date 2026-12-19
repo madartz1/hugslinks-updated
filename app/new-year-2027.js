@@ -1,6 +1,6 @@
 'use strict';
 
-import { cards } from './new-year-2027-cards.mjs';
+import { cards } from './new-year-2027-cards.mjs?v=city';
 
 const get = id => document.getElementById(id);
 const cardList = get('renewal-cards');
@@ -29,8 +29,8 @@ function imageFor(card) {
   const image = document.createElement('img');
   image.src = '/assets/seasonal/new-year-2027/' + card.id + '.webp';
   image.alt = card.art;
-  image.width = 550;
-  image.height = 602;
+  image.width = 512;
+  image.height = 1024;
   return image;
 }
 
@@ -61,7 +61,7 @@ function showPage(index) {
     video.src = '/assets/seasonal/new-year-2027/' + selected.id + '.mp4';
     video.poster = imageFor(selected).src;
     video.muted = video.playsInline = video.controls = true;
-    video.setAttribute('aria-label', 'Eight-second animation');
+    video.setAttribute('aria-label', selected.title + ' · eight-second animation');
     video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     sheet.append(video, greeting, personal);
   } else {

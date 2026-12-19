@@ -1,26 +1,26 @@
 export const cards = [
   {
-    id: 'room-for-good',
-    title: 'May This Year Make Room for Good',
-    wish: 'I hope you find one small thing to look forward to this week, and another after that. There’s room for good things to find you again.',
-    art: 'A golden window in the New York skyline just before sunrise'
+    id: 'midnight-in-the-city',
+    title: 'Happy New Year 2027',
+    wish: 'Here’s to better days, good health, and more time with the people we love.',
+    art: 'HUGS Bear in a black hoodie and shades under New York fireworks, with electric-blue Happy New Year 2027 lettering'
   },
   {
-    id: 'gentle-year',
-    title: 'May This Year Be Gentle With You',
-    wish: 'I hope your body gets the rest it asks for, your heart gets time to heal, and someone brings you dinner on a day when even deciding what to eat feels like too much.',
-    art: 'A pale blue and champagne sunrise over still water'
+    id: 'more-life-more-love',
+    title: 'More Life, More Love',
+    wish: 'More late-night laughs, more check-ins, and more time with the people who feel like home. Happy New Year, my friend.',
+    art: 'Two HUGSLinks Penguins celebrate on a snowy city rooftop beneath the words More Life, More Love'
   },
   {
-    id: 'keep-the-light',
-    title: 'Keep a Little Light for Yourself',
-    wish: 'You’ve spent so much time showing up for others. I hope this is the year you save a little time, a little quiet, and a little kindness for yourself. Say it with me: I can begin again at my own pace.',
-    art: 'A candle burning beside a snow-covered evergreen sprig'
+    id: 'same-group-chat',
+    title: 'New Year, Same Group Chat',
+    wish: 'New year, same group chat. May our plans finally make it out of the chat. Happy New Year!',
+    art: 'HUGSLinks Turkey with a boombox by a subway entrance under bright yellow New Year, Same Group Chat lettering'
   },
   {
-    id: 'here-is-to-us',
-    title: 'Here’s to Who We’re Becoming',
-    wish: 'I’m glad we’re still figuring things out together. This year, let’s make more time for long talks, small wins, and a toast to what comes next.',
-    art: 'Two sparkling cider glasses toasting against cream and gold'
+    id: 'a-fresh-start',
+    title: 'A Fresh Start',
+    wish: 'You made it through a lot. Take a breath. You get to start this year at your own pace. I’m rooting for you.',
+    art: 'Pink and gold sunrise on a city block behind graffiti lettering that reads A Fresh Start'
   }
 ];

@@ -21,7 +21,7 @@ button { font: inherit; cursor: pointer; }
 main { width: min(68rem, 100% - 2rem); margin: auto; padding: 2.5rem 0 4rem; }
 .intro { max-width: 46rem; margin-bottom: 2rem; }
 .season { color: #b9e7fa; font-weight: 700; }
-h1 { margin: 0; font: 700 clamp(2.5rem, 8vw, 5.25rem)/.99 Georgia, serif; }
+h1 { margin: 0; font: 900 clamp(2.5rem, 8vw, 5.25rem)/.99 system-ui, sans-serif; letter-spacing: -.06em; }
 .intro > p:last-child { max-width: 38rem; line-height: 1.5; color: #d6e8f4; }
 .collection {
   display: grid;
@@ -43,7 +43,8 @@ h1 { margin: 0; font: 700 clamp(2.5rem, 8vw, 5.25rem)/.99 Georgia, serif; }
 }
 .card-choice { display: block; width: 100%; height: 100%; }
 .cover { height: 100%; background: #102946; color: #fff1cb; }
-.cover img, .inside img { display: block; width: 100%; height: auto; aspect-ratio: 550 / 602; object-fit: cover; }
+.card-choice .cover { display: flex; flex-direction: column; }
+.cover img, .inside img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #0a142a; }
 .cover strong { display: block; padding: .65rem .35rem; font: 700 clamp(1rem, 2vw, 1.45rem)/1.15 Georgia, serif; text-align: center; }
 dialog {
   width: min(31rem, calc(100% - 1rem));
@@ -73,7 +74,7 @@ dialog::backdrop { background: #031020d9; }
 .personalize textarea { resize: vertical; font: inherit; padding: .45rem; border-radius: 6px; }
 @media (max-width: 700px) { .collection { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 [hidden] { display: none !important; }
-.inside video { display:block; width:100%; aspect-ratio:420 / 460; border-radius:5px; background:#081d36; }
+.inside video { display:block; width:100%; aspect-ratio:4 / 5; border-radius:5px; background:#081d36; }
 .personalize input, .personalize button, #received-envelope button, #delivery button {
   min-height: 44px; padding: .5rem .7rem; border: 1px solid #83bad6; border-radius: 8px; background: #173b5e; color: #fff;
 }
