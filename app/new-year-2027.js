@@ -28,10 +28,10 @@ let finishMessage = () => {};
 
 function imageFor(card) {
   const image = document.createElement('img');
-  image.src = '/assets/seasonal/new-year-2027/' + card.id + '.webp';
+  image.src = '/assets/seasonal/new-year-2027/' + card.id + '.webp?v=portrait';
   image.alt = card.art;
-  image.width = 512;
-  image.height = 1024;
+  image.width = 800;
+  image.height = 1000;
   return image;
 }
 
