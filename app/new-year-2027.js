@@ -231,6 +231,10 @@ checkout.addEventListener('submit', async event => {
 });
 get('retry-delivery').addEventListener('click',finishPayment);
 if (live) {
+  window.addEventListener('hashchange', () => {
+    const route = new URLSearchParams(location.hash.slice(1));
+    if (['open','sent','hug','complimentary'].some(key=>route.has(key))) location.reload();
+  });
   if (['open','sent','hug','complimentary'].some(key=>hash.has(key))) loadDelivery();
   else if (params.has('session_id') && hash.has('buyer')) finishPayment();
   else request({query:'?availability=1'}).then(({enabled})=>{
