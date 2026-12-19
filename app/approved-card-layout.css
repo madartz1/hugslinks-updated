@@ -3,7 +3,7 @@
 #story .story-wish .approved-letter{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;border:1px solid #d9c59e;border-radius:8px;min-height:210px;padding:20px;background:#f9efdc;text-align:center}
 .approved-letter::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--inside-art,none);background-position:center;background-size:cover;opacity:.32}
 .approved-letter::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fff8ebf5,#fff5e19c)}
-#story .approved-letter :is(#wish,.approved-wish-reveal){font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(24px,5.8vw,38px);line-height:1.35;color:#0b2444;margin:0;overflow-wrap:anywhere}
+#story .approved-letter #wish{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(24px,5.8vw,38px);line-height:1.35;color:#0b2444;margin:0;overflow-wrap:anywhere}
 #story .story-wish #wish-art:not([hidden]),#story .story-wish #wish-video:not([hidden]){display:block;width:100%;max-width:none;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:8px}
 #story .approved-personal{color:#102b47;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;font:18px/1.45 Georgia,serif}
 #story .approved-personal p{margin:8px 0;color:inherit}
@@ -25,7 +25,7 @@
 #story .story-cover #preview-cover,#story .story-cover #preview-cover img,#story .story-cover > img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:contain;object-position:center}
 #story .story-wish:not([hidden]){display:flex;justify-content:flex-start;align-items:stretch;overflow:auto;overscroll-behavior:contain;gap:10px;padding:12px;scrollbar-width:thin}
 #story .story-wish .approved-letter{flex:0 0 auto;min-height:0;padding:12px}
-#story .approved-letter :is(#wish,.approved-wish-reveal){font-size:clamp(18px,5vw,26px);line-height:1.3}
+#story .approved-letter #wish{font-size:clamp(18px,5vw,26px);line-height:1.3}
 #story .story-wish #wish-art:not([hidden]),#story .story-wish #wish-video:not([hidden]){flex:0 0 auto;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;object-position:center}
 #story .approved-personal{flex:0 0 auto;font-size:16px}
 #story .story-message.approved-closing:not([hidden]){background-size:contain}
@@ -124,8 +124,3 @@
 #story .approved-back-artwork{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:1086/1448;object-fit:contain;margin:0!important;padding:0!important;border:0!important}
 #story .approved-closing .approved-hearts{z-index:2;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#story .approved-closing .approved-hearts{display:none}}
-
-/* Keep the full greeting in the layout and available to assistive technology while the copy types. */
-#story .approved-letter :is(#wish,.approved-wish-reveal){grid-area:1 / 1;align-self:start}
-#story .approved-letter #wish.approved-wish-typing{opacity:0}
-#story .approved-letter .approved-wish-reveal[hidden]{display:none}

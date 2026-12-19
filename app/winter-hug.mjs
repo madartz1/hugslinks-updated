@@ -1,13 +1,14 @@
 import { winterDesign, promotionEnd } from "./winter-hug-design.mjs";
 const get=id=>document.getElementById("winter-"+id),hash=new URLSearchParams(location.hash.slice(1)),token=hash.get("complimentary");
 const read=()=>{try{return JSON.parse(sessionStorage.getItem("hugs-card-sender")||"null")}catch{return null}};
+let finishMessage = () => {};
 let account=read(),page=0,card=null,id=null,fingerprint="";
 const preview=get("preview"),form=get("form"),status=get("status"),video=get("video");
 get("cover").src=winterDesign.cover;video.src=winterDesign.video;video.poster=winterDesign.inside;get("wish").textContent=winterDesign.wish;
-function show(n){page=Math.max(0,Math.min(2,n));get("cover").hidden=page!==0;get("inside").hidden=page!==1;get("back").hidden=page!==2;get("final").hidden=page!==2;get("prev").disabled=page===0;get("next").textContent=page===2?"Replay HUG":"Turn the Page";get("count").textContent=(page+1)+" / 3";if(page===1){video.currentTime=0;video.play().catch(()=>{});}else video.pause();}
+function show(n){finishMessage();page=Math.max(0,Math.min(2,n));get("cover").hidden=page!==0;get("inside").hidden=page!==1;get("back").hidden=page!==2;get("final").hidden=page!==2;get("prev").disabled=page===0;get("next").textContent=page===2?"Replay HUG":"Turn the Page";get("count").textContent=(page+1)+" / 3";if(page===1){finishMessage=typeCardMessage(get("wish"),get("personal"));video.currentTime=0;video.play().catch(()=>{});}else video.pause();}
 get("prev").onclick=()=>show(page-1);get("next").onclick=()=>show(page===2?0:page+1);
 get("open").onclick=()=>{get("envelope").hidden=true;preview.hidden=false;show(0);get("next").focus()};
-function note(){const data=card||{recipient:get("recipient").value,message:get("message").value,sender:get("sender").value};get("personal").textContent=[data.recipient?"To "+data.recipient:"",data.message].filter(Boolean).join("\n");get("signature").textContent=data.sender?"With love, "+data.sender:"";}
+function note(){finishMessage();const data=card||{recipient:get("recipient").value,message:get("message").value,sender:get("sender").value};get("personal").textContent=[data.recipient?"To "+data.recipient:"",data.message].filter(Boolean).join("\n");get("signature").textContent=data.sender?"With love, "+data.sender:"";}
 for(const k of ["recipient","message","sender"])get(k).addEventListener("input",note);
 get("signin").addEventListener("click",()=>sessionStorage.setItem("hugs-winter-return",location.pathname+location.hash));
 async function request(url,options){const response=await fetch(url,{cache:"no-store",referrerPolicy:"no-referrer",...options,headers:{Authorization:"Bearer "+(account?.session||""),...(options?.headers||{})}});const data=await response.json();if(!response.ok)throw Object.assign(Error(data.error||"Unable to complete your request."),{status:response.status});return data;}

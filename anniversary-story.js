@@ -74,12 +74,15 @@ function mountAnniversaryStory(container, card) {
   if (film.error) showArtworkFallback();
   const nextLabels = ["See the Anniversary Story", "Read Your Message", "Replay"];
   let current = 0;
+  let finishMessage = () => {};
 
   function show(page, focusHeading) {
+    finishMessage();
     if (current === 1 && page !== 1) film.pause();
     if (page === 0 && film.readyState > 0) film.currentTime = 0;
     current = page;
     pages.forEach((item, i) => { item.hidden = i !== current; });
+    if (current === 2) finishMessage = typeCardMessage(pages[current].querySelector('blockquote'));
     back.hidden = current === 0;
     count.textContent = (current + 1) + " of " + pages.length;
     next.textContent = nextLabels[current];

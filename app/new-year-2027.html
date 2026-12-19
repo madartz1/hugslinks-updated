@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081d36">
+  <meta name="robots" content="noindex">
+  <title>The Renewal Collection · HUGSLinks Cards</title>
+  <link rel="stylesheet" href="/app/new-year-2027.css?v=city">
+  <script src="/app/card-text.js" defer></script>
+  <script src="/app/vip-checkout-opt-in.js" defer></script>
+  <script type="module" src="/app/new-year-2027.js?v=stack18"></script>
+<script src="/app/card-message.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" aria-label="HUGSLinks home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="40" height="40" alt=""></a>
+    <a href="/app/">HUGS Cards</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="season">New Year 2027</p>
+      <h1>The Renewal Collection</h1>
+      <p>New York street art, midnight energy, and a new year worth sharing.</p>
+    </div>
+    <section id="delivery" hidden aria-label="Card delivery">
+      <p id="delivery-status" role="status"></p>
+      <button type="button" id="retry-delivery" hidden>Retry delivery</button>
+      <a id="view-delivery" hidden>View card and delivery status</a>
+      <a id="text-delivery" hidden>Share by text</a>
+    </section>
+    <section id="received-envelope" hidden aria-label="Your HUG">
+      <p id="delivery-greeting"></p>
+      <button type="button" id="open-renewal-envelope">Open Your HUG</button>
+      <a href="/app/#account" id="save-received" hidden>Save to My Cards</a>
+    </section>
+    <ul class="collection" id="renewal-cards" aria-label="Renewal cards"></ul>
+  </main>
+  <dialog id="card-preview" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <h2 id="preview-title"></h2>
+      <button type="button" id="close-preview" aria-label="Close card preview">×</button>
+    </header>
+    <div id="preview-pages"></div>
+    <nav class="preview-nav" aria-label="Card pages">
+      <button type="button" id="previous-page">Back</button>
+      <p id="page-count" aria-live="polite"></p>
+      <button type="button" id="next-page">Read inside</button>
+    </nav>
+    <div class="personalize" id="personalization">
+      <label for="message">Try a personal note</label>
+      <textarea id="message" maxlength="240" rows="2" aria-describedby="preview-note"></textarea>
+      <p id="preview-note">Your note appears below the inside greeting.</p>
+    </div>
+    <form class="personalize" id="renewal-checkout" hidden>
+      <label for="renewal-sender">From</label>
+      <input name="sender" id="renewal-sender" maxlength="80" autocomplete="name">
+      <label for="renewal-recipient">Recipient name</label>
+      <input name="recipient" id="renewal-recipient" maxlength="80">
+      <label for="renewal-email">Your email</label>
+      <input type="email" name="email" id="renewal-email" maxlength="254" autocomplete="email" required>
+      <label for="renewal-to-email">Recipient email</label>
+      <input type="email" name="recipientEmail" id="renewal-to-email" maxlength="254">
+      <label for="renewal-phone">Share by text · recipient phone</label>
+      <input type="tel" name="recipientPhone" id="renewal-phone" maxlength="40">
+      <p>Enter an email address or phone number. Choose Share by text after checkout to open your messaging app.</p>
+      <button type="submit" id="buy-renewal">Send this HUG · $4.44</button>
+      <p id="checkout-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
