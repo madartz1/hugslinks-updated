@@ -1,6 +1,6 @@
 'use strict';
 
-import { cards } from './new-year-2027-cards.mjs?v=city';
+import { cards } from './new-year-2027-cards.mjs?v=stack18';
 
 const get = id => document.getElementById(id);
 const cardList = get('renewal-cards');
@@ -26,21 +26,22 @@ let recordOpen = false;
 let checkoutReady = false;
 let finishMessage = () => {};
 
-function imageFor(card) {
+function imageFor(card, lazy = false) {
   const image = document.createElement('img');
   image.src = '/assets/seasonal/new-year-2027/' + card.id + '.webp?v=portrait';
   image.alt = card.art;
+  if (lazy) image.loading = 'lazy';
   image.width = 800;
   image.height = 1000;
   return image;
 }
 
-function coverFor(card) {
+function coverFor(card, lazy = false) {
   const cover = document.createElement('div');
   cover.className = 'cover';
   const words = document.createElement('strong');
   words.textContent = card.title;
-  cover.append(imageFor(card), words);
+  cover.append(imageFor(card, lazy), words);
   return cover;
 }
 
@@ -88,13 +89,13 @@ function previewCard(card) {
   if (!preview.open) preview.showModal();
 }
 
-for (const card of cards) {
+for (const [index, card] of cards.entries()) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'monogram card-choice';
   button.setAttribute('aria-label', 'Preview ' + card.title);
-  button.append(coverFor(card));
+  button.append(coverFor(card, index >= 4));
   button.addEventListener('click', () => previewCard(card));
   item.append(button);
   cardList.append(item);
