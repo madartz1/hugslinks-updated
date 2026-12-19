@@ -1,3 +1,4 @@
+import { cards as renewalCards } from "../../app/new-year-2027-cards.mjs";
 import { winterDesign } from "../../app/winter-hug-design.mjs";
 import { cards as anytimeCards } from "../../app/anytime-hugs-cards.mjs";
 import { cards as infinityCards } from "../../app/all-infinity-cards.mjs";
@@ -29,7 +30,16 @@ const anytime = { id: "anytime-hugs", title: "Anytime Hugs", cards: anytimeCards
   };
 }) };
 
-export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, ...[
+const renewal = {
+  id: "new-year-2027",
+  title: "New Year 2027 · The Renewal Collection",
+  cards: renewalCards.map(card => {
+    const art = "/assets/seasonal/new-year-2027/" + card.id;
+    return { ...card, cover: art + ".webp", inside: art + ".webp", video: art + ".mp4", ownerTestOnly: true };
+  })
+};
+
+export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, renewal, ...[
   {
     "id": "gen-z-holiday-hugs",
     "title": "Gen Z Holiday Hugs",

@@ -1,31 +1,6 @@
 'use strict';
 
-const cards = [
-  {
-    id: 'room-for-good',
-    title: 'May This Year Make Room for Good',
-    wish: 'I hope you find one small thing to look forward to this week, and another after that. There’s room for good things to find you again.',
-    art: 'A golden window in the New York skyline just before sunrise'
-  },
-  {
-    id: 'gentle-year',
-    title: 'May This Year Be Gentle With You',
-    wish: 'I hope your body gets the rest it asks for, your heart gets time to heal, and someone brings you dinner on a day when even deciding what to eat feels like too much.',
-    art: 'Two bears leaning against each other on a snowy park bench'
-  },
-  {
-    id: 'keep-the-light',
-    title: 'Keep a Little Light for Yourself',
-    wish: 'You’ve spent so much time showing up for others. I hope this is the year you save a little time, a little quiet, and a little kindness for yourself. Say it with me: I can begin again at my own pace.',
-    art: 'A candle burning beside a snow-covered evergreen sprig'
-  },
-  {
-    id: 'here-is-to-us',
-    title: 'Here’s to Who We’re Becoming',
-    wish: 'I’m glad we’re still figuring things out together. This year, let’s make more time for long talks, small wins, and a cup of something warm.',
-    art: 'Two bears raising mugs beside a warm café window'
-  }
-];
+import { cards } from './new-year-2027-cards.mjs';
 
 const get = id => document.getElementById(id);
 const cardList = get('renewal-cards');
@@ -35,18 +10,27 @@ const pages = get('preview-pages');
 const count = get('page-count');
 const previous = get('previous-page');
 const next = get('next-page');
-const note = get('personal-note');
+const note = get('message');
+const checkout = get('renewal-checkout');
+const delivery = get('delivery');
+const checkoutStatus = get('checkout-status');
+const envelope = get('open-renewal-envelope');
 const notes = new Map();
 const pageNames = ['Cover', 'Inside', 'Back cover'];
 let selected;
 let page = 0;
+let recipientView = false;
+let recipientToken = '';
+let senderToken = '';
+let recordOpen = false;
+let checkoutReady = false;
 
 function imageFor(card) {
   const image = document.createElement('img');
   image.src = '/assets/seasonal/new-year-2027/' + card.id + '.webp';
   image.alt = card.art;
-  image.width = 627;
-  image.height = 627;
+  image.width = 550;
+  image.height = 602;
   return image;
 }
 
@@ -73,7 +57,13 @@ function showPage(index) {
     const personal = document.createElement('p');
     personal.id = 'preview-personal';
     personal.textContent = note.value;
-    sheet.append(imageFor(selected), greeting, personal);
+    const video = document.createElement('video');
+    video.src = '/assets/seasonal/new-year-2027/' + selected.id + '.mp4';
+    video.poster = imageFor(selected).src;
+    video.muted = video.playsInline = video.controls = true;
+    video.setAttribute('aria-label', 'Eight-second animation');
+    video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sheet.append(video, greeting, personal);
   } else {
     const back = document.createElement('img');
     back.src = '/assets/hugs-card-back.webp';
@@ -90,8 +80,9 @@ function previewCard(card) {
   selected = card;
   title.textContent = card.title;
   note.value = notes.get(card.id) || '';
+  checkout.hidden = recipientView || !checkoutReady;
   showPage(0);
-  preview.showModal();
+  if (!preview.open) preview.showModal();
 }
 
 for (const card of cards) {
@@ -117,3 +108,134 @@ note.addEventListener('input', () => {
 
 const direct = cards.find(card => card.id === new URLSearchParams(location.search).get('card'));
 if (direct) previewCard(direct);
+
+const live = location.origin === 'https://hugslinks.com';
+const params = new URLSearchParams(location.search);
+const hash = new URLSearchParams(location.hash.slice(1));
+function accountSession() {
+  try { return JSON.parse(sessionStorage.getItem('hugs-card-sender') || 'null')?.session || ''; }
+  catch { return ''; }
+}
+async function request({body, query = '', complimentary = false} = {}) {
+  const endpoint = complimentary
+    ? '/.netlify/functions/admin-send-birthday-hug'
+    : 'https://hugslinks-card-app.netlify.app/.netlify/functions/new-year-2027-live';
+  const headers = body ? { 'Content-Type': 'application/json' } : {};
+  if (accountSession()) headers.Authorization = 'Bearer ' + accountSession();
+  if (body?.card !== undefined) {
+    const vip = window.HugsVipCheckout?.optIn(checkout, body);
+    Object.assign(headers, vip?.headers);
+    Object.assign(body, vip?.fields);
+  }
+  const response = await fetch(endpoint + query, {
+    method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store', referrerPolicy: 'no-referrer'
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'The card service is unavailable.');
+  return result;
+}
+function setLink(id, href) {
+  const link = get(id);
+  link.href = href;
+  link.hidden = false;
+}
+function showDelivery(text) {
+  delivery.hidden = false;
+  get('delivery-status').textContent = text;
+}
+async function finishPayment() {
+  showDelivery('Confirming your order…');
+  get('retry-delivery').hidden = true;
+  try {
+    const result = await request({body:{action:'finish', session:params.get('session_id'), buyer:hash.get('buyer')}});
+    setLink('view-delivery', result.senderLink || result.link);
+    if (result.recipientPhone) setLink('text-delivery', window.hugsCardTextUrl(result.recipientPhone, result.link));
+    showDelivery(result.recipientEmailed ? 'Your HUG and receipt were accepted for email delivery.' : 'Your receipt was accepted for email delivery. Share by text to send your HUG.');
+    history.replaceState(null, '', location.pathname);
+  } catch (error) {
+    showDelivery(error.message);
+    get('retry-delivery').hidden = false;
+  }
+}
+function showSenderStatus(result) {
+  const opening = result.openedAt ? 'Card link opened on ' + new Date(result.openedAt).toLocaleString() + '.' : 'No card opens recorded yet.';
+  showDelivery((result.emailAccepted ? 'Email accepted for delivery. ' : '') + opening);
+  setLink('view-delivery', result.shareLink);
+  get('view-delivery').textContent = 'Open the recipient link to share';
+}
+async function loadDelivery() {
+  const complimentary = hash.has('complimentary');
+  recipientToken = hash.get('open') || '';
+  senderToken = hash.get('sent') || '';
+  const traditional = hash.get('hug');
+  const token = hash.get('complimentary') || traditional || recipientToken || senderToken;
+  if (!/^[a-f0-9-]{36}$/i.test(token || '')) {
+    showDelivery('This HUG link is unavailable.');
+    return;
+  }
+  if ((complimentary || traditional) && !accountSession()) {
+    sessionStorage.setItem(complimentary ? 'hugs-pending-complimentary' : 'hugs-pending-traditional', JSON.stringify({collection:'new-year-2027',token}));
+    location.replace('/app/#account');
+    return;
+  }
+  recipientView = true;
+  cardList.hidden = true;
+  try {
+    const result = recipientToken || senderToken
+      ? await request({body:{action:senderToken?'open-sent':'open-guest',token}})
+      : await request({query:'?hug='+encodeURIComponent(token),complimentary});
+    const {card} = result;
+    if (!Number.isInteger(card?.card) || !cards[card.card] || (complimentary && card.collection !== 'new-year-2027')) throw new Error('This HUG could not be found.');
+    selected = cards[card.card];
+    notes.set(selected.id, card.message);
+    const greeting = [card.recipient ? 'For '+card.recipient : '', card.sender ? 'From '+card.sender : ''].filter(Boolean).join(' · ');
+    get('delivery-greeting').textContent = greeting;
+    get('received-envelope').hidden=false;
+    get('personalization').hidden=true;
+    recordOpen = result.tracksOpens;
+    if (senderToken) showSenderStatus(result);
+    if (recipientToken) {
+      get('save-received').hidden=false;
+      get('save-received').addEventListener('click', () => {
+        sessionStorage.setItem('hugs-pending-traditional',JSON.stringify({collection:'new-year-2027',token:recipientToken}));
+      });
+    }
+  } catch (error) {
+    showDelivery(error.message);
+  }
+}
+envelope.addEventListener('click', () => {
+  previewCard(selected);
+  if (recordOpen) {
+    recordOpen=false;
+    request({body:{action:'record-open',token:recipientToken}}).catch(()=>{recordOpen=true;});
+  }
+});
+checkout.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!checkoutReady || !selected || recipientView) return;
+  const button = get('buy-renewal');
+  button.disabled = true;
+  checkoutStatus.textContent = 'Opening secure checkout…';
+  try {
+    const data = Object.fromEntries(new FormData(checkout));
+    const result = await request({body:{...data,card:cards.indexOf(selected),color:'navy',message:note.value,guestPreview:true,trackOpens:true}});
+    const url = new URL(result.url);
+    if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') throw new Error('Checkout link is unavailable.');
+    location.assign(url.href);
+  } catch (error) {
+    checkoutStatus.textContent = error.message;
+    button.disabled = false;
+  }
+});
+get('retry-delivery').addEventListener('click',finishPayment);
+if (live) {
+  if (['open','sent','hug','complimentary'].some(key=>hash.has(key))) loadDelivery();
+  else if (params.has('session_id') && hash.has('buyer')) finishPayment();
+  else request({query:'?availability=1'}).then(({enabled})=>{
+    checkoutReady = enabled === true;
+    if (selected) checkout.hidden = !checkoutReady;
+  }).catch(()=>{});
+  window.HugsVipCheckout?.mount(checkout,get('buy-renewal'));
+}
