@@ -24,6 +24,7 @@ let recipientToken = '';
 let senderToken = '';
 let recordOpen = false;
 let checkoutReady = false;
+let finishMessage = () => {};
 
 function imageFor(card) {
   const image = document.createElement('img');
@@ -44,6 +45,7 @@ function coverFor(card) {
 }
 
 function showPage(index) {
+  finishMessage();
   page = index;
   const sheet = document.createElement('div');
   sheet.className = page === 2 ? 'sheet card-back' : 'sheet monogram';
@@ -71,6 +73,7 @@ function showPage(index) {
     sheet.append(back);
   }
   pages.replaceChildren(sheet);
+  if (page === 1) finishMessage = typeCardMessage(sheet.querySelector('.inside-greeting'), get('preview-personal'));
   count.textContent = pageNames[page] + ' · ' + (page + 1) + ' of 3';
   previous.disabled = page === 0;
   next.textContent = ['Read inside', 'See back cover', 'Read again'][page];
@@ -98,12 +101,16 @@ for (const card of cards) {
 }
 
 get('close-preview').addEventListener('click', () => preview.close());
+preview.addEventListener('close', () => finishMessage());
 previous.addEventListener('click', () => showPage(page - 1));
 next.addEventListener('click', () => showPage((page + 1) % pageNames.length));
 note.addEventListener('input', () => {
   notes.set(selected.id, note.value);
   const personal = get('preview-personal');
-  if (personal) personal.textContent = note.value;
+  if (personal) {
+    finishMessage();
+    personal.textContent = note.value;
+  }
 });
 
 const direct = cards.find(card => card.id === new URLSearchParams(location.search).get('card'));

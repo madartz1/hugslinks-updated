@@ -12,7 +12,8 @@
   <style>
     .personalize{max-width:700px;margin:24px auto;padding:24px;text-align:left;background:#fff;border:1px solid #d9e9f5;border-radius:22px;box-shadow:0 14px 38px rgba(7,31,59,.1)}.personalize h2{margin:0 0 7px;color:var(--navy)}.personalize>p{margin:0 0 18px;color:#587086}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:7px;font-weight:800;color:var(--navy)}.field.wide{grid-column:1/-1}.field input,.field textarea{width:100%;border:1px solid #b9cfdf;border-radius:12px;padding:13px;font:inherit;color:#23374d;background:#fbfdff}.field textarea{min-height:100px;resize:vertical}.counter{font-size:.82rem;text-align:right;color:#70869a}.gift-note{max-width:700px;margin:20px auto;padding:22px;border-left:6px solid var(--gold);border-radius:16px;text-align:left;background:#fff;color:var(--navy);box-shadow:0 12px 32px rgba(7,31,59,.1)}.gift-note strong{display:block;font-size:1.15rem}.gift-note blockquote{margin:12px 0 0;font-size:1.12rem;line-height:1.6;font-style:italic}.gift-note .from{margin-top:12px;font-weight:900;color:#41617e}@media(max-width:600px){.form-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.personalize{padding:20px 16px}}
   </style>
-<script src="/app/vip-checkout-opt-in.js"></script></head>
+<script src="/app/vip-checkout-opt-in.js"></script><script src="/app/card-message.js" defer></script>
+</head>
 <body>
   <header class="top"><a class="brand" href="/">HUGSLinks</a><a class="back" href="/hugs-cards">← HUGS Cards</a></header>
   <main>
@@ -95,7 +96,9 @@
         render();
       }catch(e){el("title").textContent="This HUG could not open";el("status").textContent=e.message}
     }
+    let finishMessage = () => {};
     function render(){
+      finishMessage();
       document.title=card.title+" | HUGSLinks";el("title").textContent=card.title;el("description").textContent=card.description||card.subtitle||"";el("cover").src=card.cover_url;el("cover").alt=card.title;el("cover").hidden=false;
       el("modeLabel").textContent=motionTest?"No-payment Motion HUG test":full?(sessionId?"Purchased Motion Story HUG":"Your Motion Story HUG"):"Motion Story HUG";
       el("price").textContent=full?"Full card unlocked":money(card.price_cents)+" · Digital Motion Story";
@@ -106,7 +109,7 @@
       el("story").hidden=false;el("previewBtn").hidden=false;el("buyBtn").hidden=full;el("buyBtn").textContent="Unlock Full Card — "+money(card.price_cents);
       el("personalize").hidden=full;
       el("status").textContent=motionTest?"No payment was taken.":full?(sessionId?"Payment confirmed. Your card is ready to send.":"Your complete HUG is ready to enjoy."):"Preview before purchasing.";
-      if(full){const hasNote=personalization.recipient_name||personalization.sender_name||personalization.message;if(hasNote){el("giftFor").textContent=personalization.recipient_name?"For "+personalization.recipient_name:"A HUG for you";el("giftMessage").textContent=personalization.message||"Sending you warmth, care, and a HUG.";el("giftFrom").textContent=personalization.sender_name?"With love from "+personalization.sender_name:"";el("giftNote").hidden=false}prepareDelivery()}
+      if(full){const hasNote=personalization.recipient_name||personalization.sender_name||personalization.message;if(hasNote){el("giftFor").textContent=personalization.recipient_name?"For "+personalization.recipient_name:"A HUG for you";el("giftMessage").textContent=personalization.message||"Sending you warmth, care, and a HUG.";el("giftFrom").textContent=personalization.sender_name?"With love from "+personalization.sender_name:"";el("giftNote").hidden=false;finishMessage=typeCardMessage(el("giftMessage"))}prepareDelivery()}
     }
     function scenes(){return full?card.scenes:card.scenes.slice(0,Math.max(1,card.preview_scene_count||3))}
     function show(i){const s=scenes();current=(i+s.length)%s.length;el("slide").src=s[current].image_url;el("slide").alt=s[current].caption;el("caption").textContent=s[current].caption;[...el("dots").children].forEach((d,n)=>d.classList.toggle("active",n===current))}
