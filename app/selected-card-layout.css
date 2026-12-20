@@ -1,0 +1,38 @@
+/* The artwork defines the cover height. Let it fill the editor width without
+   forcing it into a wider box, stretching it, or cropping its lettering. */
+#card-editor {
+  position: relative;
+}
+#card-editor .card-editor-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+#card-editor #back-to-cards {
+  margin-block-end: 8px;
+}
+#card-editor #preview-intro {
+  margin-block: 0 10px;
+}
+#card-editor #selected-cover {
+  display: block;
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  height: auto;
+  aspect-ratio: auto;
+  margin: 0 auto 14px;
+  padding: 0 !important; /* The approved frame remains; remove only its empty inset. */
+  overflow: hidden;
+}
+#card-editor #selected-cover > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}

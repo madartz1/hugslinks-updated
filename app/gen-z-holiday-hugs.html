@@ -90,7 +90,8 @@
     #preview-cover { width: min(100%, 360px); height: auto; }
   </style>
 <link rel="stylesheet" href="/app/approved-card-layout.css?v=2">
-<script src="/app/vip-checkout-opt-in.js"></script></head>
+<script src="/app/vip-checkout-opt-in.js"></script>  <link rel="stylesheet" href="/app/selected-card-layout.css?v=1">
+</head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#holidays">Back to Holidays</a></header>
   <main>
@@ -109,7 +110,7 @@
     </div>
     <section class="panel" id="card-editor" aria-labelledby="preview-heading" hidden>
         <button type="button" class="back" id="back-to-cards">← Back to cards</button>
-        <h1 id="preview-heading" tabindex="-1">Your selected card</h1>
+        <h1 id="preview-heading" class="card-editor-label" tabindex="-1">Card preview</h1>
         <div class="preview-intro" id="preview-intro">
           <button type="button" class="browse-cards" id="preview-full-card">Preview Full Card</button>
         </div>
