@@ -36,3 +36,18 @@
   height: auto;
   aspect-ratio: auto;
 }
+
+/* These six Christmas originals have blank navy bands baked into the bitmap.
+   Fit to the measured art width (leaving a safety pixel or two at the edge).
+   Keep the bitmap's full height and don't stretch or replace the original. */
+#card-editor img#selected-cover[src*="/christmas-2026/"][src$=".webp"] {
+  aspect-ratio: var(--holiday-art-ratio, auto);
+  object-fit: cover;
+  object-position: var(--holiday-art-x, 50%) center;
+}
+#selected-cover[src$="/christmas-2026/card-07.webp"] { --holiday-art-ratio: 486 / 720; }
+#selected-cover[src$="/christmas-2026/card-08.webp"] { --holiday-art-ratio: 478 / 720; }
+#selected-cover[src$="/christmas-2026/card-09.webp"] { --holiday-art-ratio: 481 / 720; --holiday-art-x: 50.8%; }
+#selected-cover[src$="/christmas-2026/card-10.webp"] { --holiday-art-ratio: 414 / 720; }
+#selected-cover[src$="/christmas-2026/card-11.webp"] { --holiday-art-ratio: 409 / 720; --holiday-art-x: 49.6%; }
+#selected-cover[src$="/christmas-2026/card-12.webp"] { --holiday-art-ratio: 413 / 720; --holiday-art-x: 49.6%; }
