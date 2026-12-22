@@ -109,6 +109,7 @@
 #page-controls,#final-mission{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
 </style>
 <script src="/app/vip-checkout-opt-in.js"></script><script src="/app/card-message.js" defer></script>
+  <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
@@ -130,7 +131,7 @@
     </div>
     <section class="panel" id="card-editor" aria-labelledby="preview-heading" hidden>
         <button type="button" class="back" id="back-to-cards">← Back to cards</button>
-        <h1 id="preview-heading" tabindex="-1">Your selected card</h1>
+        <h1 id="preview-heading" class="card-editor-label" tabindex="-1">Card preview</h1>
         <div class="preview-intro" id="preview-intro">
           <button type="button" class="browse-cards" id="preview-full-card">Preview Full Card</button>
         </div>
@@ -237,6 +238,7 @@
     function showSelectedCard(index) {
       selected = index;
       const [title, , greeting, wish, artDescription] = cards[index];
+      byId("preview-heading").textContent = title;
       selectedCover.src = artworkPath(index);
       selectedCover.alt = title + " card cover";
       byId("front").textContent = title;
