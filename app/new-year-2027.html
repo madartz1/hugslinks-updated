@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#081d36">
   <meta name="robots" content="noindex">
   <title>The Renewal Collection · HUGSLinks Cards</title>
-  <link rel="stylesheet" href="/app/new-year-2027.css?v=city">
+  <link rel="stylesheet" href="/app/new-year-2027.css?v=quiet">
   <script src="/app/card-text.js" defer></script>
   <script src="/app/vip-checkout-opt-in.js" defer></script>
-  <script type="module" src="/app/new-year-2027.js?v=stack18"></script>
+  <script type="module" src="/app/new-year-2027.js?v=quiet"></script>
 <script src="/app/card-message.js" defer></script>
 </head>
 <body>
@@ -47,11 +47,10 @@
       <p id="page-count" aria-live="polite"></p>
       <button type="button" id="next-page">Read inside</button>
     </nav>
-    <div class="personalize" id="personalization">
-      <label for="message">Try a personal note</label>
-      <textarea id="message" maxlength="240" rows="2" aria-describedby="preview-note"></textarea>
-      <p id="preview-note">Your note appears below the inside greeting.</p>
-    </div>
+    <details id="personalization">
+      <summary>Add a personal note</summary>
+      <textarea id="message" aria-label="Personal note" maxlength="240" rows="2"></textarea>
+    </details>
     <form class="personalize" id="renewal-checkout" hidden>
       <label for="renewal-sender">From</label>
       <input name="sender" id="renewal-sender" maxlength="80" autocomplete="name">

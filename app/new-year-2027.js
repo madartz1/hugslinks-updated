@@ -47,11 +47,12 @@ function coverFor(card, lazy = false) {
 
 function showPage(index) {
   finishMessage();
+  pages.querySelector('video')?.pause();
   page = index;
   const sheet = document.createElement('div');
   sheet.className = page === 2 ? 'sheet card-back' : 'sheet monogram';
   if (page === 0) {
-    sheet.append(coverFor(selected));
+    sheet.append(imageFor(selected));
   } else if (page === 1) {
     sheet.classList.add('inside');
     const greeting = document.createElement('p');
@@ -60,13 +61,10 @@ function showPage(index) {
     const personal = document.createElement('p');
     personal.id = 'preview-personal';
     personal.textContent = note.value;
-    const video = document.createElement('video');
-    video.src = '/assets/seasonal/new-year-2027/' + selected.id + '.mp4';
-    video.poster = imageFor(selected).src;
-    video.muted = video.playsInline = video.controls = true;
-    video.setAttribute('aria-label', selected.title + ' · eight-second animation');
-    video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    sheet.append(video, greeting, personal);
+    const artwork = document.createElement('div');
+    artwork.className = 'inside-artwork';
+    artwork.append(imageFor(selected));
+    sheet.append(artwork, greeting, personal);
   } else {
     const back = document.createElement('img');
     back.src = '/assets/hugs-card-back.webp';
@@ -74,16 +72,37 @@ function showPage(index) {
     sheet.append(back);
   }
   pages.replaceChildren(sheet);
-  if (page === 1) finishMessage = typeCardMessage(sheet.querySelector('.inside-greeting'), get('preview-personal'));
+  if (page === 1) {
+    playInsideArtwork(sheet.querySelector('.inside-artwork'), selected.id);
+    finishMessage = typeCardMessage(sheet.querySelector('.inside-greeting'), get('preview-personal'));
+  }
   count.textContent = pageNames[page] + ' · ' + (page + 1) + ' of 3';
   previous.disabled = page === 0;
-  next.textContent = ['Read inside', 'See back cover', 'Read again'][page];
+  previous.textContent = ['Back', 'Cover', 'Inside'][page];
+  next.textContent = ['Read inside', 'Back cover', 'Read again'][page];
+}
+
+function playInsideArtwork(artwork, id) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const video = document.createElement('video');
+  video.defaultMuted = video.muted = true;
+  video.playsInline = true;
+  video.disablePictureInPicture = true;
+  video.disableRemotePlayback = true;
+  video.setAttribute('aria-hidden', 'true');
+  video.addEventListener('playing', () => video.classList.add('playing'), { once: true });
+  video.addEventListener('error', () => video.remove());
+  video.src = '/assets/seasonal/new-year-2027/' + id + '.mp4';
+  artwork.append(video);
+  video.play().catch(() => video.remove());
 }
 
 function previewCard(card) {
   selected = card;
   title.textContent = card.title;
   note.value = notes.get(card.id) || '';
+  get('personalization').open = false;
   checkout.hidden = recipientView || !checkoutReady;
   showPage(0);
   if (!preview.open) preview.showModal();
@@ -102,7 +121,11 @@ for (const [index, card] of cards.entries()) {
 }
 
 get('close-preview').addEventListener('click', () => preview.close());
-preview.addEventListener('close', () => finishMessage());
+preview.addEventListener('close', () => {
+  if (preview.open) return;
+  finishMessage();
+  pages.querySelector('video')?.pause();
+});
 previous.addEventListener('click', () => showPage(page - 1));
 next.addEventListener('click', () => showPage((page + 1) % pageNames.length));
 note.addEventListener('input', () => {
