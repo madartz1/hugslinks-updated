@@ -120,4 +120,9 @@ function mountAnniversaryStory(container, card) {
     open.focus();
   };
   back.onclick = () => show(current - 1, true);
+  const cover = pages[0];
+  cover.setAttribute("role", "button"); cover.tabIndex = 0; cover.style.cursor = "pointer";
+  cover.setAttribute("aria-label", "Open the anniversary card");
+  cover.addEventListener("click", () => { if (current === 0 && !story.hidden) next.click(); });
+  cover.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (current === 0 && !story.hidden) next.click(); } });
 }

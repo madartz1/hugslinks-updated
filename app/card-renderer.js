@@ -12,11 +12,11 @@ function envelopeFlow(onOpen,onClose,chimeEnabled=()=>true,onReveal=()=>{},onRes
  reset();return {reset,open:()=>gate.onclick()};
 }
 function setupCardNavigation(onPlay,onStop,onChime,onInside=()=>{}){
- const get=id=>document.getElementById(id),book=get('book');let page=0;
- function update(){get('previousPage').disabled=page===0;get('nextPage').disabled=page===3;const es=document.documentElement.lang==='es';get('pagePosition').textContent=(es?['Sobre','Portada','Interior','Contraportada']:['Envelope','Front cover','Inside pages','Back cover'])[page];}
+ const get=id=>document.getElementById(id),book=get('book'),front=get('open');let page=0;
+ function update(){front.tabIndex=page===1?0:-1;get('previousPage').disabled=page===0;get('nextPage').disabled=page===3;const es=document.documentElement.lang==='es';get('pagePosition').textContent=(es?['Sobre','Portada','Interior','Contraportada']:['Envelope','Front cover','Inside pages','Back cover'])[page];}
  const envelope=envelopeFlow(onPlay,onStop,onChime,()=>{page=1;update();},()=>{page=0;update();});
  function go(value){if(value===0){envelope.reset();return;}if(page===0){envelope.open();return;}page=Math.max(1,Math.min(3,value));book.classList.toggle('opened',page===2);book.classList.toggle('back-visible',page===3);if(page!==2)get('insideMedia').querySelector('video')?.pause();else onInside();update();}
- get('previousPage').onclick=()=>go(page-1);get('nextPage').onclick=()=>go(page+1);return envelope;
+ front.setAttribute('role','button');front.setAttribute('aria-label',document.documentElement.lang==='es'?'Abrir tarjeta':'Open the card and read inside');front.style.cursor='pointer';front.addEventListener('click',()=>{if(page===1)go(2)});front.addEventListener('keydown',e=>{if(page===1&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(2)}});get('previousPage').onclick=()=>go(page-1);get('nextPage').onclick=()=>go(page+1);return envelope;
 }
 function fillInside(s){
  const get=id=>document.getElementById(id),es=s.language==='es',tt=(en,sp)=>es?sp:en;

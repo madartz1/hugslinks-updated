@@ -5,6 +5,7 @@ let account=read(),page=0,card=null,id=null,fingerprint="";
 const preview=get("preview"),form=get("form"),status=get("status"),video=get("video");
 get("cover").src=winterDesign.cover;video.src=winterDesign.video;video.poster=winterDesign.inside;get("wish").textContent=winterDesign.wish;
 function show(n){page=Math.max(0,Math.min(2,n));get("cover").hidden=page!==0;get("inside").hidden=page!==1;get("back").hidden=page!==2;get("final").hidden=page!==2;get("prev").disabled=page===0;get("next").textContent=page===2?"Replay HUG":"Turn the Page";get("count").textContent=(page+1)+" / 3";if(page===1){video.currentTime=0;video.play().catch(()=>{});}else video.pause();}
+const cover=get("cover");cover.setAttribute("role","button");cover.tabIndex=0;cover.style.cursor="pointer";cover.setAttribute("aria-label","Open the winter card and read inside");cover.addEventListener("click",()=>{if(page===0&&!preview.hidden)show(1)});cover.addEventListener("keydown",e=>{if(page===0&&!preview.hidden&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(1)}});
 get("prev").onclick=()=>show(page-1);get("next").onclick=()=>show(page===2?0:page+1);
 get("open").onclick=()=>{get("envelope").hidden=true;preview.hidden=false;show(0);get("next").focus()};
 function note(){const data=card||{recipient:get("recipient").value,message:get("message").value,sender:get("sender").value};get("personal").textContent=[data.recipient?"To "+data.recipient:"",data.message].filter(Boolean).join("\n");get("signature").textContent=data.sender?"With love, "+data.sender:"";}

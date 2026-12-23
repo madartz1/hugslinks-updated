@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071a35"><title>HUGSLinks · Cinematic opening preview</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--navy:#071a35;--blue:#8ce1ff;--gold:#f1cc80;--ink:#f4f7fb}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#173f68 0,#0b2344 35%,#06142a 85%);color:var(--ink);font:16px/1.45 system-ui,sans-serif;min-height:100svh}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:4px}button:disabled{cursor:default}button:not(:disabled):active{transform:scale(.98)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:540px;margin:auto;padding:13px 17px;border-bottom:1px solid #9edaff20}
+.brand{font-weight:800;letter-spacing:.025em;color:#eff7ff}.brand b{color:#79d8ff}.preview{font-size:10px;text-transform:uppercase;color:#a9c8dc;letter-spacing:.10em}
+main{width:min(100%,540px);margin:0 auto;padding:22px 15px max(24px,env(safe-area-inset-bottom));text-align:center}
+.intro{margin:4px auto 15px}.intro h1{color:#ffe2a7;font:600 clamp(25px,6vw,34px)/1.15 Georgia,serif;margin:5px 0}.intro p{color:#c8e4fa;margin:0;font-size:14px}
+.envelope{position:relative;background:#091c36;border:1px solid #487cae;border-radius:17px;overflow:hidden;padding:0;width:100%;display:block;isolation:isolate;cursor:pointer;touch-action:none}
+.envelope:disabled{opacity:1;transform:none}
+.art-scene{display:block;position:relative;aspect-ratio:1.9;overflow:hidden;isolation:isolate;}
+.art-scene .original{position:absolute;width:100%;height:auto;max-width:none;inset:0 auto auto 0;pointer-events:none;user-select:none;display:block}
+.closed-art{transform:translateY(-19%);z-index:1;transform-origin:50% 65%;opacity:1}
+.open-art,.pocket-art{transform:translateY(-24%);z-index:2;opacity:0}
+.pocket-art{clip-path:polygon(18.9% 37%,50% 51%,81.5% 37%,83% 79%,17% 79%);z-index:5}
+.seal-glow{position:absolute;left:50%;top:69%;width:15%;aspect-ratio:1;z-index:6;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;box-shadow:0 0 24px 10px #75d8ff,0 0 10px 2px #ffd788;pointer-events:none}
+.letter{position:absolute;left:50%;top:26%;width:30%;aspect-ratio:3/4;border:2px solid #efd8a1;background:#142a43;box-shadow:0 9px 20px #0009;border-radius:4px;overflow:hidden;transform:translate(-50%,55%) scale(.88);opacity:0;z-index:4;pointer-events:none}
+.letter img{display:block;width:100%;height:100%;object-fit:contain}
+.art-scene.opening .closed-art{animation:closeFade .62s .09s cubic-bezier(.2,.6,.2,1) both}
+.art-scene.opening .open-art,.art-scene.opening .pocket-art{animation:openFade .66s .05s cubic-bezier(.2,.62,.25,1) both}
+.art-scene.opening .seal-glow{animation:sealLight .6s ease both}
+.art-scene.opening .letter{animation:liftLetter .92s .46s cubic-bezier(.2,.75,.22,1) both}
+@keyframes closeFade{0%{opacity:1;transform:translateY(-19%) scale(1)}100%{opacity:0;transform:translateY(-19%) scale(1.035)}}
+@keyframes openFade{0%{opacity:0;transform:translateY(-24%) scale(.92)}100%{opacity:1;transform:translateY(-24%) scale(1)}}
+@keyframes sealLight{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}30%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes liftLetter{0%{opacity:0;transform:translate(-50%,55%) scale(.88)}18%{opacity:1}70%,100%{opacity:1;transform:translate(-50%,-40%) scale(1.05)}}
+.open-caption{display:block;padding:13px 10px;background:#0b2748;color:#d4efff;font-size:14px;font-weight:700;letter-spacing:.02em}
+.open-caption span{color:var(--gold);margin-right:4px}
+.help{color:#b3ccdf;font-size:13px;margin:14px 0 7px}.quiet{font-size:12px;color:#a2bdd0}
+.sound{border:1px solid #6187a6;background:#102d4d;border-radius:999px;padding:9px 16px;min-height:44px;margin-top:10px;font-size:13px}
+.reader{animation:readerArrival .35s cubic-bezier(.2,.7,.2,1) both;outline:none}
+@keyframes readerArrival{from{opacity:.4;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.book{position:relative;perspective:1200px;touch-action:pan-y;max-width:440px;margin:0 auto;overflow:hidden;background:#091b39;border:1px solid #6b92b9;border-radius:14px;box-shadow:0 10px 30px #0004}
+.page{margin:0;position:relative;padding:0;transform-origin:center;user-select:none}
+.page img,.page video{display:block;width:100%;height:auto;object-fit:contain;max-height:67svh;margin:auto}
+.page-art{display:block;padding:0;border:0;background:transparent;width:100%;touch-action:pan-y}
+.page-art:active{transform:none!important}.page-art:focus-visible{outline-offset:-4px}
+.page.inside{padding:12px 10px 15px}
+.page.inside video,.page.inside img{border-radius:9px;width:100%;background:#08172d}
+.page .wish{font:500 clamp(16px,4.2vw,20px)/1.46 Georgia,serif;color:#fae8ba;padding:8px 8px 0;margin:8px 0 0}
+.page .note{white-space:pre-wrap;font-size:14px;color:#d7e8f6;margin:12px 8px 3px}
+.page.in-right{animation:turnRight .34s cubic-bezier(.2,.7,.25,1) both}
+.page.in-left{animation:turnLeft .34s cubic-bezier(.2,.7,.25,1) both}
+@keyframes turnRight{0%{opacity:.65;transform:translateX(10%) rotateY(-10deg)}100%{opacity:1;transform:none}}
+@keyframes turnLeft{0%{opacity:.65;transform:translateX(-10%) rotateY(10deg)}100%{opacity:1;transform:none}}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:440px;margin:14px auto 0}
+.nav{border:1px solid #77b5df;background:#163e65;border-radius:999px;padding:10px 13px;min-height:44px;font-size:14px;font-weight:650}
+.next{background:#8ce1ff;color:#071a35;border-color:#8ce1ff}
+.count{font-size:12px;color:#b7d7ec;font-weight:700;min-width:48px}
+.media-actions{display:flex;justify-content:center;gap:10px;margin-top:11px}
+.media-actions button{border:1px solid #6f9cc1;border-radius:999px;background:transparent;padding:8px 16px;min-height:44px;font-size:13px}
+.screen-reader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:420px){main{padding-top:16px}.controls{margin-top:10px}.page img,.page video{max-height:63svh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body><header><span class="brand">♡ HUGS<b>Links</b> Cards</span><span class="preview">Design preview only</span></header>
+<main>
+<section id="arrival" aria-labelledby="arrivalTitle">
+<div class="intro"><h1 id="arrivalTitle">A HUG for you, Alex.</h1><p>From someone who cares.</p></div>
+<button class="envelope" type="button" id="envelope" aria-label="Open your HUG">
+<span class="art-scene" id="scene" aria-hidden="true">
+<img class="original closed-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+<img class="original open-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="">
+<span class="letter"><img src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-01.webp" alt=""></span>
+<img class="original pocket-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="">
+<span class="seal-glow"></span></span>
+<span class="open-caption"><span>♡</span> Tap the heart to open</span></button>
+<p class="help">Tap or swipe up to open your HUG.</p>
+<button class="sound" type="button" id="sound" aria-pressed="true">Sound on</button>
+<p class="quiet">Example recipient name · no payment or delivery</p>
+</section>
+<section class="reader" id="reader" aria-label="Your HUGS Card" tabindex="-1" hidden>
+<div class="book" id="book" aria-label="Swipe left or right to turn card pages">
+<article class="page" data-page="0"><h1 class="screen-reader" tabindex="-1">Christmas card cover</h1><button class="page-art" id="openCard" aria-label="Open the card to read the inside"><img id="cover" src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-01.webp" alt="Deck the Halls. Not Your Relatives."></button></article>
+<article class="page inside" data-page="1" hidden><h2 class="screen-reader" tabindex="-1">Inside your HUG</h2><video id="film" playsinline preload="metadata" poster="https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-01.webp" src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/penguin-happy-holidays.mp4" aria-label="Penguins sharing a holiday greeting"></video><img id="still" hidden src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-01.webp" alt="Penguins sharing cookies and cocoa"><p class="wish">Happy Holidays! Sending you a warm hug this holiday season.</p><p class="note">To Alex, here’s to laughter, good food, and room for love.</p></article>
+<article class="page" data-page="2" hidden><h2 class="screen-reader" tabindex="-1">HUGSLinks card back</h2><button class="page-art" id="replayCard" aria-label="Replay the envelope reveal"><img src="/assets/hugs-card-back.webp" alt="HUGS Cards. Give a HUG. Get a HUG."></button></article>
+</div>
+<div class="media-actions" id="media" hidden><button id="play" type="button">Play animation</button><button id="videoSound" type="button" aria-pressed="false">Sound off</button></div>
+<nav class="controls" aria-label="Card pages"><button class="nav" id="prev" type="button">Envelope</button><span class="count" id="count" role="status" aria-live="polite">1 / 3</span><button class="nav next" id="next" type="button">Open card →</button></nav>
+<p class="help" id="instruction">Tap the card or swipe left to open it.</p>
+</section></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), motion=matchMedia("(prefers-reduced-motion: reduce)"), scene=$("scene"),envelope=$("envelope"),book=$("book"),film=$("film");
+const pages=[...document.querySelectorAll(".page")];let page=0,opening=false,timer=null,soundOn=true,swipeAt=0,playAttempt=0;let audio=null;
+function chime(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();audio.resume().catch(()=>{});const now=audio.currentTime;[523.25,783.99,1046.5].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=now+i*.075;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035/(i+1),t+.028);g.gain.exponentialRampToValueAtTime(.0001,t+.46);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.48)});const active=audio;setTimeout(()=>active.close().catch(()=>{}),770)}catch{}}
+$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"Sound on":"Sound off";$("sound").setAttribute("aria-pressed",soundOn)};
+function reveal(){opening=false;$("arrival").hidden=true;$("reader").hidden=false;show(0,0);$("openCard").focus({preventScroll:true})}
+function open(){if(opening||$("arrival").hidden)return;opening=true;envelope.disabled=true;chime();if(motion.matches){reveal();return}scene.classList.add("opening");timer=setTimeout(reveal,1400)}
+function reset(){clearTimeout(timer);playAttempt++;film.pause();film.muted=true;$("reader").hidden=true;$("arrival").hidden=false;scene.classList.remove("opening");envelope.disabled=false;opening=false;envelope.focus({preventScroll:true})}
+function labelFilm(){if(film.error){$("play").hidden=true;$("videoSound").hidden=true;return}$("play").textContent=film.ended?"Replay animation":film.paused?"Play animation":"Pause animation";$("videoSound").textContent=film.muted?"Sound off":"Sound on";$("videoSound").setAttribute("aria-pressed",String(!film.muted))}
+function playFilm(restart){if(film.error||page!==1)return;if(restart&&film.readyState)film.currentTime=0;let current=++playAttempt;film.play().catch(()=>{if(current===playAttempt)labelFilm()});labelFilm()}
+film.controls=false;film.muted=true;film.disablePictureInPicture=true;film.disableRemotePlayback=true;
+for(const e of ["play","pause","ended","volumechange"])film.addEventListener(e,labelFilm);
+film.addEventListener("error",()=>{film.hidden=true;$("still").hidden=false;labelFilm()});
+$("play").onclick=()=>{if(!film.paused&&!film.ended)film.pause();else playFilm(film.ended)};
+$("videoSound").onclick=()=>{film.muted=!film.muted;labelFilm();if(!film.paused)return;playFilm(false)};
+function show(n,dir){page=n;playAttempt++;film.pause();pages.forEach((el,i)=>{el.hidden=i!==page;el.classList.remove("in-left","in-right")});if(dir&&!motion.matches){void pages[n].offsetWidth;pages[n].classList.add(dir>0?"in-right":"in-left")}$("count").textContent=(page+1)+" / 3";$("prev").textContent=page===0?"Envelope":"← Back";$("next").textContent=["Open card →","Card back →","Replay HUG"][page];$("instruction").textContent=["Tap the card or swipe left to open it.","Swipe left to see the back or right to return.","Tap the back cover to replay your HUG."][page];$("media").hidden=page!==1;if(page===1){film.muted=true;labelFilm();if(!motion.matches)playFilm(true)}}
+function next(){if(page===2)reset();else show(page+1,1)}
+function prev(){if(page===0)reset();else show(page-1,-1)}
+envelope.onclick=open;$("next").onclick=next;$("prev").onclick=prev;
+$("openCard").onclick=()=>{if(Date.now()-swipeAt>400)next()};
+$("replayCard").onclick=()=>{if(Date.now()-swipeAt>400)reset()};
+function gestures(target,kind){let start=null;target.addEventListener("pointerdown",e=>{if(e.isPrimary&&e.button===0)start={x:e.clientX,y:e.clientY,id:e.pointerId}});target.addEventListener("pointercancel",()=>start=null);target.addEventListener("pointerup",e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(kind==="envelope"){if(dy< -48&&-dy>Math.abs(dx)*1.3){swipeAt=Date.now();open()}}else if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){swipeAt=Date.now();if(dx<0)next();else prev()}})}
+gestures(envelope,"envelope");gestures(book,"book");$("reader").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();next()}else if(e.key==="ArrowLeft"){e.preventDefault();prev()}});
+</script></body></html>
