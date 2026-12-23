@@ -133,7 +133,7 @@
 document.addEventListener("click",function(e){const el=e.target.closest(".signature-hug-premium,.signature-hug-action");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const heart=document.createElement("span");heart.className="signature-heart";heart.setAttribute("aria-hidden","true");heart.textContent=i%2?"♡":"♥";heart.style.left=(r.left+r.width*(.22+i*.09))+"px";heart.style.top=(r.top+r.height*.5)+"px";heart.style.setProperty("--size",(16+i%3*3)+"px");heart.style.setProperty("--dx",((i-3)*19)+"px");document.body.append(heart);setTimeout(()=>heart.remove(),1150)}},true);
 </script><script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-</head>
+<link rel="stylesheet" href="/app/signature-envelope.css?v=1"><script defer src="/app/signature-envelope.js?v=1"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#birthdays">Back to Birthdays</a></header>
   <main>
@@ -376,6 +376,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
       selectedCover.hidden = !byId("back-to-personalize").hidden || recipientView;
       byId("envelope-sealed").hidden = false;
       byId("envelope-open").hidden = true;
+      window.hugsEnvelope?.reset(byId("envelope"));
       openEnvelope.disabled = openEnvelope.hidden = false;
       byId("preview-instructions").hidden = recipientView;
       page = 0;
@@ -387,6 +388,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
       selectedCover.hidden = true;
       story.hidden = byId("page-controls").hidden = false;
       showPage(0);
+      window.hugsEnvelope?.arrival(story);
     }
 
     function setPreviewMode(active) {
@@ -409,6 +411,12 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
     });
     openEnvelope.addEventListener("click", () => {
       if (!byId("preview-intro").hidden) setPreviewMode(true);
+      if (openEnvelope.disabled) return;
+      if (window.hugsEnvelope) {
+        openEnvelope.disabled = true;
+        openingTimer = window.hugsEnvelope.open(byId("envelope"), byId("preview-cover"), revealStory);
+        return;
+      }
       const unfolded = byId("envelope-open");
       if (reducedMotion.matches || !unfolded.complete || !unfolded.naturalWidth) {
         revealStory();

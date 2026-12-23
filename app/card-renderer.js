@@ -8,7 +8,7 @@ function envelopeFlow(onOpen,onClose,chimeEnabled=()=>true,onReveal=()=>{},onRes
  const get=id=>document.getElementById(id),book=get('book'),gate=get('envelopeGate');let timer=null,stopChime=()=>{};
  const nav=['previousPage','nextPage'];
  function reset(){clearTimeout(timer);stopChime();book.classList.remove('opened','back-visible');book.classList.add('sealed');gate.hidden=false;gate.disabled=false;gate.classList.remove('opening');get('open').setAttribute('aria-expanded','false');nav.forEach(id=>get(id).disabled=true);get('musicToggle').disabled=true;get('insideMedia').querySelector('video')?.pause();onClose();onReset();}
- gate.onclick=()=>{if(gate.disabled)return;gate.disabled=true;gate.classList.add('opening');if(chimeEnabled())stopChime=playOpeningChime();onOpen();const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;timer=setTimeout(()=>{gate.hidden=true;book.classList.remove('sealed');nav.forEach(id=>get(id).disabled=false);get('musicToggle').disabled=false;onReveal();get('nextPage').focus();},reduced?0:2300);};
+ gate.onclick=()=>{if(gate.disabled)return;gate.disabled=true;gate.classList.add('opening');if(chimeEnabled())stopChime=playOpeningChime();onOpen();const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;timer=setTimeout(()=>{gate.hidden=true;book.classList.remove('sealed');nav.forEach(id=>get(id).disabled=false);get('musicToggle').disabled=false;onReveal();get('nextPage').focus();},reduced?0:1700);};
  reset();return {reset,open:()=>gate.onclick()};
 }
 function setupCardNavigation(onPlay,onStop,onChime,onInside=()=>{}){

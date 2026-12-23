@@ -1,0 +1,31 @@
+/* HUGSLinks signature stationery — progressive enhancement of the original envelope. */
+.envelope-art.hugs-envelope-ready{aspect-ratio:1.45;background:radial-gradient(ellipse at 50% 65%,#17486d 0,#0a2547 45%,#06162f 100%);isolation:isolate;overflow:hidden;position:relative;border:1px solid #597ba0;border-radius:16px}
+.envelope-art.hugs-envelope-ready>img{display:none!important}
+.hugs-envelope-stage{position:absolute;inset:0;display:block;overflow:hidden;--env-dark:#0c294d;--env-light:#235a86;--env-trim:#d9b873;--env-blue:#72d6ff;pointer-events:none}
+.envelope-art[data-color="mist"] .hugs-envelope-stage{--env-dark:#4b6378;--env-light:#839eaf;--env-trim:#e2ddc6}
+.envelope-art[data-color="electric"] .hugs-envelope-stage{--env-dark:#08386f;--env-light:#247fca;--env-trim:#bde8ff}
+.hugs-envelope-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#86dcff28,transparent 56%);opacity:.7}
+.hugs-envelope-body{position:absolute;left:12%;width:76%;top:45%;height:44%;perspective:850px;transform-style:preserve-3d;filter:drop-shadow(0 9px 12px #0006)}
+.hugs-envelope-pocket,.hugs-envelope-front,.hugs-envelope-flap,.hugs-envelope-letter,.hugs-envelope-seal{position:absolute;box-sizing:border-box}
+.hugs-envelope-pocket{inset:0;background:linear-gradient(132deg,var(--env-light),var(--env-dark) 65%);border:1px solid var(--env-trim);border-radius:4px 4px 9px 9px;z-index:1}
+.hugs-envelope-letter{top:5%;left:36.5%;width:27%;height:88%;z-index:2;display:grid;place-items:center;overflow:hidden;border:1px solid #e5cc94;border-radius:4px;background:linear-gradient(120deg,#fffaf0,#e8d5a4);box-shadow:0 1px 7px #0005;transform-origin:center}
+.hugs-envelope-letter img{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain;border-radius:0!important;filter:none!important;display:block}
+.hugs-envelope-letter svg{width:52%;max-height:70%;color:#0b4f82}
+.hugs-envelope-front{inset:0;z-index:4;overflow:hidden;border-radius:4px 4px 9px 9px}
+.hugs-envelope-front svg,.hugs-envelope-flap svg{width:100%;height:100%;display:block;overflow:visible}
+.hugs-envelope-flap{top:0;left:0;right:0;height:68%;z-index:5;transform-origin:50% 0;backface-visibility:visible;will-change:transform}
+.hugs-envelope-seal{left:42%;top:43%;width:16%;aspect-ratio:1;z-index:6;border:2px solid var(--env-trim);border-radius:50%;background:radial-gradient(circle at 35% 25%,#286b94,#071a35 80%);box-shadow:0 3px 6px #0008,0 0 12px #72d6ff36;display:grid;place-items:center;color:#8bdfff;will-change:transform,opacity}
+.hugs-envelope-seal svg{width:70%;height:70%;filter:drop-shadow(0 0 4px #68caff66)}
+.hugs-envelope-art.hugs-opening .hugs-envelope-stage:before{animation:hugsEnvelopeGlow 1.48s ease both}
+.hugs-opening .hugs-envelope-seal{animation:hugsEnvelopeSeal .35s cubic-bezier(.2,.7,.25,1) both}
+.hugs-opening .hugs-envelope-flap{animation:hugsEnvelopeFlap .62s .17s cubic-bezier(.25,.6,.2,1) both}
+.hugs-opening .hugs-envelope-letter{animation:hugsEnvelopeLetter .85s .56s cubic-bezier(.2,.65,.18,1) both}
+.hugs-opening .hugs-envelope-body{animation:hugsEnvelopeBody .55s .90s ease both}
+@keyframes hugsEnvelopeSeal{0%{opacity:1;transform:scale(1)}25%{transform:scale(1.08)}100%{opacity:0;transform:translateY(11%) scale(.7)}}
+@keyframes hugsEnvelopeFlap{0%{transform:rotateX(0deg);z-index:5}49%{z-index:5}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+@keyframes hugsEnvelopeLetter{0%{transform:translateY(0) scale(1)}73%{transform:translateY(-105%) scale(1.07)}100%{transform:translateY(-108%) scale(1.07)}}
+@keyframes hugsEnvelopeBody{0%{transform:translateY(0)}100%{transform:translateY(4%)}}
+@keyframes hugsEnvelopeGlow{0%,100%{opacity:.7}48%{opacity:1;transform:scale(1.13)}}
+.hugs-envelope-cover-arrival{animation:hugsCoverArrival .34s cubic-bezier(.19,.7,.25,1) both}
+@keyframes hugsCoverArrival{from{opacity:.38;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hugs-envelope-stage *,.hugs-envelope-stage:before,.hugs-envelope-cover-arrival{animation:none!important;transition:none!important}}

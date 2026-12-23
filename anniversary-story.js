@@ -58,6 +58,8 @@ function mountAnniversaryStory(container, card) {
   const open = container.querySelector(".gift-open");
   const sealed = container.querySelector(".envelope-sealed");
   const unfolded = container.querySelector(".envelope-open");
+  const envelopeArt = container.querySelector(".envelope-art");
+  window.hugsEnvelope?.mount(envelopeArt);
   const story = container.querySelector(".story-card");
   const navigation = container.querySelector(".story-controls");
   const pages = [...container.querySelectorAll(".story-page")];
@@ -91,9 +93,16 @@ function mountAnniversaryStory(container, card) {
     story.hidden = false;
     navigation.hidden = false;
     show(0, true);
+    window.hugsEnvelope?.arrival(story);
   }
 
   open.onclick = () => {
+    if (open.disabled) return;
+    if (window.hugsEnvelope) {
+      open.disabled = true;
+      window.hugsEnvelope.open(envelopeArt, null, () => { if (container.contains(arrival)) reveal(); });
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         !unfolded.complete || !unfolded.naturalWidth) {
       reveal();
@@ -115,6 +124,7 @@ function mountAnniversaryStory(container, card) {
     story.hidden = navigation.hidden = true;
     sealed.hidden = false;
     unfolded.hidden = true;
+    window.hugsEnvelope?.reset(envelopeArt);
     open.disabled = false;
     arrival.hidden = false;
     open.focus();
