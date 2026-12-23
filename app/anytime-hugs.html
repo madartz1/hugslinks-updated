@@ -95,7 +95,7 @@
 <link rel="stylesheet" href="/app/approved-card-layout.css?v=2">
 <script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-</head>
+<link rel="stylesheet" href="/app/signature-envelope.css?v=1"><script defer src="/app/signature-envelope.js?v=1"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasion-thinking-of-you">Back to Thinking of You</a></header>
   <main>
@@ -289,6 +289,7 @@
       selectedCover.hidden = !byId("back-to-personalize").hidden || recipientView;
       byId("envelope-sealed").hidden = false;
       byId("envelope-open").hidden = true;
+      window.hugsEnvelope?.reset(byId("envelope"));
       openEnvelope.disabled = openEnvelope.hidden = false;
       byId("preview-instructions").hidden = byId("back-to-cards").hidden;
       page = 0;
@@ -300,6 +301,7 @@
       selectedCover.hidden = true;
       story.hidden = byId("page-controls").hidden = false;
       showPage(0);
+      window.hugsEnvelope?.arrival(story);
     }
 
     function setPreviewMode(active) {
@@ -322,6 +324,12 @@
     });
     openEnvelope.addEventListener("click", () => {
       if (!byId("preview-intro").hidden) setPreviewMode(true);
+      if (openEnvelope.disabled) return;
+      if (window.hugsEnvelope) {
+        openEnvelope.disabled = true;
+        openingTimer = window.hugsEnvelope.open(byId("envelope"), byId("preview-cover"), revealStory);
+        return;
+      }
       const unfolded = byId("envelope-open");
       if (reducedMotion.matches || !unfolded.complete || !unfolded.naturalWidth) {
         revealStory();
