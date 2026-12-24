@@ -109,14 +109,14 @@
 #page-controls,#final-mission{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
 </style>
 <script src="/app/vip-checkout-opt-in.js"></script>  <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-</head>
+<link rel="stylesheet" href="/app/card-open-gestures.css?v=2"><script defer src="/app/card-open-gestures.js?v=2"></script></head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
   <main>
     <div id="gallery">
       <p class="muted">Thanksgiving 2026 · Collection preview</p>
       <h1>Cards for every kind of connection</h1>
-      <p>Tap a card cover to choose it. Then tap Preview Full Card to see all three pages.</p>
+      <p>Tap a card to open it. Tap the cover or swipe left to turn the pages.</p>
       <a class="browse-cards" href="#cards">Browse cards</a>
       <p><a href="https://hugslinks.com/app/thanksgiving-truth.html">Browse Thanksgiving Truth &amp; Healing cards</a></p>
       <p><a href="https://hugslinks-card-app.netlify.app/how-your-card-helps.html">Explore the HUGSLinks mission</a></p>
@@ -151,11 +151,11 @@
         </form>
         </div>
         <section class="preview" id="recipient-preview" aria-label="Recipient preview">
-          <button type="button" class="back" id="back-to-personalize" hidden>Back to Personalize</button>
+          <button type="button" class="back" id="back-to-personalize" hidden>Personalize this card</button>
           <p id="preview-instructions" class="notice">Open the envelope, then use the buttons below the card to read all three pages.</p>
           <button id="open-envelope" class="gift-open" type="button">
             <span id="envelope" class="envelope-art" data-color="navy">
-              <img class="envelope-sealed" id="envelope-sealed" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+              <img class="envelope-sealed" id="envelope-sealed" src="/assets/envelope-fully-sealed.webp" alt="">
               <img class="envelope-open" id="envelope-open" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="" hidden>
             </span>
             <span class="gift-open-label">Open Your HUG</span>
@@ -348,7 +348,7 @@
       openEnvelope.disabled = true;
       byId("envelope-sealed").hidden = true;
       unfolded.hidden = false;
-      openingTimer = setTimeout(revealStory, 380);
+      openingTimer = setTimeout(revealStory, 1400);
     });
     nextPage.addEventListener("click", () => {
       if (page < pages.length - 1) {
