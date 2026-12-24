@@ -109,7 +109,8 @@
 #page-controls,#final-mission{width:min(100%,360px);margin-inline:auto;box-sizing:border-box}
 </style>
 <script src="/app/vip-checkout-opt-in.js"></script>  <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-<link rel="stylesheet" href="/app/card-open-gestures.css?v=2"><script defer src="/app/card-open-gestures.js?v=2"></script></head>
+<link rel="stylesheet" href="/app/card-open-gestures.css?v=2"><script defer src="/app/card-open-gestures.js?v=2"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+</head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
   <main>
@@ -166,21 +167,17 @@
               <h3 class="card-cover-heading" id="front" tabindex="-1"></h3>
               <img id="preview-cover" alt="" width="720" height="960">
             </article>
-            <article class="story-page story-wish" hidden>
+            <article class="story-page story-wish hugs-with-note" hidden>
               <h3 id="wish-heading" tabindex="-1">The inside of your card</h3>
               <img id="wish-art" alt="" width="720" height="480" hidden>
               <span class="story-rule" aria-hidden="true"></span>
               <p id="wish"></p>
-            </article>
-            <article class="story-page story-message hug-finale" hidden>
-              <div class="message-hearts" aria-hidden="true"><span>♥</span><span>♡</span><span>♡</span><span>♥</span><span>♡</span></div>
-              <span class="message-brand"><img src="https://hugslinks.com/assets/HUGS_Header_Logo_Transparent.png" alt="HUGSLinks house and heart" width="44" height="44"></span>
-              <h3 id="message-heading" tabindex="-1">A note for you</h3>
-              <p id="message-recipient" hidden></p>
+            <div class="hugs-signature-note"><p id="message-recipient" hidden></p>
               <span class="story-rule" aria-hidden="true"></span>
               <p id="inside"></p>
-              <p id="signature" hidden></p>
-            </article>
+              <p id="signature" hidden></p></div>
+</article>
+            <article class="story-page story-message hugs-signature-back" hidden><h3 id="message-heading" class="hugs-signature-heading" tabindex="-1">Card back</h3><img class="hugs-signature-art" src="/assets/hugs-signature-back.webp" width="900" height="1200" alt="HUGSCARDS. Give a Hug. Get a Hug. HUGSLinks.com."><div class="hugs-farewell" aria-hidden="true"><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♡</span><span>♥</span></div></article>
           </div>
           <nav id="page-controls" class="page-controls" aria-label="Thanksgiving card pages" hidden>
             <button id="previous-page" type="button" hidden>Back</button>
@@ -277,6 +274,7 @@
 
     function updatePreview() {
       byId("inside").textContent = byId("message").value;
+      const closingNote=byId("inside"); const shownWish=byId("wish").textContent.trim();const penguinNoteShown=byId("penguin-personal-note")?.textContent.trim();closingNote.hidden=!closingNote.textContent.trim()||closingNote.textContent.trim()===shownWish||closingNote.textContent.trim()===penguinNoteShown;
       const sender = byId("sender").value.trim();
       const signature = byId("signature");
       signature.textContent = sender ? "With care, " + sender : "";

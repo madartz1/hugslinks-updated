@@ -150,3 +150,24 @@ input, textarea { display: block; width: 100%; margin-top: 6px; border: 1px soli
 .story-controls{width:min(100%,360px);margin-inline:auto}
 
 .gift-arrival.cinematic-opening .envelope-sealed{display:block!important;animation:hugs-anniversary-seal .7s both}.gift-arrival.cinematic-opening .envelope-open{animation:hugs-anniversary-open .85s .08s both}@keyframes hugs-anniversary-seal{from{opacity:1}to{opacity:0}}@keyframes hugs-anniversary-open{from{opacity:0;scale:.96}to{opacity:1;scale:1}}.story-media-actions{display:flex;justify-content:center;gap:8px;margin:8px auto;flex-wrap:wrap}.story-media-actions[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.gift-arrival.cinematic-opening img{animation:none!important}}
+
+/* One approved 3:4 full-size back; the farewell drifts away without hiding the card. */
+#story .story-page.hugs-signature-back:not([hidden]),.story-card .story-page.hugs-signature-back:not([hidden]),.hugs-signature-back:not([hidden]){position:relative;isolation:isolate;display:block!important;box-sizing:border-box;width:100%;max-width:390px;height:auto!important;min-height:0!important;aspect-ratio:3/4!important;margin:0 auto;padding:0!important;border:0!important;border-radius:12px!important;background:#071a37!important;box-shadow:none!important;overflow:hidden!important;animation:hugs-back-float 2.2s cubic-bezier(.22,.63,.28,1) both!important}
+#story .hugs-signature-back::before,#story .hugs-signature-back::after,.story-card .hugs-signature-back::before,.story-card .hugs-signature-back::after{display:none!important}
+.hugs-signature-back .hugs-signature-art{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit}
+.hugs-signature-heading{position:absolute!important;clip-path:inset(50%);width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;white-space:nowrap!important;top:0!important;left:0!important}
+.hugs-signature-note{width:100%;flex:0 0 auto;overflow-wrap:anywhere;white-space:pre-wrap;text-align:center}
+.hugs-signature-note p{max-width:100%;white-space:pre-wrap;margin:7px 0}
+#story .story-wish.hugs-with-note:not([hidden]),.story-card .story-inside.hugs-with-note:not([hidden]){align-content:start!important;justify-content:flex-start!important;overflow:auto!important;overscroll-behavior:contain}
+.hugs-farewell{position:absolute!important;inset:0;z-index:6;pointer-events:none;overflow:hidden;color:#9ce4ff}
+.hugs-farewell span{position:absolute;left:49%;top:42%;font:600 var(--size) system-ui,sans-serif;color:var(--color);text-shadow:0 0 9px var(--color);opacity:0}
+.hugs-signature-back:not([hidden]) .hugs-farewell span,.book.back-visible .back-page .hugs-farewell span{animation:hugs-heart-away 2.5s var(--delay) cubic-bezier(.18,.48,.4,1) both}
+.hugs-farewell span:nth-child(1){--x:-90px;--y:-160px;--r:-15deg;--delay:.4s;--size:20px;--color:#9ce4ff}
+.hugs-farewell span:nth-child(2){--x:85px;--y:-170px;--r:15deg;--delay:.65s;--size:16px;--color:#f6d88d}
+.hugs-farewell span:nth-child(3){--x:0px;--y:-205px;--r:-6deg;--delay:.8s;--size:23px;--color:#a5e8ff}
+.hugs-farewell span:nth-child(4){--x:120px;--y:-115px;--r:16deg;--delay:1.05s;--size:12px;--color:#9ce4ff}
+.hugs-farewell span:nth-child(5){--x:-115px;--y:-105px;--r:-22deg;--delay:1.2s;--size:13px;--color:#f5d899}
+.hugs-farewell span:nth-child(6){--x:35px;--y:-145px;--r:12deg;--delay:1.4s;--size:10px;--color:#b5efff}
+@keyframes hugs-back-float{0%{opacity:.6;transform:translateY(14px) rotateY(-8deg) scale(.97)}43%{opacity:1;transform:translateY(-6px) rotateY(0deg)}100%{opacity:1;transform:none}}
+@keyframes hugs-heart-away{0%{opacity:0;transform:translate(0,8px) scale(.45)}20%{opacity:.88}70%{opacity:.64}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.5)}}
+@media(prefers-reduced-motion:reduce){#story .story-page.hugs-signature-back:not([hidden]),.story-card .story-page.hugs-signature-back:not([hidden]),.hugs-signature-back:not([hidden]),.book.back-visible .back-page{animation:none!important}.hugs-farewell{display:none!important}}
