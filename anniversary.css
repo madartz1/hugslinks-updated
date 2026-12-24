@@ -43,7 +43,7 @@ input, textarea { display: block; width: 100%; margin-top: 6px; border: 1px soli
   box-shadow: 0 12px 26px #18223c30;
 }
 .envelope-art img { position: absolute; width: 100%; height: auto; inset-inline: 0; top: 0; }
-.envelope-art .envelope-sealed { transform: translateY(-19%); }
+.envelope-art .envelope-sealed { transform: translateY(-20%); }
 .envelope-art .envelope-open {
   height: 100%;
   object-fit: cover;
@@ -148,3 +148,5 @@ input, textarea { display: block; width: 100%; margin-top: 6px; border: 1px soli
 .story-card .story-film{width:min(100%,240px);max-height:65%;object-fit:contain;flex-shrink:1;min-height:0}
 .story-card .story-bears img{object-fit:contain;object-position:center}
 .story-controls{width:min(100%,360px);margin-inline:auto}
+
+.gift-arrival.cinematic-opening .envelope-sealed{display:block!important;animation:hugs-anniversary-seal .7s both}.gift-arrival.cinematic-opening .envelope-open{animation:hugs-anniversary-open .85s .08s both}@keyframes hugs-anniversary-seal{from{opacity:1}to{opacity:0}}@keyframes hugs-anniversary-open{from{opacity:0;scale:.96}to{opacity:1;scale:1}}.story-media-actions{display:flex;justify-content:center;gap:8px;margin:8px auto;flex-wrap:wrap}.story-media-actions[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.gift-arrival.cinematic-opening img{animation:none!important}}
