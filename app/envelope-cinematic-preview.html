@@ -13,17 +13,17 @@ main{width:min(100%,540px);margin:0 auto;padding:22px 15px max(24px,env(safe-are
 .envelope:disabled{opacity:1;transform:none}
 .art-scene{display:block;position:relative;aspect-ratio:1.9;overflow:hidden;isolation:isolate;}
 .art-scene .original{position:absolute;width:100%;height:auto;max-width:none;inset:0 auto auto 0;pointer-events:none;user-select:none;display:block}
-.closed-art{transform:translateY(-19%);z-index:1;transform-origin:50% 65%;opacity:1}
-.open-art,.pocket-art{transform:translateY(-24%);z-index:2;opacity:0}
+.closed-art{transform:translateY(-20%);z-index:1;transform-origin:50% 65%;opacity:1}
+.open-art,.pocket-art{transform:translateY(-24%);z-index:2;opacity:0;visibility:hidden}
 .pocket-art{clip-path:polygon(18.9% 37%,50% 51%,81.5% 37%,83% 79%,17% 79%);z-index:5}
-.seal-glow{position:absolute;left:50%;top:69%;width:15%;aspect-ratio:1;z-index:6;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;box-shadow:0 0 24px 10px #75d8ff,0 0 10px 2px #ffd788;pointer-events:none}
+.seal-glow{position:absolute;left:50%;top:65%;width:15%;aspect-ratio:1;z-index:6;transform:translate(-50%,-50%) scale(.9);border-radius:50%;opacity:0;box-shadow:0 0 24px 10px #75d8ff,0 0 10px 2px #ffd788;pointer-events:none}
 .letter{position:absolute;left:50%;top:26%;width:30%;aspect-ratio:3/4;border:2px solid #efd8a1;background:#142a43;box-shadow:0 9px 20px #0009;border-radius:4px;overflow:hidden;transform:translate(-50%,55%) scale(.88);opacity:0;z-index:4;pointer-events:none}
 .letter img{display:block;width:100%;height:100%;object-fit:contain}
 .art-scene.opening .closed-art{animation:closeFade .62s .09s cubic-bezier(.2,.6,.2,1) both}
-.art-scene.opening .open-art,.art-scene.opening .pocket-art{animation:openFade .66s .05s cubic-bezier(.2,.62,.25,1) both}
+.art-scene.opening .open-art,.art-scene.opening .pocket-art{visibility:visible;animation:openFade .66s .05s cubic-bezier(.2,.62,.25,1) both}
 .art-scene.opening .seal-glow{animation:sealLight .6s ease both}
 .art-scene.opening .letter{animation:liftLetter .92s .46s cubic-bezier(.2,.75,.22,1) both}
-@keyframes closeFade{0%{opacity:1;transform:translateY(-19%) scale(1)}100%{opacity:0;transform:translateY(-19%) scale(1.035)}}
+@keyframes closeFade{0%{opacity:1;transform:translateY(-20%) scale(1)}100%{opacity:0;transform:translateY(-20%) scale(1.035)}}
 @keyframes openFade{0%{opacity:0;transform:translateY(-24%) scale(.92)}100%{opacity:1;transform:translateY(-24%) scale(1)}}
 @keyframes sealLight{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}30%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 @keyframes liftLetter{0%{opacity:0;transform:translate(-50%,55%) scale(.88)}18%{opacity:1}70%,100%{opacity:1;transform:translate(-50%,-40%) scale(1.05)}}
@@ -62,7 +62,7 @@ main{width:min(100%,540px);margin:0 auto;padding:22px 15px max(24px,env(safe-are
 <div class="intro"><h1 id="arrivalTitle">A HUG for you, Alex.</h1><p>From someone who cares.</p></div>
 <button class="envelope" type="button" id="envelope" aria-label="Open your HUG">
 <span class="art-scene" id="scene" aria-hidden="true">
-<img class="original closed-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-sealed.webp" alt="">
+<img class="original closed-art" src="/assets/envelope-fully-sealed.webp" alt="">
 <img class="original open-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="">
 <span class="letter"><img src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-01.webp" alt=""></span>
 <img class="original pocket-art" src="https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp" alt="">
