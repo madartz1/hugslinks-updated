@@ -20,7 +20,7 @@ function mountAnniversaryStory(container, card) {
         <div class="story-ornament" aria-hidden="true">✦ ♡ ✦</div>
         <p>Every love story is beautiful. Ours is my favorite.</p>
       </article>
-      <article class="story-page story-inside" hidden>
+      <article class="story-page story-inside hugs-with-note" hidden>
         <div class="story-ornament" aria-hidden="true">✧ ♡ ✧</div>
         <h2 tabindex="-1">Still Choosing You</h2>
         <p>In every season of life, love brings us back to each other.</p>
@@ -34,16 +34,12 @@ function mountAnniversaryStory(container, card) {
           <span aria-hidden="true">♥</span>
           <img src="https://hugslinks-card-app.netlify.app/assets/anniversary/moma.webp" alt="Moma Bear" width="640" height="768">
         </div>
-      </article>
-      <article class="story-page story-message" hidden>
-        <div class="story-ornament" aria-hidden="true">✦ ♡ ✦</div>
-        <h2 tabindex="-1">To My Forever Love</h2>
-        <p class="story-to"></p>
+      <div class="hugs-signature-note"><h3>To My Forever Love</h3><p class="story-to"></p>
         <div class="story-rule"></div>
         <blockquote></blockquote>
         <div class="story-rule"></div>
-        <p>Forever yours, <span class="story-signature"></span></p>
-      </article>
+        <p>Forever yours, <span class="story-signature"></span></p></div></article>
+      <article class="story-page story-message hugs-signature-back" hidden><h2 class="hugs-signature-heading" tabindex="-1">Card back</h2><img class="hugs-signature-art" src="/assets/hugs-signature-back.webp" width="900" height="1200" alt="HUGSCARDS. Give a Hug. Get a Hug. HUGSLinks.com."><div class="hugs-farewell" aria-hidden="true"><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♡</span><span>♥</span></div></article>
     </div>
     <nav class="story-controls" aria-label="Anniversary card pages" hidden>
       <button class="secondary story-back" type="button" hidden>Back</button>
@@ -76,7 +72,7 @@ function mountAnniversaryStory(container, card) {
   }
   film.addEventListener("error", showArtworkFallback);
   if (film.error) showArtworkFallback();
-  const nextLabels = ["See the Anniversary Story", "Read Your Message", "Replay"];
+  const nextLabels = ["See the Anniversary Story", "See Back Cover", "Replay"];
   let current = 0;
 
   function show(page, focusHeading) {
