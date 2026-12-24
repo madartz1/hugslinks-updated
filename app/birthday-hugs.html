@@ -279,8 +279,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
       selected = index;
       const card = complimentaryDesign || cards[index];
       const extraClosing = byId("birthday-complimentary-closing");
-      extraClosing.querySelector("p").textContent = complimentaryDesign?.closing || "";
-      extraClosing.hidden = !complimentaryDesign?.closing;
+      if(extraClosing){const closingText=extraClosing.querySelector("p");if(closingText)closingText.textContent=complimentaryDesign?.closing||"";extraClosing.hidden=!complimentaryDesign?.closing;}
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
