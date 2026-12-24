@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Christmas 2026 · HUGSLinks Cards</title>
+  <title>Winter Holidays 2026 · HUGSLinks Cards</title>
   <link rel="stylesheet" href="https://hugslinks-card-app.netlify.app/hug-finale.css">
   <style>
     :root { font-family: system-ui, sans-serif; color: #eef8ff; background: #061735; color-scheme: dark; }
@@ -114,8 +114,8 @@
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="https://hugslinks.com/app/">HUGS Cards home</a></header>
   <main>
     <div id="gallery">
-      <p class="muted">Christmas 2026</p>
-      <h1>Christmas HUGs</h1>
+      <p class="muted">Winter Holidays 2026</p>
+      <h1>Winter Holiday HUGs</h1>
       <p>Tap a card to open it. Tap the cover or swipe left to turn the pages.</p>
       <a class="browse-cards" href="#cards">Browse cards</a>
       <p><a href="https://hugslinks-card-app.netlify.app/how-your-card-helps.html">Explore the HUGSLinks mission</a></p>
@@ -125,7 +125,7 @@
         <a id="delivered-card" target="_blank" rel="noopener" hidden>View your sent HUG</a>
       </section>
       <nav class="filters" id="filters" aria-label="Card categories" tabindex="-1"></nav>
-      <section class="cards" id="cards" aria-label="Christmas card covers" tabindex="-1"></section>
+      <section class="cards" id="cards" aria-label="holiday card covers" tabindex="-1"></section>
     </div>
     <section class="panel" id="card-editor" aria-labelledby="preview-heading" hidden>
         <button type="button" class="back" id="back-to-cards">← Back to cards</button>
@@ -183,7 +183,7 @@
               <p id="signature" hidden></p>
             </article>
           </div>
-          <nav id="page-controls" class="page-controls" aria-label="Christmas card pages" hidden>
+          <nav id="page-controls" class="page-controls" aria-label="holiday card pages" hidden>
             <button id="previous-page" type="button" hidden>Back</button>
             <span id="page-count" role="status"></span>
             <button id="next-page" type="button">Turn the Page</button>
@@ -195,23 +195,23 @@
   <script>
     const cards = [
       ["Deck the Halls. Not Your Relatives.", "Humor", "Happy Holidays! Sending you a warm hug this holiday season.", "Here’s to laughter, good food, and room for love.", "Two penguins sharing cookies and cocoa by the fireplace"],
-      ["A Peaceful Christmas", "Peace", "Wishing you a peaceful Christmas.", "May you find quiet moments to breathe and feel cared for.", "A snowy village at Christmas"],
-      ["Generosity, Gratitude, and Good Company", "Gratitude", "Thank you for the kindness you share.", "May we share what we have and make room for one more at the table.", "A family gathered for a Christmas meal"],
-      ["Faith, Hope & Blessings", "Faith", "May faith and hope carry you through the season.", "Wishing you peace, renewed hope, and Christmas blessings.", "A nativity under a bright star"],
-      ["The Greatest Gifts", "Love", "The love we give each other is the greatest gift.", "May the people who show up for you bring warmth to your Christmas.", "Two teddy bears sharing a fireside embrace"],
-      ["Christmas Filled With Love and Kindness", "Love", "May your Christmas be filled with love and kindness.", "I hope you give and receive kindness in the little moments this season.", "Two woodland friends sharing a gift"],
-      ["Crazy Family. Beautiful Christmas.", "Humor", "Wishing you laughter and love.", "Here’s to making room for each other and laughing a little along the way.", "Woodland animals gather around a Christmas tree"],
-      ["Missing You Beneath the Christmas Lights.", "Remembrance", "Holding you close in my thoughts.", "The lights bring back memories of you. I’m carrying those memories with me this Christmas.", "A cardinal and lantern beside a snowy bench"],
-      ["May Christmas Bring Your Heart Healing.", "Healing", "Wishing you comfort and healing.", "Take this season at your own pace. I hope a quiet moment brings you some comfort.", "A teddy bear resting next to a lantern"],
-      ["It’s Okay Not to Be Merry Every Moment.", "Healing", "Be gentle with yourself this Christmas.", "However today feels, you have room to feel it. I’m thinking of you.", "A penguin wrapped in a blanket with a warm mug"],
+      ["A Peaceful Winter Holiday", "Peace", "Wishing you a peaceful winter holiday.", "May you find quiet moments to breathe and feel cared for.", "A snowy village during the holidays"],
+      ["Generosity, Gratitude, and Good Company", "Gratitude", "Thank you for the kindness you share.", "May we share what we have and make room for one more at the table.", "A family gathered for a holiday meal"],
+      ["Faith, Hope & Blessings", "Faith", "May faith and hope carry you through the season.", "Wishing you peace, renewed hope, and holiday blessings.", "A nativity under a bright star"],
+      ["The Greatest Gifts", "Love", "The love we give each other is the greatest gift.", "May the people who show up for you bring warmth to your holiday.", "Two teddy bears sharing a fireside embrace"],
+      ["May Your Holiday Be Filled With Love and Kindness", "Love", "May your holiday be filled with love and kindness.", "I hope you give and receive kindness in the little moments this season.", "Two woodland friends sharing a gift"],
+      ["Crazy Family. Beautiful Holiday.", "Humor", "Wishing you laughter and love.", "Here’s to making room for each other and laughing a little along the way.", "Woodland animals gather around a holiday tree"],
+      ["Missing You Beneath the Holiday Lights.", "Remembrance", "Holding you close in my thoughts.", "The lights bring back memories of you. I’m carrying those memories with me this holiday season.", "A cardinal and lantern beside a snowy bench"],
+      ["May This Holiday Bring Your Heart Healing.", "Healing", "Wishing you comfort and healing.", "Take this season at your own pace. I hope a quiet moment brings you some comfort.", "A teddy bear resting next to a lantern"],
+      ["It’s Okay Not to Be Merry Every Moment.", "Healing", "Be gentle with yourself this holiday season.", "However today feels, you have room to feel it. I’m thinking of you.", "A penguin wrapped in a blanket with a warm mug"],
       ["Look How Far You’ve Come.", "Hope", "I’m celebrating how far you’ve come.", "Every small step counts. I hope you get a moment to see what you’ve made it through.", "A teddy bear looking out over snowy mountains"],
-      ["Different Branches. One Christmas Tree.", "Family", "There is room for all of us.", "May the traditions we make together leave room for every branch of the family.", "Woodland animals decorate a tree together"],
+      ["Different Branches. One Holiday Tree.", "Family", "There is room for all of us.", "May the traditions we make together leave room for every branch of the family.", "Woodland animals decorate a tree together"],
       ["The Gift of Family", "Family", "Being together is a gift I’ll always treasure.", "Whether we gather in one room or across the miles, I’m grateful for our family.", "A family sharing a warm embrace"],
-      ["The True Gift of Christmas", "Faith", "May the peace of Christ fill your heart and home.", "Wishing you the hope, joy, and love of the Christmas story.", "Mary and Joseph watch over the baby Jesus"],
-      ["Wishing You Peace, Healing & Light", "Healing", "May peace and gentle light find you this Christmas.", "I’m wishing you time to rest and someone to lean on when you need it.", "A lantern lighting a snowy village lane"],
+      ["The True Gift of the Season", "Faith", "May the peace of Christ fill your heart and home.", "Wishing you hope, joy, and love this holiday season.", "Mary and Joseph watch over the baby Jesus"],
+      ["Wishing You Peace, Healing & Light", "Healing", "May peace and gentle light find you this holiday season.", "I’m wishing you time to rest and someone to lean on when you need it.", "A lantern lighting a snowy village lane"],
       ["Family Is Where Love Lives.", "Family", "Thank you for making room for me.", "Family is also the people who show up. I’m grateful you’re one of mine.", "Two teddy bears sit together by the fire"],
-      ["Merry Christmas!", "Joy", "Wishing you a warm and beautiful Christmas.", "May family, friends, and the people you love bring happiness to your day.", "Family and friends share a Christmas hug"],
-      ["Create Your Own Christmas HUG.", "Personalize", "", "May the care you put into this HUG make someone’s Christmas a little brighter.", "Navy holiday stationery with gold and blue hearts"]
+      ["Happy Holidays!", "Joy", "Wishing you a warm and beautiful Holiday.", "May family, friends, and the people you love bring happiness to your day.", "Family and friends share a holiday hug"],
+      ["Create Your Own Holiday HUG.", "Personalize", "", "May the care you put into this HUG make someone’s Holiday a little brighter.", "Navy holiday stationery with gold and blue hearts"]
     ];
     const categories = ["All", ...new Set(cards.map(card => card[1]))];
     const byId = id => document.getElementById(id);
@@ -438,7 +438,7 @@
       try {
         const { link } = await checkoutRequest({ action: "finish", session, buyer: hash.get("buyer") });
         history.replaceState(null, "", location.pathname);
-        byId("delivery-status").textContent = "Your Christmas HUG and sender receipt were sent.";
+        byId("delivery-status").textContent = "Your Holiday HUG and sender receipt were sent.";
         byId("delivered-card").href = link;
         byId("delivered-card").hidden = false;
       } catch (error) {
@@ -530,7 +530,7 @@
       }
     });
     if (new URLSearchParams(location.search).get("delivery-preview") === "family") {
-      drafts.set(15, "Wishing you a warm and peaceful Christmas. This is a HUGSLinks email delivery test.");
+      drafts.set(15, "Wishing you a warm and peaceful Holiday. This is a HUGSLinks email delivery test.");
       byId("recipient").value = "HUGSLinks Test Inbox";
       byId("sender").value = "HUGSLinks";
       showSelectedCard(15);
