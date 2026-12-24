@@ -110,7 +110,7 @@ export const cards = [
   {
   "categories": "gentle",
   "title": "Two Celebrations. One Special You.",
-  "wish": "Happy Birthday, Merry Christmas, and a warm hug just for you.",
+  "wish": "Happy Birthday, Happy Holidays, and a warm hug just for you.",
   "greeting": "",
   "cover": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/0f29cd36ce9e4a2f80a52c8340199fe0.png",
   "inside": "https://cdn.pika.art/v2/creation/uploads/2da8db2d-39d6-4eef-af1b-4c96a7c32d88/0f29cd36ce9e4a2f80a52c8340199fe0.png",

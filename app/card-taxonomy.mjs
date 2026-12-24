@@ -25,7 +25,7 @@ export const COLLECTIONS = [
     "birthday-coworker|Coworker", "birthday-milestone|Milestone Birthdays", "birthday-long-distance|Long-Distance Birthday",
     "birthday-quiet|Soft & Low-Key Birthday", "birthday-belated|Belated Birthday", "birthday-holiday|Holiday Birthday", "birthday-heaven|Birthday in Heaven"]) },
   { slug: "holiday", title: "Holiday", group: "occasions", occasion: true, subcategories: sub([
-    "christmas|Christmas", "thanksgiving|Thanksgiving", "friendsgiving|Friendsgiving", "winter-season|Winter Season", "new-year|New Year",
+    "christmas|Winter Holiday", "thanksgiving|Thanksgiving", "friendsgiving|Friendsgiving", "winter-season|Winter Season", "new-year|New Year",
     "hanukkah|Hanukkah", "kwanzaa|Kwanzaa", "diwali|Diwali", "lunar-new-year|Lunar New Year", "ramadan|Ramadan", "eid-al-fitr|Eid al-Fitr",
     "eid-al-adha|Eid al-Adha", "passover|Passover", "easter|Easter", "rosh-hashanah|Rosh Hashanah", "holi|Holi", "juneteenth|Juneteenth",
     "black-history-month|Black History Month", "pride|Pride", "valentines-day|Valentine’s Day", "mothers-day|Mother’s Day", "fathers-day|Father’s Day",
@@ -88,7 +88,7 @@ export const COLLECTIONS = [
     "self-worth|Self-Worth", "you-are-enough|You Are Enough", "confidence|Confidence", "proud-of-you|Proud of You",
     "kemetic-affirmations|Kemetic-Inspired Affirmations", "body-positivity|Body Positivity", "boundaries-for-me|Boundaries for Me"]) },
   { slug: "faith-spiritual", title: "Faith & Spiritual", group: "culture-spirit", target: 18, targetGroup: "faith-ancestral", subcategories: sub([
-    "christian-faith|Christian Faith", "nativity|Nativity & the Christmas Story", "prayers-blessings|Prayers & Blessings", "interfaith|Interfaith",
+    "christian-faith|Christian Faith", "nativity|Nativity & the Story of the Season", "prayers-blessings|Prayers & Blessings", "interfaith|Interfaith",
     "muslim-greetings|Muslim Greetings", "jewish-greetings|Jewish Greetings", "spiritual-not-religious|Spiritual, Not Religious",
     "kemetic-spirituality|Kemetic-Inspired Spirituality"]) },
   { slug: "ancestral-cultural", title: "Ancestral & Cultural", group: "culture-spirit", target: 18, targetGroup: "faith-ancestral", subcategories: sub([
@@ -208,7 +208,7 @@ export const SOURCES = {
   "thanksgiving-truth": { page: "/app/thanksgiving-truth.html", deepLink: "?card={i}", characters: ["hugs-bears"], formats: ["classic"] },
   "all-infinity": { page: "/app/all-infinity.html", deepLink: "?card={i}", characters: ["animal-friends"], formats: ["classic"] },
   "gen-z-holiday-hugs": { page: "/app/gen-z-holiday-hugs.html", deepLink: "?card={i}", characters: ["hugs-bears"], formats: ["classic"] },
-  christmas: { page: "/app/christmas-2026.html", deepLink: "?card={i}", characters: [], formats: ["classic"] },
+  christmas: { page: "/app/winter-holidays.html", deepLink: "?card={i}", characters: [], formats: ["classic"] },
   thanksgiving: { page: "/app/thanksgiving-2026.html", deepLink: "?card={i}", characters: [], formats: ["classic"] },
   "thinking-of-you": { page: "/app/thinking-of-you.html", deepLink: "?card={i}&preview=1", characters: ["hugs-bears"], formats: ["classic"] },
   motion: { page: null, characters: ["hugs-bears"], formats: ["animated"] },
@@ -404,8 +404,8 @@ export const MOTION_STORY_ALIASES = { "anniversary-motion": "motion:0", "heres-a
 export const CREATE_YOUR_OWN = [
   { id: "create:studio", title: "Create Your Own HUGS Card", url: "/app/create-card.html", price: null,
     description: "Add your own photo, video, GIF images, music you own and a message in English or Spanish.", formats: ["custom", "photo", "video", "gif", "musical", "multilingual"] },
-  { id: "christmas:17", title: "Create Your Own Christmas HUG", url: "/app/christmas-2026.html?card=17", price: "$2.22",
-    description: "Write your own Christmas message on the three-page HUG.", formats: ["custom"] },
+  { id: "christmas:17", title: "Create Your Own Holiday HUG", url: "/app/winter-holidays.html?card=17", price: "$2.22",
+    description: "Write your own Holiday message on the three-page HUG.", formats: ["custom"] },
   { id: "create:personalized", title: "Make it personal", url: "/personalized-hugs-card.html", price: "$16.99",
     description: "Names, a message and a HUG made for someone special.", formats: ["custom"] },
   { id: "create:custom", title: "Your idea, a HUG", url: "/contact.html?type=custom-hug#request", price: "From $39",
