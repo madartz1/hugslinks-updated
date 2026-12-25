@@ -36,6 +36,10 @@
         <button type="button" data-mode="both" aria-pressed="false" aria-controls="card-details help-details"><strong>Both</strong><span>A card request + community help</span></button>
       </div>
       <form class="cc-form" name="hugs-contact" method="POST" action="/contact-received.html" data-netlify="true" netlify-honeypot="bot-field">
+        <section id="animation-request" hidden aria-labelledby="animation-request-heading"><h3 id="animation-request-heading">Animate your selected card</h3><a id="animation-card-preview" hidden>Selected card</a><p id="animation-request-status" role="status" aria-live="polite"></p></section>
+        <input type="hidden" name="animation_card_id" id="animation-card-id">
+        <input type="hidden" name="animation_card_title" id="animation-card-title">
+        <input type="hidden" name="animation_pricing" id="animation-price-mode">
         <input type="hidden" name="form-name" value="hugs-contact">
         <input type="hidden" name="topic" id="contactTopic" value="Custom HUG / Commission">
         <input type="hidden" name="request_type" id="requestType" value="Custom card design">
@@ -66,7 +70,7 @@
     </section>
   </main>
   <footer class="cc-footer" data-no-translate><strong>Give a HUG. Get a HUG.</strong><p>HUGSLinks · Produced by Resile Corp</p><a href="/hugs-cards.html">Explore HUGS Cards</a> · <a href="/help-center.html">Help Center</a></footer>
-  <script src="/live-help-config.js"></script><script src="/script.js"></script><script src="/contact-card.js" defer></script>
+  <script src="/live-help-config.js"></script><script src="/script.js"></script><script src="/contact-card.js" defer></script><script type="module" src="/app/card-animation-request.js"></script>
 </body>
 </html>
 

@@ -1,4 +1,5 @@
 import { collections, getDesign } from './ready-made-card-catalog.mjs';
+import { ANIMATION_POLICY, animationUpgradeFor, categoryAnimationPlan } from '../../app/card-animation-policy.mjs';
 import { TAXONOMY_VERSION,SHOP_BY,COLLECTION_GROUPS,COLLECTIONS,FACETS,FORMATS,CREATE_YOUR_OWN,buildRecords,collectionCounts,gapReport } from '../../app/card-taxonomy.mjs';
 
 const publicCard = ({id,title,cover,description,previewUrl,price,primary,secondary,subcategories,emotions,recipients,characters,formats,animated}) =>
@@ -19,7 +20,9 @@ export function catalogPayload(now=Date.now()) {
    const n=counts.get(c.slug);return {slug:c.slug,title:c.title,group:c.group,occasion:!!c.occasion,featured:!!c.featured&&n.total>0,count:n.total,comingSoon:n.total===0,subcategories:n.subcategories.filter(s=>s.count>0),plannedSubcategories:n.subcategories.filter(s=>!s.count)};
   }),
   facets:{emotion:facet(FACETS.emotion,'emotions'),recipient:facet(FACETS.recipient,'recipients'),character:facet(FACETS.character,'characters'),format:facet(FORMATS.filter(f=>f.offered),'formats')},
-  cards:ready.map(publicCard),createYourOwn:CREATE_YOUR_OWN
+  animationPolicy:ANIMATION_POLICY,
+  categoryAnimations:categoryAnimationPlan(COLLECTIONS,ready),
+  cards:ready.map(card=>({...publicCard(card),animationUpgrade:animationUpgradeFor(card)})),createYourOwn:CREATE_YOUR_OWN
  };
 }
 export function ownerCatalogReport(now=Date.now()){
