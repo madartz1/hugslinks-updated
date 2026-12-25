@@ -92,7 +92,7 @@
   return result;
  }
  const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving","gen-z-holiday-hugs"];
- const ownerTestViewer=c=>["anytime-hugs","all-infinity","thinking-of-you"].includes(c)?c:"birthday-hugs";
+ const ownerTestViewer=c=>c==="signature-cinematic"?"im-right-here":["anytime-hugs","all-infinity","thinking-of-you"].includes(c)?c:"birthday-hugs";
  const traditionalPage=c=>({christmas:"winter-holidays",thanksgiving:"thanksgiving-2026"}[c]||c);
  async function traditionalRequest(collection,token){
   if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
@@ -122,7 +122,7 @@
     const res=await fetch(giftApi+"?"+query,{headers:{Authorization:"Bearer "+session.session},cache:"no-store",referrerPolicy:"no-referrer"});
     const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load complimentary HUGs.");return data;
    };
-   if(pendingGift){try{await giftRequest("hug="+encodeURIComponent(pendingGift.token));sessionStorage.removeItem("hugs-pending-complimentary");}catch(e){complimentaryError=e.message;}}
+   if(pendingGift){try{const gift=await giftRequest("hug="+encodeURIComponent(pendingGift.token));if(stamp!==version||!session)return;sessionStorage.removeItem("hugs-pending-complimentary");if(gift.card?.collection==="signature-cinematic"&&gift.card?.card===0){location.replace("/app/im-right-here.html#complimentary="+encodeURIComponent(pendingGift.token));return;}}catch(e){complimentaryError=e.message;}}
    if(!more){try{const gifts=await giftRequest("library=1");if(stamp!==version)return;complimentary=gifts.cards||[];}catch(e){complimentaryError=complimentaryError||e.message;}}
    const traditionalInvite=read("hugs-pending-traditional");let traditionalError;
    if(traditionalInvite){try{await traditionalRequest(traditionalInvite.collection,traditionalInvite.token);sessionStorage.removeItem("hugs-pending-traditional");}catch(e){traditionalError=e.message;}}
@@ -248,7 +248,7 @@
     open.textContent=t('View card','Ver tarjeta');actions.append(open);
     const again=document.createElement('a');again.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
     again.textContent=card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
-    actions.append(again);
+    if(!(card.complimentary&&card.collection==="signature-cinematic"))actions.append(again);
    }
    if(card.received||card.anniversary){
     article.append(state,title,recipient,dates,actions);grid.append(article);
@@ -275,3 +275,4 @@
  document.addEventListener('cards:route',()=>{update();if(session&&location.hash==='#saved'&&!loaded)load();else if(loaded)render();});
  update();if(session)load();
 })();
+
