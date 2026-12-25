@@ -170,7 +170,7 @@ function playInsideArtwork(artwork, id) {
   video.addEventListener('pause', () => { motionToggle.textContent=video.ended?'Play animation':'Resume animation'; });
   video.addEventListener('ended', () => { motionToggle.textContent='Play animation'; });
   video.addEventListener('error', () => { video.remove();motionControls.hidden=true; });
-  video.src = '/assets/seasonal/new-year-2027/' + id + '.mp4';
+  video.src = '/assets/seasonal/new-year-2027/' + id + '.mp4?v=clear-art-2';
   artwork.append(video);motionControls.hidden=false;
   motionToggle.textContent='Play animation';
   if(!reducedMotion.matches)video.play().catch(()=>{motionToggle.textContent='Play animation';});
