@@ -35,7 +35,7 @@ const renewal = {
   title: "New Year 2027 · The Renewal Collection",
   cards: renewalCards.map(card => {
     const art = "/assets/seasonal/new-year-2027/" + card.id;
-    return { ...card, cover: art + ".webp", inside: art + ".webp", video: art + ".mp4", ownerTestOnly: true };
+    return { ...card, cover: art + ".webp", inside: art + "-inside.webp", video: art + ".mp4", insideVideo: art + "-inside.mp4", ownerTestOnly: true };
   })
 };
 
