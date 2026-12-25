@@ -43,6 +43,35 @@ function imageFor(card, lazy = false) {
   return image;
 }
 
+const insideDescriptions = {
+  "midnight-in-the-city": "HUGS Bear reaching out for a hug beneath a heart-shaped blue firework on a snowy New York rooftop.",
+  "more-life-more-love": "Two penguins sharing a hug with cocoa under rooftop lanterns and fireworks.",
+  "same-group-chat": "The streetwear turkey and two friends laughing together in a colorful city diner.",
+  "a-fresh-start": "A person walking toward a golden sunrise through a mural-painted city street.",
+  "good-on-your-block": "Two neighbors share a hot drink across a warmly lit bodega counter.",
+  "across-the-miles": "A smiling woman talking on the phone beside a snowy apartment window.",
+  "small-steps-count": "Footprints and fresh green shoots on a snowy sidewalk at sunrise.",
+  "if-midnight-feels-quiet": "A person relaxing with a warm mug and blanket in a cozy armchair beside a city window.",
+  "save-me-a-cup": "Two penguins cuddle beside their cocoa on a snowy city park bench.",
+  "new-year-same-me": "A stylish turkey enjoys pancakes and coffee in a warmly lit city diner.",
+  "another-year-with-you": "A couple lean into one another on a park bench overlooking the city at sunrise.",
+  "make-room-for-peace": "A sunlit rooftop garden bench overlooking the city with a peaceful perched pigeon.",
+  "for-the-ones-up-late": "An overnight worker rests with a thermos beside a sunrise-lit window.",
+  "a-seat-at-the-table": "A joyful multigenerational family passes a dish toward a welcoming place setting.",
+  "healing-takes-time": "A cozy armchair, red blanket and cup of tea beside a peaceful city window.",
+  "protect-your-peace": "A quiet garden bench beside a brick wall with a glowing heart mural.",
+  "here-is-to-the-good": "Friends toast with colorful citrus drinks at a rooftop celebration under fireworks.",
+  "keep-taking-your-shot": "A basketball player preparing to shoot on a city court at sunrise."
+};
+function insideImageFor(card) {
+  const image = document.createElement('img');
+  image.src = '/assets/seasonal/new-year-2027/' + card.id + '-inside.webp';
+  image.alt = insideDescriptions[card.id];
+  image.width = 800;
+  image.height = 1000;
+  return image;
+}
+
 function coverFor(card, lazy = false) {
   const cover = document.createElement('div');
   cover.className = 'cover';
@@ -93,7 +122,7 @@ function makeSheet(index) {
     personal.textContent = note.value;
     const names = document.createElement('p'); names.className='recipient-names'; names.textContent=recipientNames; names.hidden=!recipientNames;
     const artwork = document.createElement('div'); artwork.className = 'inside-artwork';
-    artwork.append(imageFor(selected)); sheet.append(artwork, greeting, names, personal);
+    artwork.append(insideImageFor(selected)); sheet.append(artwork, greeting, names, personal);
   } else {
     const back = document.createElement('img');
     back.src = '/assets/hugs-signature-back.webp';
@@ -170,7 +199,7 @@ function playInsideArtwork(artwork, id) {
   video.addEventListener('pause', () => { motionToggle.textContent=video.ended?'Play animation':'Resume animation'; });
   video.addEventListener('ended', () => { motionToggle.textContent='Play animation'; });
   video.addEventListener('error', () => { video.remove();motionControls.hidden=true; });
-  video.src = '/assets/seasonal/new-year-2027/' + id + '.mp4?v=clear-art-2';
+  video.src = '/assets/seasonal/new-year-2027/' + id + '-inside.mp4';
   artwork.append(video);motionControls.hidden=false;
   motionToggle.textContent='Play animation';
   if(!reducedMotion.matches)video.play().catch(()=>{motionToggle.textContent='Play animation';});
