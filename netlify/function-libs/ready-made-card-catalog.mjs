@@ -639,6 +639,21 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
   }
 ]];
 
+// Permanent owner-test identifier signature-cinematic:0. Keep the draft off the
+// public storefront until true character animation, delivery verification and owner release.
+collections.push({ id: "signature-cinematic", title: "Signature Cinematic HUGS (owner test only)", cards: [{
+  title: "I’m Right Here.",
+  ownerTestOnly: true,
+  titleOnCover: false,
+  greeting: "",
+  wish: "You don’t have to find the words. You don’t have to be strong today. Take your time. I’m right here, one hug at a time.",
+  cover: "/assets/preview/im-right-here/cover.webp",
+  inside: "/assets/preview/im-right-here/poster.webp",
+  video: "/assets/preview/im-right-here/inside-story.mp4",
+  previewUrl: "/app/im-right-here-preview.html"
+}] });
+
 export function getDesign(collection, index) {
   return collections.find(item => item.id === collection)?.cards[index];
 }
+

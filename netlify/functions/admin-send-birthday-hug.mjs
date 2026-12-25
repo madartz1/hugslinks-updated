@@ -178,7 +178,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
         return respond(409, { error: "This send has different card details. Edit the form before retrying." });
       }
       const dedicatedViewers = ["anytime-hugs", "all-infinity", "thinking-of-you"];
-      const page = dedicatedViewers.includes(collection) ? collection : "birthday-hugs";
+      const page = collection === "signature-cinematic" ? "im-right-here" : dedicatedViewers.includes(collection) ? collection : "birthday-hugs";
       const link = origin + "/app/" + page + ".html#complimentary=" + saved.token;
       await store.setJSON("recipient/"+saved.token,{email:saved.email,collection:saved.payload.collection||"birthday"},{onlyIfNew:true});
       if (!saved.sent) {
@@ -229,3 +229,4 @@ export default makeBirthdayAdminHandler({
     return delivery.send(...args);
   }
 });
+

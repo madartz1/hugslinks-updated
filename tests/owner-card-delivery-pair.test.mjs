@@ -54,7 +54,7 @@ test("every registered card sends the correct design and separate sender confirm
       assert.equal(res.status,200,collection + ":" + card);
       const result=await res.json();
       assert.deepEqual(result.delivery,{recipient:"accepted",sender:"accepted"});
-      assert.match(result.link,/^https:\/\/hugslinks\.com\/app\/(birthday-hugs|anytime-hugs|all-infinity|thinking-of-you)\.html#complimentary=[a-f0-9-]+$/);
+      assert.match(result.link,/^https:\/\/hugslinks\.com\/app\/(birthday-hugs|anytime-hugs|all-infinity|thinking-of-you|im-right-here)\.html#complimentary=[a-f0-9-]+$/);
       if (collection === "thinking-of-you") {
         assert.equal(new URL(result.link).pathname, "/app/thinking-of-you.html");
       }
@@ -81,3 +81,4 @@ test("retry after sender failure skips the accepted recipient and binds both inb
   assert.equal((await call("",g,body)).status,200);
   assert.deepEqual(messages.map(m=>m.to),[email,senderEmail]);
 });
+
