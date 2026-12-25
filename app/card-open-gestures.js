@@ -5,30 +5,92 @@
   if(!gallery||!editor||!selected||!cover||!preview||!envelope||!intro||!story||!next||!prev)return;
   let swipeAt=0,start=null,up=null; const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 
-  /* Animate the reader's sheet itself, never its artwork, video or checkout controls.
-     The previous/next and swipe behavior remains native to the existing reader. */
+
+  /* A short-lived, noninteractive visual copy of the outgoing sheet folds over
+     the real incoming page. No media is played twice and no reader data is changed. */
   if(typeof story.animate==="function"){
     const motion=matchMedia("(prefers-reduced-motion: reduce)");
     story.classList.add("hugs-paper-turn-enabled");
-    let currentPanel=null, paperTurn=null;
-    function stopTurn(){if(paperTurn){paperTurn.cancel();paperTurn=null}}
-    function syncPaperTurn(){
-      const incoming=story.hidden?null:story.querySelector(".story-page:not([hidden])");
-      if(incoming===currentPanel)return;
-      const outgoing=currentPanel; currentPanel=incoming; stopTurn();
-      // The first reveal belongs to the already-approved envelope animation.
-      if(!incoming||!outgoing||motion.matches)return;
-      const back=story.dataset.direction==="back", angle=back?45:-45;
-      const hinge=back?"right center":"left center";
-      paperTurn=story.animate([
-        {transform:"perspective(1050px) rotateY("+angle+"deg)",transformOrigin:hinge,filter:"brightness(.91)",opacity:.94},
-        {transform:"perspective(1050px) rotateY("+(angle*.22)+"deg)",transformOrigin:hinge,filter:"brightness(.99)",opacity:1,offset:.58},
-        {transform:"perspective(1050px) rotateY(0deg)",transformOrigin:hinge,filter:"none",opacity:1}
-      ],{duration:620,easing:"cubic-bezier(.22,.66,.24,1)",fill:"none"});
+    let transition=null;
+    const activePage=()=>story.hidden?null:story.querySelector(":scope > .story-page:not([hidden])");
+    const visualProps=[
+      "display","position","top","right","bottom","left","box-sizing","width","height","min-width","min-height","max-width","max-height",
+      "padding","margin","border","border-radius","background","box-shadow","color",
+      "font-family","font-size","font-weight","font-style","line-height","letter-spacing","text-align","text-decoration","white-space","overflow-wrap",
+      "align-content","align-items","align-self","justify-content","justify-items","justify-self","gap","grid-template-columns","grid-template-rows","grid-area",
+      "flex-direction","flex-wrap","flex","object-fit","object-position","overflow","opacity","visibility","filter"
+    ];
+    function copyVisual(from,to){
+      const style=getComputedStyle(from);
+      for(const key of visualProps){const value=style.getPropertyValue(key);if(value)to.style.setProperty(key,value)}
+      to.style.setProperty("animation","none","important");
+      to.style.setProperty("transition","none","important");
+      to.removeAttribute("id");to.removeAttribute("tabindex");
     }
-    new MutationObserver(syncPaperTurn).observe(story,{subtree:true,attributes:true,attributeFilter:["hidden"]});
-    motion.addEventListener?.("change",()=>{if(motion.matches)stopTurn()});
-    syncPaperTurn();
+    function snapshot(panel){
+      const rect=panel.getBoundingClientRect(),stage=story.getBoundingClientRect();
+      if(!rect.width||!rect.height)return null;
+      const clone=panel.cloneNode(true);
+      const originals=[panel,...panel.querySelectorAll("*")],copies=[clone,...clone.querySelectorAll("*")];
+      originals.forEach((node,i)=>copyVisual(node,copies[i]));
+      for(const media of clone.querySelectorAll("video")){
+        if(media.hidden||media.style.display==="none"){media.remove();continue}
+        const image=document.createElement("img");
+        const source=media.getAttribute("poster")||panel.querySelector(".inside-art, #wish-art")?.currentSrc;
+        if(source)image.src=source;
+        image.alt="";image.style.cssText=media.style.cssText;media.replaceWith(image);
+      }
+      clone.querySelectorAll("script,audio,iframe,form,button,input,select,textarea,.hugs-farewell").forEach(node=>node.remove());
+      clone.className="hugs-fold-snapshot";
+      clone.removeAttribute("hidden");
+      clone.setAttribute("aria-hidden","true");
+      clone.inert=true;
+      Object.assign(clone.style,{position:"absolute",left:(rect.left-stage.left)+"px",top:(rect.top-stage.top)+"px",
+        right:"auto",bottom:"auto",width:panel.offsetWidth+"px",height:panel.offsetHeight+"px",minHeight:"0",maxHeight:"none",maxWidth:"none",
+        margin:"0",transform:"none",opacity:"1",visibility:"visible",zIndex:"20",pointerEvents:"none"});
+      return clone;
+    }
+    function finishTurn(){
+      const turn=transition;if(!turn)return;
+      transition=null;
+      turn.animation?.cancel();turn.sheet.remove();
+      story.classList.remove("hugs-paper-turn-active");
+      story.dispatchEvent(new Event("hugs-page-turn-complete"));
+    }
+    function startTurn(event){
+      if(transition){event.preventDefault();event.stopImmediatePropagation();return}
+      if(motion.matches)return;
+      const panel=activePage();if(!panel)return;
+      const panels=[...story.querySelectorAll(":scope > .story-page")],index=panels.indexOf(panel);
+      const backward=event.currentTarget===prev;
+      // Replay opens the already-approved sealed envelope instead of folding a page.
+      if(index<0||(backward?index===0:index===panels.length-1))return;
+      let sheet;try{sheet=snapshot(panel)}catch{return}
+      if(!sheet)return;
+      const turn={sheet,panel,animation:null};
+      transition=turn;
+      story.classList.add("hugs-paper-turn-active");
+      story.append(sheet);
+      // Native navigation still runs immediately. The new page sits below the visual sheet.
+      setTimeout(()=>{
+        if(transition!==turn)return;
+        if(story.hidden||activePage()===panel||motion.matches){finishTurn();return}
+        const angle=backward?88:-88,hinge=backward?"right center":"left center";
+        try {
+          turn.animation=sheet.animate([
+            {transform:"perspective(1200px) rotateY(0deg)",transformOrigin:hinge,filter:"brightness(1)",opacity:1},
+            {transform:"perspective(1200px) rotateY("+(angle*.48)+"deg)",transformOrigin:hinge,filter:"brightness(.94)",opacity:1,offset:.42},
+            {transform:"perspective(1200px) rotateY("+(angle*.88)+"deg)",transformOrigin:hinge,filter:"brightness(.82)",opacity:.94,offset:.82},
+            {transform:"perspective(1200px) rotateY("+angle+"deg)",transformOrigin:hinge,filter:"brightness(.76)",opacity:0}
+          ],{duration:700,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+          turn.animation.onfinish=()=>{if(transition===turn)finishTurn()};
+        }catch{finishTurn()}
+      },0);
+    }
+    next.addEventListener("click",startTurn,true);
+    prev.addEventListener("click",startTurn,true);
+    new MutationObserver(()=>{if(story.hidden)finishTurn()}).observe(story,{attributes:true,attributeFilter:["hidden"]});
+    motion.addEventListener?.("change",()=>{if(motion.matches)finishTurn()});
   }
 
   const visible=el=>el&&!el.hidden&&el.getClientRects().length>0;
@@ -50,8 +112,8 @@
     const start=()=>video.play().catch(label);
     play.addEventListener("click",()=>{if(!video.paused&&!video.ended)video.pause();else {if(video.ended)video.currentTime=0;start()}});sound.addEventListener("click",()=>{video.muted=!video.muted;label();if(video.paused)start()});
     ["play","pause","ended","volumechange"].forEach(event=>video.addEventListener(event,label));
-    function sync(){const shown=visible(video)&&visible(story)&&!video.error;actions.hidden=!shown;if(shown&&!active){active=true;video.muted=true;label();if(!reduced.matches)start()}else if(!shown&&active){active=false;video.pause()}}
-    new MutationObserver(sync).observe(story,{subtree:true,attributes:true,attributeFilter:["hidden","src"]});video.addEventListener("error",sync);next.addEventListener("click",sync);prev.addEventListener("click",sync);sync();
+    function sync(){const shown=visible(video)&&visible(story)&&!video.error;actions.hidden=!shown;if(shown&&!active&&!story.classList.contains("hugs-paper-turn-active")){active=true;video.muted=true;label();if(!reduced.matches)start()}else if(!shown&&active){active=false;video.pause()}}
+    new MutationObserver(sync).observe(story,{subtree:true,attributes:true,attributeFilter:["hidden","src"]});video.addEventListener("error",sync);story.addEventListener("hugs-page-turn-complete",sync);next.addEventListener("click",sync);prev.addEventListener("click",sync);sync();
   }
   keyboard(selected,enter,"Open selected HUG card");
   keyboard(cover,()=>{if(visible(cover)&&visible(next)&&!next.disabled)next.click()},"Open the card and read inside");
