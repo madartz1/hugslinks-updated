@@ -18,3 +18,9 @@
 @keyframes hug-card-lift{0%{opacity:0;transform:translate(-50%,55%) scale(.88)}18%{opacity:1}70%,100%{opacity:1;transform:translate(-50%,-40%) scale(1.05)}}
 .card-media-actions{display:flex;justify-content:center;gap:8px;margin:10px auto;max-width:360px;flex-wrap:wrap}.card-media-actions[hidden]{display:none!important}.card-media-actions button{min-height:44px;padding:8px 14px;border:1px solid #6f9cc1;border-radius:999px;background:#102d4d;color:#edf7ff;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#envelope.cinematic-opening *{animation:none!important}}
+
+/* Preview: a directional 3D paper turn around the card's spine.
+   Keep the signature back's independent farewell and the existing static layout. */
+#story.hugs-paper-turn-enabled { transform-style:preserve-3d; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+#story.hugs-paper-turn-enabled .story-page:not(.hugs-signature-back) { animation:none!important; }
+@media (prefers-reduced-motion:reduce) { #story.hugs-paper-turn-enabled { transform:none!important; filter:none!important; } }

@@ -4,6 +4,33 @@
   const get=id=>document.getElementById(id),gallery=get("cards"),editor=get("card-editor"),selected=get("selected-cover"),cover=get("preview-cover"),preview=get("preview-full-card"),envelope=get("open-envelope"),intro=get("preview-intro"),story=get("story"),next=get("next-page"),prev=get("previous-page");
   if(!gallery||!editor||!selected||!cover||!preview||!envelope||!intro||!story||!next||!prev)return;
   let swipeAt=0,start=null,up=null; const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* Animate the reader's sheet itself, never its artwork, video or checkout controls.
+     The previous/next and swipe behavior remains native to the existing reader. */
+  if(typeof story.animate==="function"){
+    const motion=matchMedia("(prefers-reduced-motion: reduce)");
+    story.classList.add("hugs-paper-turn-enabled");
+    let currentPanel=null, paperTurn=null;
+    function stopTurn(){if(paperTurn){paperTurn.cancel();paperTurn=null}}
+    function syncPaperTurn(){
+      const incoming=story.hidden?null:story.querySelector(".story-page:not([hidden])");
+      if(incoming===currentPanel)return;
+      const outgoing=currentPanel; currentPanel=incoming; stopTurn();
+      // The first reveal belongs to the already-approved envelope animation.
+      if(!incoming||!outgoing||motion.matches)return;
+      const back=story.dataset.direction==="back", angle=back?45:-45;
+      const hinge=back?"right center":"left center";
+      paperTurn=story.animate([
+        {transform:"perspective(1050px) rotateY("+angle+"deg)",transformOrigin:hinge,filter:"brightness(.91)",opacity:.94},
+        {transform:"perspective(1050px) rotateY("+(angle*.22)+"deg)",transformOrigin:hinge,filter:"brightness(.99)",opacity:1,offset:.58},
+        {transform:"perspective(1050px) rotateY(0deg)",transformOrigin:hinge,filter:"none",opacity:1}
+      ],{duration:620,easing:"cubic-bezier(.22,.66,.24,1)",fill:"none"});
+    }
+    new MutationObserver(syncPaperTurn).observe(story,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+    motion.addEventListener?.("change",()=>{if(motion.matches)stopTurn()});
+    syncPaperTurn();
+  }
+
   const visible=el=>el&&!el.hidden&&el.getClientRects().length>0;
   function enter(){if(!visible(editor)||!visible(intro))return;preview.click();}
   function keyboard(el,fn,label){el.setAttribute("role","button");el.tabIndex=0;el.setAttribute("aria-label",label);el.addEventListener("click",()=>{if(Date.now()-swipeAt>400)fn()});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}})}
