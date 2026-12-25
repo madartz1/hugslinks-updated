@@ -45,7 +45,7 @@ function imageFor(card, lazy = false) {
 
 const insideDescriptions = {
   "midnight-in-the-city": "HUGS Bear in matching black streetwear joggers reaching out for a hug beneath a heart-shaped blue firework on a snowy New York rooftop.",
-  "more-life-more-love": "Two penguins sharing a hug with cocoa under rooftop lanterns and fireworks.",
+  "more-life-more-love": "Two penguins cuddle beneath rooftop lanterns and fireworks, with two feet each and two mugs of cocoa.",
   "same-group-chat": "The streetwear turkey and two friends laughing together in a colorful city diner.",
   "a-fresh-start": "A person walking toward a golden sunrise through a mural-painted city street.",
   "good-on-your-block": "Two neighbors share a hot drink across a warmly lit bodega counter.",
@@ -65,7 +65,7 @@ const insideDescriptions = {
 };
 function insideImageFor(card) {
   const image = document.createElement('img');
-  image.src = '/assets/seasonal/new-year-2027/' + card.id + '-inside.webp' + (card.id === 'midnight-in-the-city' ? '?v=pants-2' : '');
+  image.src = '/assets/seasonal/new-year-2027/' + card.id + '-inside.webp' + (card.id === 'midnight-in-the-city' ? '?v=pants-2' : card.id === 'more-life-more-love' ? '?v=penguin-2' : '');
   image.alt = insideDescriptions[card.id];
   image.width = 800;
   image.height = 1000;
@@ -199,7 +199,7 @@ function playInsideArtwork(artwork, id) {
   video.addEventListener('pause', () => { motionToggle.textContent=video.ended?'Play animation':'Resume animation'; });
   video.addEventListener('ended', () => { motionToggle.textContent='Play animation'; });
   video.addEventListener('error', () => { video.remove();motionControls.hidden=true; });
-  video.src = '/assets/seasonal/new-year-2027/' + id + '-inside.mp4' + (id === 'midnight-in-the-city' ? '?v=pants-2' : '');
+  video.src = '/assets/seasonal/new-year-2027/' + id + '-inside.mp4' + (id === 'midnight-in-the-city' ? '?v=pants-2' : id === 'more-life-more-love' ? '?v=penguin-2' : '');
   artwork.append(video);motionControls.hidden=false;
   motionToggle.textContent='Play animation';
   if(!reducedMotion.matches)video.play().catch(()=>{motionToggle.textContent='Play animation';});
