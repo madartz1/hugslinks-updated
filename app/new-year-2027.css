@@ -1,0 +1,146 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f5f8ff;
+  background: #081d36;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #b9e7fa; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #ffda92; outline-offset: 3px; }
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .65rem max(4vw, 1rem);
+  border-bottom: 1px solid #305477;
+}
+.site-header a { font-weight: 700; text-decoration: none; }
+.site-header img { display: block; }
+main { width: min(68rem, 100% - 2rem); margin: auto; padding: 2.5rem 0 4rem; }
+.intro { max-width: 46rem; margin-bottom: 2rem; }
+.season { color: #b9e7fa; font-weight: 700; }
+h1 { margin: 0; font: 900 clamp(2.5rem, 8vw, 5.25rem)/.99 system-ui, sans-serif; letter-spacing: -.06em; }
+.intro > p:last-child { max-width: 38rem; line-height: 1.5; color: #d6e8f4; }
+.collection {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.3rem);
+  list-style: none;
+  padding: 0;
+}
+.monogram {
+  padding: 13px;
+  border: 4px solid #163f69;
+  border-radius: 12px;
+  background:
+    url('/assets/HUGS_Header_Logo_Transparent.png') left top/13px 13px repeat-x,
+    url('/assets/HUGS_Header_Logo_Transparent.png') left bottom/13px 13px repeat-x,
+    url('/assets/HUGS_Header_Logo_Transparent.png') left top/13px 13px repeat-y,
+    url('/assets/HUGS_Header_Logo_Transparent.png') right top/13px 13px repeat-y,
+    #f1f8ff;
+}
+.card-choice { display: block; width: 100%; height: 100%; }
+.cover { height: 100%; background: #102946; color: #fff1cb; }
+.card-choice .cover { display: flex; flex-direction: column; }
+.cover img, .sheet > img, .inside-artwork img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; background: #0a142a; }
+.cover strong { display: block; padding: .65rem .35rem; font: 700 clamp(1rem, 2vw, 1.45rem)/1.15 Georgia, serif; text-align: center; }
+dialog {
+  width: min(31rem, calc(100% - 1rem));
+  max-height: 94dvh;
+  border: 1px solid #6ba4d0;
+  border-radius: 14px;
+  padding: 1rem;
+  background: #102946;
+  color: #f5f8ff;
+}
+dialog::backdrop { background: #031020; }
+.preview-header, .preview-nav { display: flex; align-items: center; gap: .5rem; }
+.preview-header { justify-content: flex-end; margin: -.45rem -.3rem .25rem; }
+.preview-header h2, #page-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.preview-header button, .preview-nav button {
+  min-height: 44px;
+  padding: .45rem .6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e0efff;
+}
+.preview-header button { min-width: 44px; font-size: 1.3rem; }
+.preview-nav { width: min(100%, 19rem); margin: .25rem auto 0; justify-content: space-between; }
+.preview-nav button:disabled { visibility: hidden; }
+.sheet { width: min(100%, 19rem); margin: auto; }
+.card-back img { display: block; width: 100%; border-radius: 10px; }
+.inside { color: #152d44; }
+.inside-artwork { position: relative; overflow: hidden; border-radius: 5px; }
+.inside-artwork video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+}
+.inside-artwork video.playing { opacity: 1; }
+.inside-greeting { margin: .65rem 0 .3rem; font: 700 1.06rem/1.45 Georgia, serif; }
+#preview-personal { white-space: pre-wrap; overflow-wrap: anywhere; font: 1rem/1.4 Georgia, serif; }
+#preview-personal:empty { display: none; }
+.personalize { display: grid; gap: .35rem; margin-top: .6rem; }
+.personalize label { font-weight: 700; }
+.personalize p { color: #c8dcec; font-size: .85rem; margin: 0; }
+#personalization { width: min(100%, 19rem); margin: 0 auto; }
+#personalization summary { color: #c8dcec; font-size: .85rem; cursor: pointer; padding: .35rem .6rem; }
+#personalization textarea { width: 100%; resize: vertical; font: inherit; padding: .45rem; border-radius: 6px; }
+@media (max-width: 700px) { .collection { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[hidden] { display: none !important; }
+
+.personalize input, .personalize button, #received-envelope button, #delivery button {
+  min-height: 44px; padding: .5rem .7rem; border: 1px solid #83bad6; border-radius: 8px; background: #173b5e; color: #fff;
+}
+#delivery a, #received-envelope a { display:inline-block; margin:.6rem .7rem .6rem 0; }
+
+
+/* Isolated Renewal reader: approved navy frame, sealed envelope and paper fold. */
+.monogram{padding:0;border:1px solid #6ba4d0;border-radius:5px;background:#07162b;overflow:hidden}
+.card-choice .cover{border-radius:4px;overflow:hidden}
+.cover strong{color:#f7e4ba;background:#102946;margin:0;padding:.52rem .3rem}
+#preview-pages{perspective:1800px;position:relative;isolation:isolate;display:grid;overflow:hidden}
+#preview-pages>.sheet{grid-area:1/1;position:relative;align-self:start;width:min(100%,24rem)}
+#preview-pages .monogram{border-radius:5px}
+#preview-pages .sheet img{border-radius:0;max-width:100%}
+.cover-turn,.envelope-button{display:block;width:100%;border:0;background:transparent;padding:0;cursor:pointer}
+.cover-turn img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain}
+.envelope-button img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+#preview-pages .sealed-sheet{border:0;background:transparent}
+#preview-pages .inside{background:#102946;color:#f6f1e5}
+.inside-artwork{border-radius:0}
+.inside-greeting,#preview-personal,.recipient-names{color:#f9eed8;padding:0 .8rem}
+.inside-greeting{min-height:2.75em;font-weight:normal;line-height:1.52;overflow-wrap:anywhere}
+#preview-personal:not(:empty){margin:.75rem .1rem;border-top:1px solid #ad915b;padding-top:.65rem}
+.recipient-names{font-size:.87rem;color:#d7b974;font-style:italic;margin:.4rem 0}
+.preview-nav,#personalization{width:min(100%,24rem)}
+#renewal-motion-controls{display:flex;justify-content:center;gap:.65rem;margin:.4rem auto .55rem}
+#renewal-motion-controls button{padding:.5rem .75rem;border:1px solid #537fa5;border-radius:20px;background:#18334f;color:white;font:600 .8rem system-ui;min-height:42px}
+#preview-pages .renewal-turn-ghost{grid-area:1/1;z-index:10;pointer-events:none;backface-visibility:hidden;align-self:start;transform-origin:left center;animation:renewal-forward .7s cubic-bezier(.22,.65,.15,1) forwards}
+#preview-pages .renewal-turn-ghost.turn-back{transform-origin:right center;animation-name:renewal-back}
+#preview-pages .renewal-turn-ghost.envelope-out{animation:renewal-envelope-out .7s ease forwards}
+#preview-pages .envelope-in{animation:renewal-envelope-in .7s cubic-bezier(.22,.65,.15,1) both}
+@keyframes renewal-forward{to{transform:rotateY(-90deg);opacity:.4}}
+@keyframes renewal-back{to{transform:rotateY(90deg);opacity:.4}}
+@keyframes renewal-envelope-out{from{opacity:1}to{transform:translateY(12%);opacity:0}}
+@keyframes renewal-envelope-in{from{transform:translateY(20%);opacity:.2}to{transform:translateY(0);opacity:1}}
+.card-back{position:relative;overflow:hidden;border:1px solid #b99c58;border-radius:5px}
+#preview-pages .card-back img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;background:#08192d}
+.renewal-farewell-heart{position:absolute;bottom:12%;font-size:1rem;color:#77caff;pointer-events:none;animation:renewal-farewell 2.4s ease-out both}
+.renewal-farewell-heart:nth-of-type(odd){color:#d6b364}
+@keyframes renewal-farewell{from{transform:translateY(0) scale(.8);opacity:0}25%{opacity:.85}to{transform:translateY(-160px) scale(1.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){#preview-pages .renewal-turn-ghost,#preview-pages .envelope-in,.renewal-farewell-heart{animation:none!important}}

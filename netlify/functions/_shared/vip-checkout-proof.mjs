@@ -46,6 +46,7 @@ function permitted(flow,orderId,amountCents){
  if(flow==="nyc-personalized-vip")return personalized.test(orderId)&&amountCents===1699;
  if(flow==="anniversary-motion")return anniversary.test(orderId)&&amountCents===399;
  if(flow==="motion_live_v1")return uuid.test(orderId)&&amountCents===699;
+ if(flow==="new_year_2027_live_v1")return uuid.test(orderId)&&amountCents===444;
  if(!traditional.has(flow)||!uuid.test(orderId))return false;
  return (flow==="birthday_hugs_live_v1"?[222,299,333,399,444,499]:[222,299]).includes(amountCents);
 }
@@ -111,3 +112,4 @@ export function verifiedVipFromSession(key,session,paidAt,expectedPaymentLink){
  return {verifiedAccountEmail:email,checkoutSessionId:sessionId,paidAmountCents:session.amount_total,
    currency:"usd",paidAt:new Date(paidAt*1000),paymentIntentId:paymentIntent};
 }
+
