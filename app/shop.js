@@ -130,13 +130,17 @@ function renderFilters() {
 function clearAll() { for (const key of FILTER_KEYS) state[key] = ""; state.q = ""; $("shop-search").value = ""; update(); }
 
 function cardNode(card) {
+  const featured = data.categoryAnimations?.some(item => item.featuredCardId === card.id && (!state.collection || item.category === state.collection));
   const cover = el("img", { src: card.cover, alt: card.title + " card cover", loading: "lazy", decoding: "async" });
   const meta = el("div", { class: "card-meta" }, el("span", { class: "pill", text: card.price === "Free" ? "FREE" : card.price }),
-    card.animated ? el("span", { class: "pill animated", text: "▶ ANIMATED" }) : null);
+    card.animated ? el("span", { class: "pill animated", text: featured ? "▶ FEATURED ANIMATED HUG" : "▶ ANIMATED" }) : null);
   return el("article", { class: "card" },
     el("div", { class: "card-cover" }, el("a", { href: card.previewUrl, tabindex: "-1", "aria-hidden": "true" }, el("span", { class: "catalog-hug-frame" }, cover))),
     el("div", { class: "card-body" }, meta, el("h3", { text: card.title }), el("p", { text: collectionTitle(card.primary) }),
-      el("a", { class: "button navy", href: card.previewUrl, "aria-label": "Preview and send " + card.title }, card.price === "Free" ? "Open free card →" : "Preview & send →")));
+      el("a", { class: "button navy", href: card.previewUrl, "aria-label": "Preview and send " + card.title }, card.price === "Free" ? "Open free card →" : "Preview & send →"),
+      card.animationUpgrade ? el("div", { class: "animation-upgrade" },
+        el("a", { href: card.animationUpgrade.requestUrl, "aria-label": "Request a paid animation upgrade for " + card.title }, "Request animation →"),
+        el("small", { text: card.animationUpgrade.disclosure })) : null));
 }
 
 function shopLink(params) {
@@ -188,6 +192,8 @@ function update() {
   renderFilters();
   renderCollections();
   const results = data.cards.filter(card => matches(card));
+  const featuredId = data.categoryAnimations?.find(c => c.category === state.collection)?.featuredCardId;
+  if (featuredId) results.sort((a,b) => Number(b.id === featuredId) - Number(a.id === featuredId));
   $("results-title").textContent = state.collection ? collectionTitle(state.collection) : state.format === "animated" ? "Exclusive animated HUGs" : "Ready to send";
   $("shop-grid").replaceChildren(...results.map(cardNode));
   $("results-count").textContent = results.length === 1 ? "1 card" : results.length + " cards";
