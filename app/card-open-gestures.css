@@ -21,7 +21,7 @@
 
 
 /* Signature paper reveal: preserve the real reader, then fold the outgoing visual sheet. */
-#story.hugs-paper-turn-enabled{position:relative;isolation:isolate}
+#story.hugs-paper-turn-enabled{position:relative;isolation:isolate;perspective:1800px}
 #story.hugs-paper-turn-enabled>.story-page:not(.hugs-signature-back){animation:none!important}
 #story .hugs-fold-snapshot{position:absolute!important;pointer-events:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden!important;will-change:transform,opacity}
 #story .hugs-fold-snapshot::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(4,17,39,.08),transparent 16%,transparent 84%,rgba(4,17,39,.08));}

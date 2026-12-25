@@ -133,7 +133,7 @@
 document.addEventListener("click",function(e){const el=e.target.closest(".signature-hug-premium,.signature-hug-action");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=el.getBoundingClientRect();for(let i=0;i<7;i++){const heart=document.createElement("span");heart.className="signature-heart";heart.setAttribute("aria-hidden","true");heart.textContent=i%2?"♡":"♥";heart.style.left=(r.left+r.width*(.22+i*.09))+"px";heart.style.top=(r.top+r.height*.5)+"px";heart.style.setProperty("--size",(16+i%3*3)+"px");heart.style.setProperty("--dx",((i-3)*19)+"px");document.body.append(heart);setTimeout(()=>heart.remove(),1150)}},true);
 </script><script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-<link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-2"><script defer src="/app/card-open-gestures.js?v=paper-turn-2"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+<link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/card-open-gestures.js?v=paper-turn-3"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#birthdays">Back to Birthdays</a></header>

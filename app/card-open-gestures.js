@@ -75,13 +75,13 @@
       setTimeout(()=>{
         if(transition!==turn)return;
         if(story.hidden||activePage()===panel||motion.matches){finishTurn();return}
-        const angle=backward?88:-88,hinge=backward?"right center":"left center";
+        const angle=backward?-88:88,hinge=backward?"right center":"left center";
         try {
           turn.animation=sheet.animate([
-            {transform:"perspective(1200px) rotateY(0deg)",transformOrigin:hinge,filter:"brightness(1)",opacity:1},
-            {transform:"perspective(1200px) rotateY("+(angle*.48)+"deg)",transformOrigin:hinge,filter:"brightness(.94)",opacity:1,offset:.42},
-            {transform:"perspective(1200px) rotateY("+(angle*.88)+"deg)",transformOrigin:hinge,filter:"brightness(.82)",opacity:.94,offset:.82},
-            {transform:"perspective(1200px) rotateY("+angle+"deg)",transformOrigin:hinge,filter:"brightness(.76)",opacity:0}
+            {transform:"rotateY(0deg)",transformOrigin:hinge,filter:"brightness(1)",opacity:1},
+            {transform:"rotateY("+(angle*.48)+"deg)",transformOrigin:hinge,filter:"brightness(.94)",opacity:1,offset:.42},
+            {transform:"rotateY("+(angle*.88)+"deg)",transformOrigin:hinge,filter:"brightness(.82)",opacity:.94,offset:.82},
+            {transform:"rotateY("+angle+"deg)",transformOrigin:hinge,filter:"brightness(.76)",opacity:0}
           ],{duration:700,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
           turn.animation.onfinish=()=>{if(transition===turn)finishTurn()};
         }catch{finishTurn()}
