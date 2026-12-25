@@ -174,20 +174,20 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
   },
   {
     "id": "christmas",
-    "title": "Christmas HUGs",
+    "title": "Winter Holiday HUGs",
     "cards": [
       {
         "title": "Deck the Halls. Not Your Relatives.",
         "group": "Humor",
-        "greeting": "Less drama, more love. Merry Christmas!",
+        "greeting": "Less drama, more love. Happy Holidays!",
         "wish": "Here’s to laughter, good food, and room for love.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-01.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-01.webp"
       },
       {
-        "title": "A Peaceful Christmas",
+        "title": "A Peaceful Winter Holiday",
         "group": "Peace",
-        "greeting": "Wishing you a peaceful Christmas.",
+        "greeting": "Wishing you a peaceful winter holiday.",
         "wish": "May you find quiet moments to breathe and feel cared for.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-02.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-02.webp"
@@ -204,7 +204,7 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "title": "Faith, Hope & Blessings",
         "group": "Faith",
         "greeting": "May faith and hope carry you through the season.",
-        "wish": "Wishing you peace, renewed hope, and Christmas blessings.",
+        "wish": "Wishing you peace, renewed hope, and holiday blessings.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-04.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-04.webp"
       },
@@ -212,20 +212,20 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "title": "The Greatest Gifts",
         "group": "Love",
         "greeting": "The love we give each other is the greatest gift.",
-        "wish": "May the people who show up for you bring warmth to your Christmas.",
+        "wish": "May the people who show up for you bring warmth to your holiday.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-05.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-05.webp"
       },
       {
-        "title": "Christmas Filled With Love and Kindness",
+        "title": "May Your Holiday Be Filled With Love and Kindness",
         "group": "Love",
-        "greeting": "May your Christmas be filled with love and kindness.",
+        "greeting": "May your holiday be filled with love and kindness.",
         "wish": "I hope you give and receive kindness in the little moments this season.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-06.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-06.webp"
       },
       {
-        "title": "Crazy Family. Beautiful Christmas.",
+        "title": "Crazy Family. Beautiful Holiday.",
         "group": "Humor",
         "greeting": "Wishing you laughter and love.",
         "wish": "Here’s to making room for each other and laughing a little along the way.",
@@ -233,15 +233,15 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-07.webp"
       },
       {
-        "title": "Missing You Beneath the Christmas Lights.",
+        "title": "Missing You Beneath the Holiday Lights.",
         "group": "Remembrance",
         "greeting": "Holding you close in my thoughts.",
-        "wish": "The lights bring back memories of you. I’m carrying those memories with me this Christmas.",
+        "wish": "The lights bring back memories of you. I’m carrying those memories with me this holiday season.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-08.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-08.webp"
       },
       {
-        "title": "May Christmas Bring Your Heart Healing.",
+        "title": "May This Holiday Bring Your Heart Healing.",
         "group": "Healing",
         "greeting": "Wishing you comfort and healing.",
         "wish": "Take this season at your own pace. I hope a quiet moment brings you some comfort.",
@@ -251,7 +251,7 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
       {
         "title": "It’s Okay Not to Be Merry Every Moment.",
         "group": "Healing",
-        "greeting": "Be gentle with yourself this Christmas.",
+        "greeting": "Be gentle with yourself this holiday season.",
         "wish": "However today feels, you have room to feel it. I’m thinking of you.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-10.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-10.webp"
@@ -265,7 +265,7 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-11.webp"
       },
       {
-        "title": "Different Branches. One Christmas Tree.",
+        "title": "Different Branches. One Holiday Tree.",
         "group": "Family",
         "greeting": "There is room for all of us.",
         "wish": "May the traditions we make together leave room for every branch of the family.",
@@ -281,17 +281,17 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-13.webp"
       },
       {
-        "title": "The True Gift of Christmas",
+        "title": "The True Gift of the Season",
         "group": "Faith",
         "greeting": "May the peace of Christ fill your heart and home.",
-        "wish": "Wishing you the hope, joy, and love of the Christmas story.",
+        "wish": "Wishing you hope, joy, and love this holiday season.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-14.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-14.webp"
       },
       {
         "title": "Wishing You Peace, Healing & Light",
         "group": "Healing",
-        "greeting": "May peace and gentle light find you this Christmas.",
+        "greeting": "May peace and gentle light find you this holiday season.",
         "wish": "I’m wishing you time to rest and someone to lean on when you need it.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-15.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-15.webp"
@@ -305,18 +305,18 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-16.webp"
       },
       {
-        "title": "Merry Christmas!",
+        "title": "Happy Holidays!",
         "group": "Joy",
-        "greeting": "Wishing you a warm and beautiful Christmas.",
+        "greeting": "Wishing you a warm and beautiful Holiday.",
         "wish": "May family, friends, and the people you love bring happiness to your day.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-17.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-17.webp"
       },
       {
-        "title": "Create Your Own Christmas HUG.",
+        "title": "Create Your Own Holiday HUG.",
         "group": "Personalize",
         "greeting": "",
-        "wish": "May the care you put into this HUG make someone’s Christmas a little brighter.",
+        "wish": "May the care you put into this HUG make someone’s Holiday a little brighter.",
         "cover": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-18.webp",
         "inside": "https://hugslinks-card-app.netlify.app/assets/christmas-2026/inside-18.webp"
       },
@@ -652,3 +652,4 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
 export function getDesign(collection, index) {
   return collections.find(item => item.id === collection)?.cards[index];
 }
+

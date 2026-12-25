@@ -18,13 +18,20 @@ const envelope = get('open-renewal-envelope');
 const notes = new Map();
 const pageNames = ['Cover', 'Inside', 'Back cover'];
 let selected;
-let page = 0;
+let page = -1;
 let recipientView = false;
 let recipientToken = '';
 let senderToken = '';
 let recordOpen = false;
 let checkoutReady = false;
 let finishMessage = () => {};
+let turning = false, transitionTimer = 0, storyVersion = 0;
+let recipientNames = '';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionControls = get('renewal-motion-controls');
+const motionToggle = get('renewal-motion-toggle');
+const motionReplay = get('renewal-motion-replay');
+
 
 function imageFor(card, lazy = false) {
   const image = document.createElement('img');
@@ -45,67 +52,149 @@ function coverFor(card, lazy = false) {
   return cover;
 }
 
-function showPage(index) {
-  finishMessage();
-  pages.querySelector('video')?.pause();
-  page = index;
+function typeGreeting(element, text) {
+  if (reducedMotion.matches) { element.textContent = text; return () => {}; }
+  const graphemes = typeof Intl.Segmenter === 'function'
+    ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(x=>x.segment)
+    : Array.from(text);
+  let i = 0, timer;
+  element.textContent = '';
+  function tick() {
+    if (!element.isConnected) return;
+    const char = graphemes[i++];
+    element.textContent += char;
+    if (i < graphemes.length) timer = setTimeout(tick, /[.!?…]/.test(char) ? 200 : /[,;]/.test(char) ? 130 : 56);
+  }
+  timer = setTimeout(tick, 100);
+  return () => { clearTimeout(timer); element.textContent = text; };
+}
+
+function makeSheet(index) {
   const sheet = document.createElement('div');
-  sheet.className = page === 2 ? 'sheet card-back' : 'sheet monogram';
-  if (page === 0) {
-    sheet.append(imageFor(selected));
-  } else if (page === 1) {
+  sheet.className = index === 2 ? 'sheet card-back' : index === -1 ? 'sheet sealed-sheet' : 'sheet monogram';
+  if (index === -1) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'envelope-button';
+    button.setAttribute('aria-label', 'Open your sealed HUG');
+    const img = document.createElement('img');
+    img.src = '/assets/envelope-fully-sealed.webp'; img.alt = 'Closed HUGSLinks navy and gold envelope';
+    img.width = img.height = 960;
+    button.append(img); button.addEventListener('click', advance); sheet.append(button);
+  } else if (index === 0) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'cover-turn';
+    button.setAttribute('aria-label', 'Open the ' + selected.title + ' card');
+    button.append(imageFor(selected)); button.addEventListener('click', advance); sheet.append(button);
+  } else if (index === 1) {
     sheet.classList.add('inside');
-    const greeting = document.createElement('p');
-    greeting.className = 'inside-greeting';
+    const greeting = document.createElement('p'); greeting.className = 'inside-greeting';
     greeting.textContent = selected.wish;
-    const personal = document.createElement('p');
-    personal.id = 'preview-personal';
+    const personal = document.createElement('p'); personal.id = 'preview-personal';
     personal.textContent = note.value;
-    const artwork = document.createElement('div');
-    artwork.className = 'inside-artwork';
-    artwork.append(imageFor(selected));
-    sheet.append(artwork, greeting, personal);
+    const names = document.createElement('p'); names.className='recipient-names'; names.textContent=recipientNames; names.hidden=!recipientNames;
+    const artwork = document.createElement('div'); artwork.className = 'inside-artwork';
+    artwork.append(imageFor(selected)); sheet.append(artwork, greeting, names, personal);
   } else {
     const back = document.createElement('img');
-    back.src = '/assets/hugs-card-back.webp';
-    back.alt = 'HUGSCARDS house and heart on a navy back cover';
+    back.src = '/assets/hugs-signature-back.webp';
+    back.width=900;back.height=1200;
+    back.alt = 'HUGSCARDS signature navy and gold back: Give a Hug. Get a Hug.';
     sheet.append(back);
   }
-  pages.replaceChildren(sheet);
-  if (page === 1) {
-    playInsideArtwork(sheet.querySelector('.inside-artwork'), selected.id);
-    finishMessage = typeCardMessage(sheet.querySelector('.inside-greeting'), get('preview-personal'));
+  return sheet;
+}
+function clearMotion() {
+  clearTimeout(transitionTimer);
+  pages.querySelectorAll('.renewal-turn-ghost').forEach(node=>node.remove());
+  pages.querySelector('video')?.pause();
+  finishMessage(); finishMessage = () => {};
+  turning=false; motionControls.hidden=true;
+}
+function farewell(sheet) {
+  if (reducedMotion.matches) return;
+  for(let i=0;i<6;i++){
+    const heart=document.createElement('span');heart.className='renewal-farewell-heart';
+    heart.setAttribute('aria-hidden','true');heart.textContent='♥';
+    heart.style.left=(13+i*15)+'%';heart.style.animationDelay=(i*.13)+'s';
+    sheet.append(heart);
   }
-  count.textContent = pageNames[page] + ' · ' + (page + 1) + ' of 3';
-  previous.disabled = page === 0;
-  previous.textContent = ['Back', 'Cover', 'Inside'][page];
-  next.textContent = ['Read inside', 'Back cover', 'Read again'][page];
+}
+function updateNav() {
+  count.textContent = page === -1 ? 'Sealed envelope' : pageNames[page] + ' · ' + (page + 1) + ' of 3';
+  previous.disabled = page < 0;
+  previous.textContent = ['Back','Envelope','Cover','Inside'][page+1];
+  next.textContent = ['Open Your HUG','Read inside','Back cover','Read again'][page+1];
+}
+function showPage(index, initial=false) {
+  if(!selected||turning||index< -1||index>2) return;
+  const oldPage=page, old=pages.querySelector('.sheet');
+  finishMessage(); finishMessage=()=>{};
+  pages.querySelector('video')?.pause();motionControls.hidden=true;
+  page=index;
+  const sheet=makeSheet(index);
+  const animate=!initial&&!reducedMotion.matches&&!!old;
+  let ghost=null;
+  if(animate){
+    ghost=old.cloneNode(true);
+    ghost.querySelectorAll('video').forEach(v=>v.remove());
+    ghost.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    ghost.querySelectorAll('button').forEach(e=>{e.disabled=true;e.tabIndex=-1});
+    ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+    ghost.classList.add('renewal-turn-ghost');
+    if(index===0&&oldPage===-1){ghost.classList.add('envelope-out');sheet.classList.add('envelope-in');}
+    else ghost.classList.add(index<oldPage?'turn-back':'turn-forward');
+    turning=true;
+  }
+  pages.replaceChildren(sheet);
+  if(ghost)pages.append(ghost);
+  updateNav();
+  const version=++storyVersion;
+  const reveal=()=>{
+    if(version!==storyVersion||!preview.open)return;
+    ghost?.remove();sheet.classList.remove('envelope-in');turning=false;
+    if(page===1){playInsideArtwork(sheet.querySelector('.inside-artwork'),selected.id);finishMessage=typeGreeting(sheet.querySelector('.inside-greeting'),selected.wish);}
+    if(page===2)farewell(sheet);
+  };
+  if(animate)transitionTimer=setTimeout(reveal,700);
+  else queueMicrotask(reveal);
 }
 
 function playInsideArtwork(artwork, id) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
   const video = document.createElement('video');
   video.defaultMuted = video.muted = true;
   video.playsInline = true;
   video.disablePictureInPicture = true;
   video.disableRemotePlayback = true;
   video.setAttribute('aria-hidden', 'true');
-  video.addEventListener('playing', () => video.classList.add('playing'), { once: true });
-  video.addEventListener('error', () => video.remove());
+  video.addEventListener('playing', () => { video.classList.add('playing');motionToggle.textContent='Pause animation'; });
+  video.addEventListener('pause', () => { motionToggle.textContent=video.ended?'Play animation':'Resume animation'; });
+  video.addEventListener('ended', () => { motionToggle.textContent='Play animation'; });
+  video.addEventListener('error', () => { video.remove();motionControls.hidden=true; });
   video.src = '/assets/seasonal/new-year-2027/' + id + '.mp4';
-  artwork.append(video);
-  video.play().catch(() => video.remove());
+  artwork.append(video);motionControls.hidden=false;
+  motionToggle.textContent='Play animation';
+  if(!reducedMotion.matches)video.play().catch(()=>{motionToggle.textContent='Play animation';});
+}
+motionToggle.addEventListener('click',()=>{const v=pages.querySelector('video');if(!v)return;if(v.paused){if(v.ended)v.currentTime=0;v.play().catch(()=>{});}else v.pause();});
+motionReplay.addEventListener('click',()=>{const v=pages.querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{});}});
+function advance() {
+  if(turning)return;
+  if(page===-1&&recordOpen){
+    recordOpen=false;
+    request({body:{action:'record-open',token:recipientToken}}).catch(()=>{recordOpen=true;});
+  }
+  showPage(page===2?-1:page+1);
 }
 
 function previewCard(card) {
+  clearMotion();
   selected = card;
   title.textContent = card.title;
   note.value = notes.get(card.id) || '';
   get('personalization').open = false;
   checkout.hidden = recipientView || !checkoutReady;
-  showPage(0);
   if (!preview.open) preview.showModal();
+  showPage(-1,true);
 }
 
 for (const [index, card] of cards.entries()) {
@@ -123,22 +212,23 @@ for (const [index, card] of cards.entries()) {
 get('close-preview').addEventListener('click', () => preview.close());
 preview.addEventListener('close', () => {
   if (preview.open) return;
-  finishMessage();
-  pages.querySelector('video')?.pause();
+  storyVersion++; clearMotion();
 });
 previous.addEventListener('click', () => showPage(page - 1));
-next.addEventListener('click', () => showPage((page + 1) % pageNames.length));
+next.addEventListener('click', advance);
+let touchStart=null;
+pages.addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchStart={x:t.clientX,y:t.clientY};},{passive:true});
+pages.addEventListener('touchend',e=>{if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart.x,dy=t.clientY-touchStart.y;touchStart=null;if(page===-1&&dy< -55)advance();else if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){if(dx<0)advance();else showPage(page-1);}},{passive:true});
 note.addEventListener('input', () => {
   notes.set(selected.id, note.value);
   const personal = get('preview-personal');
   if (personal) {
-    finishMessage();
     personal.textContent = note.value;
   }
 });
 
 const direct = cards.find(card => card.id === new URLSearchParams(location.search).get('card'));
-if (direct) previewCard(direct);
+if (direct && !/[#&](?:open|sent|hug|complimentary|buyer)=/.test(location.hash) && !new URLSearchParams(location.search).has('session_id')) previewCard(direct);
 
 const live = location.origin === 'https://hugslinks.com';
 const params = new URLSearchParams(location.search);
@@ -221,10 +311,11 @@ async function loadDelivery() {
     selected = cards[card.card];
     notes.set(selected.id, card.message);
     const greeting = [card.recipient ? 'For '+card.recipient : '', card.sender ? 'From '+card.sender : ''].filter(Boolean).join(' · ');
+    recipientNames=greeting;
     get('delivery-greeting').textContent = greeting;
     get('received-envelope').hidden=false;
     get('personalization').hidden=true;
-    recordOpen = result.tracksOpens;
+    recordOpen = !!(recipientToken && result.tracksOpens);
     if (senderToken) showSenderStatus(result);
     if (recipientToken) {
       get('save-received').hidden=false;
@@ -232,17 +323,12 @@ async function loadDelivery() {
         sessionStorage.setItem('hugs-pending-traditional',JSON.stringify({collection:'new-year-2027',token:recipientToken}));
       });
     }
+    previewCard(selected);
   } catch (error) {
     showDelivery(error.message);
   }
 }
-envelope.addEventListener('click', () => {
-  previewCard(selected);
-  if (recordOpen) {
-    recordOpen=false;
-    request({body:{action:'record-open',token:recipientToken}}).catch(()=>{recordOpen=true;});
-  }
-});
+envelope.addEventListener('click', () => { if(selected) previewCard(selected); });
 checkout.addEventListener('submit', async event => {
   event.preventDefault();
   if (!checkoutReady || !selected || recipientView) return;
@@ -274,3 +360,4 @@ if (live) {
   }).catch(()=>{});
   window.HugsVipCheckout?.mount(checkout,get('buy-renewal'));
 }
+

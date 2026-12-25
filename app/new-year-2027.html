@@ -6,11 +6,10 @@
   <meta name="theme-color" content="#081d36">
   <meta name="robots" content="noindex">
   <title>The Renewal Collection · HUGSLinks Cards</title>
-  <link rel="stylesheet" href="/app/new-year-2027.css?v=quiet">
+  <link rel="stylesheet" href="/app/new-year-2027.css?v=renewal-cinematic-1">
   <script src="/app/card-text.js" defer></script>
   <script src="/app/vip-checkout-opt-in.js" defer></script>
-  <script type="module" src="/app/new-year-2027.js?v=quiet"></script>
-<script src="/app/card-message.js" defer></script>
+  <script type="module" src="/app/new-year-2027.js?v=renewal-cinematic-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -45,8 +44,9 @@
     <nav class="preview-nav" aria-label="Card pages">
       <button type="button" id="previous-page">Back</button>
       <p id="page-count" aria-live="polite"></p>
-      <button type="button" id="next-page">Read inside</button>
+      <button type="button" id="next-page">Open Your HUG</button>
     </nav>
+    <div id="renewal-motion-controls" hidden aria-label="Animation controls"><button type="button" id="renewal-motion-toggle">Pause animation</button><button type="button" id="renewal-motion-replay">Replay animation</button></div>
     <details id="personalization">
       <summary>Add a personal note</summary>
       <textarea id="message" aria-label="Personal note" maxlength="240" rows="2"></textarea>
@@ -69,3 +69,4 @@
   </dialog>
 </body>
 </html>
+

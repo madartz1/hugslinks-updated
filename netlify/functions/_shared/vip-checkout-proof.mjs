@@ -112,3 +112,4 @@ export function verifiedVipFromSession(key,session,paidAt,expectedPaymentLink){
  return {verifiedAccountEmail:email,checkoutSessionId:sessionId,paidAmountCents:session.amount_total,
    currency:"usd",paidAt:new Date(paidAt*1000),paymentIntentId:paymentIntent};
 }
+

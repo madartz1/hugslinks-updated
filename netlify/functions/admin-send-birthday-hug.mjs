@@ -229,3 +229,4 @@ export default makeBirthdayAdminHandler({
     return delivery.send(...args);
   }
 });
+

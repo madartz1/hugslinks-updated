@@ -1,0 +1,20 @@
+/* Keep accessible labels without duplicating the greeting artwork visually. */
+#card-editor{position:relative}
+#card-editor .card-editor-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+#selected-cover[role="button"],#preview-cover[role="button"]{cursor:pointer}
+#selected-cover[role="button"]:focus-visible,#preview-cover[role="button"]:focus-visible{outline:2px solid #8ce1ff;outline-offset:3px}
+#story{touch-action:pan-y}
+
+/* Original envelope scene with the approved closed artwork and a matching card lift. */
+#open-envelope{touch-action:none}
+#envelope .envelope-sealed{transform:translateY(-20%)}
+#envelope .cinematic-letter,#envelope .cinematic-pocket{visibility:hidden;opacity:0;pointer-events:none}
+#envelope.cinematic-opening .envelope-sealed{display:block!important;z-index:1;animation:hug-seal-fade .66s .09s both}
+#envelope.cinematic-opening .envelope-open,#envelope.cinematic-opening .cinematic-pocket{visibility:visible;position:absolute;inset:0 auto auto 0;width:100%;height:auto;transform:translateY(-24%);object-fit:initial;animation:hug-open-fade .66s .05s both;z-index:2}
+#envelope.cinematic-opening .cinematic-pocket{clip-path:polygon(18.9% 37%,50% 51%,81.5% 37%,83% 79%,17% 79%);z-index:5}
+#envelope.cinematic-opening .cinematic-letter{visibility:visible;position:absolute;left:50%;right:auto;top:26%;width:30%;height:auto;aspect-ratio:3/4;object-fit:contain;border:2px solid #efd8a1;border-radius:4px;z-index:4;animation:hug-card-lift .92s .46s cubic-bezier(.2,.75,.22,1) both}
+@keyframes hug-seal-fade{from{opacity:1;transform:translateY(-20%) scale(1)}to{opacity:0;transform:translateY(-20%) scale(1.035)}}
+@keyframes hug-open-fade{from{opacity:0;transform:translateY(-24%) scale(.92)}to{opacity:1;transform:translateY(-24%) scale(1)}}
+@keyframes hug-card-lift{0%{opacity:0;transform:translate(-50%,55%) scale(.88)}18%{opacity:1}70%,100%{opacity:1;transform:translate(-50%,-40%) scale(1.05)}}
+.card-media-actions{display:flex;justify-content:center;gap:8px;margin:10px auto;max-width:360px;flex-wrap:wrap}.card-media-actions[hidden]{display:none!important}.card-media-actions button{min-height:44px;padding:8px 14px;border:1px solid #6f9cc1;border-radius:999px;background:#102d4d;color:#edf7ff;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#envelope.cinematic-opening *{animation:none!important}}
