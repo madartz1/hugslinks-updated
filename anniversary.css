@@ -171,3 +171,6 @@ input, textarea { display: block; width: 100%; margin-top: 6px; border: 1px soli
 @keyframes hugs-back-float{0%{opacity:.6;transform:translateY(14px) rotateY(-8deg) scale(.97)}43%{opacity:1;transform:translateY(-6px) rotateY(0deg)}100%{opacity:1;transform:none}}
 @keyframes hugs-heart-away{0%{opacity:0;transform:translate(0,8px) scale(.45)}20%{opacity:.88}70%{opacity:.64}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.5)}}
 @media(prefers-reduced-motion:reduce){#story .story-page.hugs-signature-back:not([hidden]),.story-card .story-page.hugs-signature-back:not([hidden]),.hugs-signature-back:not([hidden]),.book.back-visible .back-page{animation:none!important}.hugs-farewell{display:none!important}}
+
+/* Shared fold owns only visual turns. */
+.story-card.hugs-universal-turning>.story-page{animation:none!important}.story-card.hugs-universal-turning .hugs-farewell span{animation:none!important}
