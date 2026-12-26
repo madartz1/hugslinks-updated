@@ -18,3 +18,12 @@
 @keyframes hug-card-lift{0%{opacity:0;transform:translate(-50%,55%) scale(.88)}18%{opacity:1}70%,100%{opacity:1;transform:translate(-50%,-40%) scale(1.05)}}
 .card-media-actions{display:flex;justify-content:center;gap:8px;margin:10px auto;max-width:360px;flex-wrap:wrap}.card-media-actions[hidden]{display:none!important}.card-media-actions button{min-height:44px;padding:8px 14px;border:1px solid #6f9cc1;border-radius:999px;background:#102d4d;color:#edf7ff;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#envelope.cinematic-opening *{animation:none!important}}
+
+
+/* Signature paper reveal: preserve the real reader, then fold the outgoing visual sheet. */
+#story.hugs-paper-turn-enabled{position:relative;isolation:isolate;perspective:1800px}
+#story.hugs-paper-turn-enabled>.story-page:not(.hugs-signature-back){animation:none!important}
+#story .hugs-fold-snapshot{position:absolute!important;pointer-events:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden!important;will-change:transform,opacity}
+#story .hugs-fold-snapshot::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(4,17,39,.08),transparent 16%,transparent 84%,rgba(4,17,39,.08));}
+#story.hugs-paper-turn-active .hugs-signature-back:not([hidden]),#story.hugs-paper-turn-active .hugs-signature-back .hugs-farewell span{animation:none!important}
+@media(prefers-reduced-motion:reduce){#story .hugs-fold-snapshot{display:none!important}}
