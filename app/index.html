@@ -62,9 +62,11 @@ a.button.hugslinks-animated-cta:hover{border-color:#f7d28a;box-shadow:0 4px 18px
 .christmas-grid a{display:grid;gap:.45rem;text-decoration:none}.christmas-grid a:hover{text-decoration:underline}
 @media(max-width:600px){.christmas-lead{grid-template-columns:1fr}.christmas-lead-cover{width:min(58%,12rem);margin:auto}.christmas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><style id="homepage-card-carousel-css">
-#homepage-card-showcase{min-width:0;margin:1.5rem 0;padding:clamp(12px,3vw,24px);border:1px solid #436496;border-radius:1.5rem;background:linear-gradient(180deg,#071f3b,#041326);color:#f6fbff}
+#homepage-card-showcase{min-width:0;margin:0 0 1.5rem;padding:clamp(12px,3vw,24px);border:1px solid #436496;border-radius:1.5rem;background:linear-gradient(180deg,#071f3b,#041326);color:#f6fbff}
 #homepage-card-showcase .showcase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-#homepage-card-showcase .showcase-head h2{margin:.25rem 0;color:#fff;font-size:clamp(1.35rem,4vw,2rem);line-height:1.2}
+#homepage-card-showcase .showcase-head h1{margin:.25rem 0;color:#fff;font-size:clamp(1.35rem,4vw,2rem);line-height:1.2}
+#homepage-card-showcase .eyebrow{color:#b9efff}
+#cards .storefront-hero-title{font-size:clamp(2rem,4vw,3.35rem);line-height:1.06;max-width:16ch;margin:16px 0 20px;color:inherit}
 #homepage-card-showcase .showcase-head p{margin:0;color:#c8dfef;line-height:1.4}
 #homepage-card-showcase .carousel-controls{display:flex;gap:8px;flex:none;align-items:center}
 #homepage-card-showcase .carousel-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;margin:0;border:1px solid #89c9ef;border-radius:12px;background:#164b76;color:#fff;font-weight:750;cursor:pointer;line-height:1}
@@ -90,25 +92,10 @@ a.button.hugslinks-animated-cta:hover{border-color:#f7d28a;box-shadow:0 4px 18px
 <header class="header"><a class="brand" href="/" aria-label="HUGSLinks home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="42" height="42" alt="HUGSLinks house-and-heart logo" style="object-fit:contain"><span>HUGS Cards<small data-en="HUGS Cards App" data-es="App de HUGS Cards">HUGS Cards App</small></span></a><div class="head-actions"><a class="member-entry" href="#account" id="memberEntry" data-en="Sign in" data-es="Entrar">Sign in</a><button id="language" type="button" aria-label="Cambiar a español">Español</button><button class="install-trigger" type="button" data-en="Add app" data-es="Añadir app">Add app</button></div></header>
 <main id="main" tabindex="-1">
 <section id="cards" class="view">
-<div class="hero storefront-hero">
-  <div class="hero-copy">
-    <span class="eyebrow" data-en="GIVE A HUG. GET A HUG." data-es="DA UN HUG. RECIBE UN HUG.">GIVE A HUG. GET A HUG.</span>
-    <h1 data-en="Beautiful greeting cards. Brought to life. Delivered instantly." data-es="Tarjetas llenas de vida. Envíalas al instante.">Beautiful greeting cards. Brought to life. Delivered instantly.</h1>
-    <p data-en="Find the words for a birthday, a hard day, or just because. Preview your HUG and add a personal note." data-es="Encuentra las palabras para un cumpleaños, un día difícil o porque sí. Mira tu HUG y añade un mensaje personal.">Find the words for a birthday, a hard day, or just because. Preview your HUG and add a personal note.</p>
-    <div class="storefront-actions">
-      <a class="button cream" href="#collection" data-en="Shop ready-to-send cards" data-es="Ver tarjetas listas para enviar">Shop ready-to-send cards</a>
-      <a class="hero-browse" href="/app/create-card.html" data-en="Create your own" data-es="Crea la tuya">Create your own</a>
-    </div>
-  </div>
-  <div class="storefront-covers">
-    <a href="/app/thinking-of-you.html?card=11&amp;preview=1"><img src="/assets/thinking-of-you/card-12.webp" alt="" width="400" height="500" fetchpriority="high"><span>Your Address Can Change. I’m Still Here.</span></a>
-    <a href="/app/birthday-hugs.html?card=0&amp;preview=1"><img src="/assets/birthday-hugs/card-01.webp" alt="" width="400" height="500"><span>You Make Getting Older Look Suspiciously Good.</span></a>
-  </div>
-</div>
 <section id="homepage-card-showcase" aria-labelledby="homepage-card-showcase-title">
   <div class="showcase-head"><div>
     <span class="eyebrow" data-en="GIVE A HUG. GET A HUG." data-es="DA UN HUG. RECIBE UN HUG.">GIVE A HUG. GET A HUG.</span>
-    <h2 id="homepage-card-showcase-title" data-en="Find the HUG that feels right" data-es="Encuentra el HUG ideal">Find the HUG that feels right</h2>
+    <h1 id="homepage-card-showcase-title" data-en="Find the HUG that feels right" data-es="Encuentra el HUG ideal">Find the HUG that feels right</h1>
     <p data-en="Swipe to discover a card. Tap any cover to personalize and send it." data-es="Desliza para descubrir una tarjeta. Toca una portada para personalizarla y enviarla.">Swipe to discover a card. Tap any cover to personalize and send it.</p>
   </div><div class="carousel-controls" aria-label="Card carousel controls">
     <button type="button" class="carousel-button carousel-arrow" id="homepage-carousel-prev" aria-label="Show previous cards" aria-controls="homepage-card-carousel">‹</button>
@@ -116,7 +103,7 @@ a.button.hugslinks-animated-cta:hover{border-color:#f7d28a;box-shadow:0 4px 18px
     <button type="button" class="carousel-button carousel-arrow" id="homepage-carousel-next" aria-label="Show next cards" aria-controls="homepage-card-carousel">›</button>
   </div></div>
   <div class="card-window"><div class="card-track" id="homepage-card-carousel" tabindex="0" aria-label="Featured HUGSLinks cards">
-    <a class="showcase-card" href="/app/thinking-of-you.html?card=0" aria-label="Personalize and purchase this Thinking of You card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/thinking-of-you/card-01.webp" alt="Thinking of You HUGSLinks card cover" width="420" height="560" loading="eager"></span></span><span class="showcase-label"><span>Thinking of You</span><small data-en="Personalize and purchase this card" data-es="Personaliza y compra esta tarjeta">Personalize and purchase this card</small></span></a>
+    <a class="showcase-card" href="/app/thinking-of-you.html?card=0" aria-label="Personalize and purchase this Thinking of You card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/thinking-of-you/card-01.webp" alt="Thinking of You HUGSLinks card cover" width="420" height="560" loading="eager" fetchpriority="high"></span></span><span class="showcase-label"><span>Thinking of You</span><small data-en="Personalize and purchase this card" data-es="Personaliza y compra esta tarjeta">Personalize and purchase this card</small></span></a>
           <a class="showcase-card" href="/app/birthday-hugs.html?card=4" aria-label="Personalize and purchase this Birthday HUGS card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/birthday-hugs/card-05.webp" alt="Birthday HUGSLinks card cover" width="512" height="512" loading="lazy"></span></span><span class="showcase-label"><span>Birthday HUGS</span><small data-en="Personalize and purchase this card" data-es="Personaliza y compra esta tarjeta">Personalize and purchase this card</small></span></a>
           <a class="showcase-card" href="/app/anytime-hugs.html?card=2" aria-label="Personalize and purchase this Anytime HUGS card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/anytime-hugs/card-03.webp" alt="Anytime HUGSLinks card cover" width="600" height="800" loading="lazy"></span></span><span class="showcase-label"><span>Anytime HUGS</span><small data-en="Personalize and purchase this card" data-es="Personaliza y compra esta tarjeta">Personalize and purchase this card</small></span></a>
           <a class="showcase-card" href="/app/all-infinity.html?card=1" aria-label="Personalize and purchase this Infinity card"><span class="showcase-cover"><span class="catalog-hug-frame"><img src="/assets/all-infinity/card-02.webp" alt="Infinity HUGSLinks card cover" width="720" height="960" loading="lazy"></span></span><span class="showcase-label"><span>Infinity Cards</span><small data-en="Personalize and purchase this card" data-es="Personaliza y compra esta tarjeta">Personalize and purchase this card</small></span></a>
@@ -125,6 +112,22 @@ a.button.hugslinks-animated-cta:hover{border-color:#f7d28a;box-shadow:0 4px 18px
   </div></div>
   <div class="showcase-cta"><p data-en="Choose a card for someone who came to mind." data-es="Elige una tarjeta para alguien en quien pensaste.">Choose a card for someone who came to mind.</p><a href="#collection" data-en="Browse all cards →" data-es="Ver todas las tarjetas →">Browse all cards →</a></div>
 </section>
+<div class="hero storefront-hero">
+  <div class="hero-copy">
+    <span class="eyebrow" data-en="GIVE A HUG. GET A HUG." data-es="DA UN HUG. RECIBE UN HUG.">GIVE A HUG. GET A HUG.</span>
+    <h2 class="storefront-hero-title" data-en="Beautiful greeting cards. Brought to life. Delivered instantly." data-es="Tarjetas llenas de vida. Envíalas al instante.">Beautiful greeting cards. Brought to life. Delivered instantly.</h2>
+    <p data-en="Find the words for a birthday, a hard day, or just because. Preview your HUG and add a personal note." data-es="Encuentra las palabras para un cumpleaños, un día difícil o porque sí. Mira tu HUG y añade un mensaje personal.">Find the words for a birthday, a hard day, or just because. Preview your HUG and add a personal note.</p>
+    <div class="storefront-actions">
+      <a class="button cream" href="#collection" data-en="Shop ready-to-send cards" data-es="Ver tarjetas listas para enviar">Shop ready-to-send cards</a>
+      <a class="hero-browse" href="/app/create-card.html" data-en="Create your own" data-es="Crea la tuya">Create your own</a>
+    </div>
+  </div>
+  <div class="storefront-covers">
+    <a href="/app/thinking-of-you.html?card=11&amp;preview=1"><img src="/assets/thinking-of-you/card-12.webp" alt="" width="400" height="500" loading="lazy"><span>Your Address Can Change. I’m Still Here.</span></a>
+    <a href="/app/birthday-hugs.html?card=0&amp;preview=1"><img src="/assets/birthday-hugs/card-01.webp" alt="" width="400" height="500" loading="lazy"><span>You Make Getting Older Look Suspiciously Good.</span></a>
+  </div>
+</div>
+
 <section class="christmas-shelf" data-seasonal-christmas aria-labelledby="christmas-shelf-title">
   <div class="christmas-lead">
     <a class="christmas-lead-cover catalog-hug-frame" href="/app/winter-holidays.html?card=0" aria-label="Deck the Halls. Not Your Relatives."><img width="400" height="533" loading="lazy" decoding="async" src="https://hugslinks-card-app.netlify.app/assets/christmas-2026/card-01.webp" alt=""></a>
