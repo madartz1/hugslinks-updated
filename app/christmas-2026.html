@@ -241,7 +241,7 @@
     function showSelectedCard(index) {
       selected = index;
       const [title, , greeting, wish, artDescription] = cards[index];
-      story.dataset.classicStory = String(index !== 0);
+      story.dataset.classicStory = String(index !== 0 && cards[index][1] !== "Personalize");
       byId("preview-heading").textContent = title;
       selectedCover.src = artworkPath(index);
       selectedCover.alt = title + " card cover";

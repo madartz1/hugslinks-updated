@@ -264,7 +264,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = cards[index];
-      story.dataset.classicStory = String(!card.video && !card.insideVideo);
+      story.dataset.classicStory = String(!card.retired && !card.video && !card.insideVideo);
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
