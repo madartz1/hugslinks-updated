@@ -9,10 +9,10 @@ import {matchesQuery} from '../app/card-taxonomy.mjs';
 
 const when=Date.parse('2026-12-12T00:16:00Z');
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('147 public ready cards have unique permanent IDs and a classified route; future plans cannot be purchased',()=>{
+test('146 public ready cards have unique permanent IDs and a classified route; future plans cannot be purchased',()=>{
  const p=catalogPayload(when);
- assert.equal(p.cards.length,147);
- assert.equal(new Set(p.cards.map(c=>c.id)).size,147);
+ assert.equal(p.cards.length,146);
+ assert.equal(new Set(p.cards.map(c=>c.id)).size,146);
  assert.equal(p.collections.length,30);
  assert.equal(p.collections.flatMap(c=>[...c.subcategories,...c.plannedSubcategories]).length,293);
  for(const c of p.cards){
@@ -29,7 +29,7 @@ test('147 public ready cards have unique permanent IDs and a classified route; f
 });
 test('inventory comes from the existing delivery registry; the report excludes the paused motion story from its ready inventory',()=>{
  const q=ownerCatalogReport(when), ready=q.records.filter(c=>c.kind==='ready');
- assert.deepEqual(q.report.totals,{records:148,ready:147,create:1,animated:5,unmapped:0});
+ assert.deepEqual(q.report.totals,{records:147,ready:146,create:1,animated:5,unmapped:0});
  assert.equal(q.report.draftBacklog.length,73);
  assert(q.report.draftBacklog.every(s=>s.purchasable===false&&s.artwork===null));
  assert(ready.every(c=>c.noPaymentEmail));
@@ -93,4 +93,17 @@ test('retired moving-boxes card is unlisted without changing existing card ident
  assert.match(page,/if \(card\.retired \|\|/);
  assert.match(page,/!cards\[Number\(previewCard\)\]\.retired/);
  assert.match(page,/showSelectedCard\(card\.card\)/); // prior purchases still open by token
+});
+
+
+test('retired Your News card is unlisted with permanent recipient identity preserved',()=>{
+ const {cards}=catalogPayload(when);
+ assert(!cards.some(c=>c.id==='all-infinity:12'));
+ const card=getDesign('all-infinity',12);
+ assert.equal(card.title,'Your News. Your Call.');
+ assert.equal(card.retired,true);
+ assert.equal(getDesign('all-infinity',13).title,'I’ll Earn Back Your Trust.');
+ const page=read('app/all-infinity.html');
+ assert.match(page,/if \(card\.retired \|\|/);
+ assert.match(page,/!cards\[Number\(index\)\]\.retired/);
 });
