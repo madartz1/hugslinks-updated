@@ -86,6 +86,8 @@ test('retired moving-boxes card is unlisted without changing existing card ident
  assert.equal(getDesign('thinking-of-you',11).cover,'/assets/thinking-of-you/card-12.webp');
  assert.equal(cards.find(c=>c.id==='thinking-of-you:12').title,'Our Calendars Should Pay Rent');
  assert(!read('app/app.js').includes('"id": "thinking-of-you-11"'));
+ assert(!read('app/index.html').includes('Your Address Can Change'));
+ assert(!read('app/index.html').includes('/assets/thinking-of-you/card-12.webp'));
  const page=read('app/thinking-of-you.html');
  assert.match(page,/"retired": true, "categories": "support family"/);
  assert.match(page,/if \(card\.retired \|\|/);
