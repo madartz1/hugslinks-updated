@@ -119,7 +119,7 @@ function renderCards() {
 async function shareCard(card){const url=new URL(card.url,location.origin).href;const payload={title:card.title[lang==='es'?1:0],text:tr('A HUG for someone who matters.','Un HUG para alguien especial.'),url};try{if(navigator.share){await navigator.share(payload);return}await navigator.clipboard.writeText(url);toast('Card link copied.','Enlace de la tarjeta copiado.')}catch(e){if(e.name==='AbortError')return;window.prompt(tr('Copy this card link:','Copia este enlace:'),url)}}
 function translate(){search.placeholder=search.dataset[lang==='es'?'placeholderEs':'placeholderEn'];document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.querySelectorAll('[data-alt-en]').forEach(el=>el.alt=el.dataset[lang==='es'?'altEs':'altEn']);const b=document.getElementById('language');b.textContent=lang==='en'?'Español':'English';b.setAttribute('aria-label',tr('Cambiar a español','Switch to English'));renderCards()}
 const collectionRoutes = {
-  collection: 'all', birthdays: 'birthday', holidays: 'holidays', occasions: 'occasions',
+  collection: 'all', 'ready-to-send': 'all', birthdays: 'birthday', holidays: 'holidays', occasions: 'occasions',
   'occasion-anniversary': 'anniversary', 'occasion-thinking-of-you': 'thinking-of-you'
 };
 function route() {
@@ -127,7 +127,7 @@ function route() {
   const current = ['saved', 'giveaway', 'account', 'membership'].includes(id) ? id : 'cards';
   document.querySelectorAll('.view').forEach(view => view.hidden = view.id !== current);
   document.querySelectorAll('.bottom-nav a').forEach(link => {
-    if (link.hash === (current === 'cards' ? '#collection' : '#' + current)) link.setAttribute('aria-current', 'page');
+    if (link.hash === (current === 'cards' ? '#cards' : '#' + current)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   document.title = tr(
@@ -138,7 +138,7 @@ function route() {
     filter = collectionRoutes[id];
     shownLimit = PAGE_SIZE;
     renderCards();
-    document.getElementById('collection').scrollIntoView();
+    document.getElementById(id === 'ready-to-send' ? 'ready-to-send' : 'collection').scrollIntoView();
   } else if (id === 'animated-hugs' || id === 'catalog-collections') {
     document.getElementById(id).scrollIntoView();
   } else {
@@ -232,5 +232,6 @@ document.getElementById('language').addEventListener('click',()=>{lang=lang==='e
 document.getElementById('clear-saved').addEventListener('click',()=>{if(!confirm(tr('Clear all favorites saved on this device?','¿Borrar todas las favoritas de este dispositivo?')))return;favorites=[];write('hugs-cards-favorites',favorites);renderCards();toast('Saved favorites cleared.','Favoritas borradas.')});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});const dialog=document.getElementById('install-dialog');document.querySelectorAll('.install-trigger').forEach(b=>b.addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else dialog.showModal()}));dialog.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});window.addEventListener('appinstalled',()=>document.querySelectorAll('.install-trigger').forEach(b=>b.hidden=true));
 function connection(){document.getElementById('offline').hidden=navigator.onLine}window.addEventListener('online',connection);window.addEventListener('offline',connection);connection();
+document.querySelector('.bottom-nav a[href="#cards"]')?.addEventListener('click',e=>{if(location.hash==='#cards'){e.preventDefault();route();}});
 window.addEventListener('hashchange',route);translate();route();loadMasterCatalog();if(matchMedia('(display-mode: standalone)').matches)document.querySelectorAll('.install-trigger').forEach(b=>b.hidden=true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{});
