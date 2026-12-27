@@ -1,0 +1,39 @@
+/* Classic still-art reader only. No selectors apply to selected animated cards. */
+html body #story[data-classic-active="true"] .story-wish:not([hidden]){
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:10px;aspect-ratio:auto;min-height:0;overflow:visible;
+  background:linear-gradient(150deg,#142d4b,#081a31)!important;color:#fff3db!important;
+}
+#story[data-classic-active="true"] .story-wish #wish-art:not([hidden]){
+  order:1;display:block;flex:0 0 auto;width:100%;height:auto;max-height:340px;max-height:min(46svh,340px);
+  aspect-ratio:auto;object-fit:contain;object-position:center;border:0;border-radius:5px;
+}
+#story[data-classic-active="true"] .story-wish > .story-rule{display:none}
+#story[data-classic-active="true"] .classic-letter{
+  order:2;display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;
+  position:relative;isolation:isolate;box-sizing:border-box;min-height:0;width:100%;
+  padding:16px 15px;border:1px solid #c5a56a;border-radius:5px;
+  background:linear-gradient(145deg,#172f4b,#0b1d34);text-align:center;
+}
+#story[data-classic-active="true"] .classic-letter::before,
+#story[data-classic-active="true"] .classic-letter::after{display:none}
+html body #story[data-classic-active="true"] .classic-letter :is(#wish,.classic-reveal){
+  grid-area:1/1;width:100%;max-width:100%;margin:0;padding:0;
+  color:#fff3db;font:normal clamp(18px,5vw,23px)/1.45 Georgia,"Times New Roman",serif;
+  text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+#story[data-classic-active="true"] .classic-letter #wish.classic-typing{opacity:0}
+#story[data-classic-active="true"] .classic-reveal[hidden]{display:none}
+html body #story[data-classic-active="true"] :is(.approved-personal,.hugs-signature-note){
+  order:3;box-sizing:border-box;width:100%;padding:10px 12px;color:#e3cfa7;
+  background:transparent;border:0;text-align:center;font:17px/1.5 Georgia,serif;overflow-wrap:anywhere;
+}
+#story[data-classic-active="true"] .story-wish .classic-letter.classic-waiting,
+#story[data-classic-active="true"] .story-wish .classic-personal-waiting{opacity:0}
+#story[data-classic-active="true"] .story-wish .classic-letter.classic-shown,
+#story[data-classic-active="true"] .story-wish .classic-personal-shown{opacity:1;transition:opacity 420ms ease}
+@media(prefers-reduced-motion:reduce){
+  #story[data-classic-active="true"] .story-wish :is(.classic-letter,.classic-personal-waiting){opacity:1;transition:none}
+  #story[data-classic-active="true"] .classic-letter #wish.classic-typing{opacity:1}
+  #story[data-classic-active="true"] .classic-reveal{display:none}
+}
