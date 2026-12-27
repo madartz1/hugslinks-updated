@@ -226,7 +226,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = complimentaryDesign || cards[index];
-      story.dataset.classicStory = String(!complimentaryDesign && !card.video && !card.insideVideo);
+      story.dataset.classicStory = String(!complimentaryDesign && !card.retired && !card.video && !card.insideVideo);
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
@@ -247,7 +247,7 @@
 
     function renderCards() {
       byId("cards").replaceChildren(...cards.flatMap((card, index) => {
-        if (category !== "all" && !card.categories.split(" ").includes(category)) return [];
+        if (card.retired || (category !== "all" && !card.categories.split(" ").includes(category))) return [];
         const button = document.createElement("button");
         button.type = "button";
         button.className = "cover";
@@ -370,7 +370,7 @@
     const entryParams = new URLSearchParams(location.search);
     if (!entryParams.has("session_id") && !location.hash) {
       const index = entryParams.get("card");
-      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)]) {
+      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)] && !cards[Number(index)].retired) {
         showSelectedCard(Number(index));
         if (entryParams.get("preview") === "1") setPreviewMode(true);
       }
