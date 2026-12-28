@@ -1,11 +1,12 @@
 'use strict';
 (() => {
  const get=id=>document.getElementById(id),api='/.netlify/functions/hugs-card-links';
+ const musicApi="https://hugslinks-card-app.netlify.app/.netlify/functions/music-cards?action=library";
  const motionApi="https://hugslinks-card-app.netlify.app/.netlify/functions/card-motion-live-library";
  const anniversaryApi='https://hugslinks-card-app.netlify.app/.netlify/functions/anniversary-live';
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const read=(key,storage=sessionStorage)=>{try{return JSON.parse(storage.getItem(key));}catch{return null;}};
- let session=read('hugs-card-sender'),challenge=null,vipMembership=null,vipMembershipUnavailable=false,cards=[],anniversaries=[],animations=[],traditional=[],complimentary=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
+ let session=read('hugs-card-sender'),challenge=null,vipMembership=null,vipMembershipUnavailable=false,cards=[],anniversaries=[],animations=[],musicCards=[],traditional=[],complimentary=[],nextOffset=null,anniversaryOffset=null,busy=false,loaded=false,synced=false,version=0;
  const welcomePending='hugs-welcome-claim';
  let welcomeLink='',welcomeBusy=false;
  const welcomePanel=get('welcomeHug');
@@ -53,8 +54,15 @@
  const ownerMode=new URLSearchParams(location.search).get("owner-live-test")==="1"||sessionStorage.getItem("hugs-owner-test-return")==="1";
  function resumeOwnerTest(){if(!ownerMode||!session?.session||session.email?.toLowerCase()!=="hugslinks@gmail.com")return false;sessionStorage.removeItem("hugs-owner-test-return");location.replace(ownerReturn);return true;}
  function resumeWinter(){if(!session?.session)return false;const path=sessionStorage.getItem("hugs-winter-return");if(!path||!/^\/app\/winter-hug\.html(?:#complimentary=[a-f0-9-]{36})?$/.test(path))return false;sessionStorage.removeItem("hugs-winter-return");location.replace(path);return true;}
+ function resumeMusic(){
+  if(!session?.session)return false;
+  const path=sessionStorage.getItem("hugs-music-return");
+  if(!path||!/^\/app\/pass-the-mic\.html(?:\?card=[a-z0-9-]{1,65}|#(?:music|complimentary)=[a-f0-9-]{36})$/.test(path))return false;
+  sessionStorage.removeItem("hugs-music-return");
+  location.replace(path);return true;
+ }
  const say=text=>get('accountStatus').textContent=text;
- function clearSession(){session=null;welcomeLink='';welcomeMessage('','');version++;vipMembership=null;vipMembershipUnavailable=false;cards=[];anniversaries=[];animations=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
+ function clearSession(){session=null;welcomeLink='';welcomeMessage('','');version++;vipMembership=null;vipMembershipUnavailable=false;cards=[];anniversaries=[];animations=[];musicCards=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
   updateWelcome();const signed=!!session;get('accountLogin').hidden=signed;get('accountSignedIn').hidden=!signed;get('librarySignedOut').hidden=signed;get('cardLibrary').hidden=!signed;
   get('accountIdentity').textContent=signed?session.email:'';let test=get('ownerLiveTestLink');if(!test){test=document.createElement('a');test.id='ownerLiveTestLink';test.className='button navy';test.href='/app/birthday-hugs.html?card=18&owner-live-test=1';test.textContent='Start $0.50 live animated card test';get('accountIdentity').after(test);}test.hidden=!(signed&&session.email?.toLowerCase()==='hugslinks@gmail.com');test.style.display=test.hidden?'none':'inline-flex';get('libraryIdentity').textContent=signed?session.email:'';
@@ -75,7 +83,7 @@
  get('accountEmail').addEventListener('input',()=>{challenge=null;get('cardCodeForm').hidden=true;get('accountCode').value='';});
  get('cardCodeForm').onsubmit=async event=>{
   event.preventDefault();if(!challenge||!get('cardCodeForm').reportValidity())return;const button=get('accountVerifyCode');button.disabled=true;
-  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;vipMembership=null;vipMembershipUnavailable=false;renderMembership();try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeWinter())return;if(resumeOwnerTest())return;location.hash='saved';if(welcomeIntent())await claimWelcome();else await load();}catch(e){say(e.message);}finally{button.disabled=false;}
+  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;vipMembership=null;vipMembershipUnavailable=false;renderMembership();try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeMusic())return;if(resumeWinter())return;if(resumeOwnerTest())return;location.hash='saved';if(welcomeIntent())await claimWelcome();else await load();}catch(e){say(e.message);}finally{button.disabled=false;}
  };
  if(ownerMode){if(!resumeOwnerTest()){get('accountEmail').value='hugslinks@gmail.com';say('Sign in as the owner to return automatically to your $0.50 live card test.');}}
  get('cardSignOut').onclick=()=>{welcomeIntent('clear');clearSession();location.hash='account';say(t('Signed out of this tab. Your online cards are still saved.','Se cerró la sesión de esta pestaña. Tus tarjetas siguen guardadas en línea.'));};
@@ -92,7 +100,7 @@
   return result;
  }
  const traditionalCollections=["anytime-hugs","all-infinity","birthday-hugs","thinking-of-you","thanksgiving-truth","christmas","thanksgiving","gen-z-holiday-hugs","new-year-2027"];
- const ownerTestViewer=c=>["anytime-hugs","all-infinity","thinking-of-you","new-year-2027"].includes(c)?c:"birthday-hugs";
+ const ownerTestViewer=c=>["anytime-hugs","all-infinity","thinking-of-you","new-year-2027","pass-the-mic"].includes(c)?c:"birthday-hugs";
  const traditionalPage=c=>({christmas:"winter-holidays",thanksgiving:"thanksgiving-2026"}[c]||c);
  async function traditionalRequest(collection,token){
   if(!traditionalCollections.includes(collection)||!session?.session)throw Error("Sign in to claim your HUG.");
@@ -101,6 +109,12 @@
   if(!token)url.searchParams.set("library","1");else headers["Content-Type"]="application/json";
   const res=await fetch(url,{method:token?"POST":"GET",headers,body:token?JSON.stringify({action:"claim",token}):undefined,cache:"no-store"});
   const data=await res.json();if(!res.ok)throw Error(data.error||"Unable to load this collection.");return data;
+ }
+ async function musicLibraryRequest(){
+  const response=await fetch(musicApi,{headers:{Authorization:"Bearer "+session.session},cache:"no-store",referrerPolicy:"no-referrer"});
+  if(response.status===404)return {cards:[]};
+  if(!response.ok)throw Error(t("Unable to load music cards.","No se pudieron cargar las tarjetas musicales."));
+  return response.json();
  }
  async function animationRequest(action,body={}){
  const r=await fetch(motionApi,{method:"POST",headers:{Authorization:"Bearer "+session.session,"Content-Type":"application/json"},body:JSON.stringify({...body,action}),cache:"no-store",referrerPolicy:"no-referrer"});
@@ -144,10 +158,11 @@
     }catch(e){pendingError=e.message;}
    }
    if(!session||stamp!==version)return;
-   const [custom,motion,animated]=await Promise.allSettled([
+   const [custom,motion,animated,music]=await Promise.allSettled([
     !more||nextOffset!==null?request('list',{offset:more?nextOffset:0}):null,
     !more||anniversaryOffset!==null?anniversaryRequest('library-list',{offset:more?anniversaryOffset:0}):null,
-    more?null:animationRequest('list')
+    more?null:animationRequest('list'),
+    more?null:musicLibraryRequest()
    ]);
    if(stamp!==version)return;
    if(custom.status==='fulfilled'&&custom.value){
@@ -161,6 +176,7 @@
     anniversaries=more?[...anniversaries,...motion.value.cards]:motion.value.cards;anniversaryOffset=motion.value.nextOffset;
    }
    if(animated.status==="fulfilled"&&animated.value)animations=animated.value.cards||[];
+   if(music.status==='fulfilled'&&music.value)musicCards=music.value.cards||[];
    loaded=true;render();
    const savedAnniversary=read("hugs-pending-saved-anniversary");
    if(savedAnniversary && /^ANNIVERSARY-\d{4}-[A-F0-9]{12}$/.test(savedAnniversary.order_id||"") && ["sent","received"].includes(savedAnniversary.direction)){
@@ -177,7 +193,7 @@
    else if(traditionalError)get('libraryStatus').textContent=traditionalError;
    else if(motionError)get('libraryStatus').textContent=motionError;
    else if(pendingError)get('libraryStatus').textContent=pendingError;
-   else if(custom.status==='rejected'||motion.status==='rejected')get('libraryStatus').textContent=t('Some cards could not load. Use Refresh to try again.','No se pudieron cargar algunas tarjetas. Pulsa Actualizar para reintentar.');
+   else if(custom.status==='rejected'||motion.status==='rejected'||music.status==='rejected')get('libraryStatus').textContent=t('Some cards could not load. Use Refresh to try again.','No se pudieron cargar algunas tarjetas. Pulsa Actualizar para reintentar.');
   }
   catch(e){get('libraryStatus').textContent=e.message;}
   finally{busy=false;get('refreshLibrary').disabled=false;get('moreLibrary').disabled=false;}
@@ -228,6 +244,7 @@
    ...cards,
    ...complimentary.map(a=>({...a,collection:({birthday:"birthday-hugs"}[a.collection]||a.collection),state:"ready",received:a.direction!=="sent",complimentary:true})),
    ...traditional.map(a=>({...a,title:"HUG — "+a.collection.replace(/-/g," "),createdAt:a.paid_at,state:"ready",received:a.direction!=="sent",traditional:true})),
+   ...musicCards.map(card=>({...card,state:"ready",createdAt:card.paid_at,received:card.direction==="received",music:true})),
    ...animations.map(a=>({...a,title:"Animated HUG — "+a.collection.replace(/-/g," "),createdAt:a.created_at,state:"ready",received:true,animated:true})),
    ...anniversaries.map(card=>({...card,state:'ready',received:card.direction==='received',anniversary:true}))
   ].filter(card=>filter==='all'||card.received===(filter==='received')).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
@@ -235,7 +252,7 @@
   for(const card of entries){
    const ready=card.state==='ready',article=document.createElement('article');article.className='card library-card';
    const state=document.createElement('span');state.className='pill';
-   state.textContent=card.received?t('Received','Recibida'):card.anniversary?t('Purchased','Comprada'):ready?(card.emailState==='sent'?t('Sent','Enviada'):t('Ready to send','Lista para enviar')):t('Upload incomplete','Carga incompleta');
+   state.textContent=card.received?t('Received','Recibida'):(card.anniversary||card.music)?t('Purchased','Comprada'):ready?(card.emailState==='sent'?t('Sent','Enviada'):t('Ready to send','Lista para enviar')):t('Upload incomplete','Carga incompleta');
    const title=document.createElement('h2');title.textContent=card.title;
    const recipient=document.createElement('p');
    const name=card.anniversary?card.name:!card.received?card.recipientName||card.recipientEmail||card.recipientPhone:'';
@@ -244,13 +261,13 @@
    const actions=document.createElement('div');actions.className='card-actions';
    if(ready){
     const open=document.createElement('a');open.className='button navy';
-    open.href=card.complimentary?"/app/"+ownerTestViewer(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
+    open.href=card.music?"/app/pass-the-mic.html#music="+encodeURIComponent(card.id):card.complimentary?"/app/"+ownerTestViewer(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
     open.textContent=t('View card','Ver tarjeta');actions.append(open);
-    const again=document.createElement('a');again.href=card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
-    again.textContent=card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
+    const again=document.createElement('a');again.href=card.music?"/app/pass-the-mic.html?card="+encodeURIComponent(card.track_id):card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
+    again.textContent=(card.anniversary||card.music)?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
     actions.append(again);
    }
-   if(card.received||card.anniversary){
+   if(card.received||card.anniversary||card.music){
     article.append(state,title,recipient,dates,actions);grid.append(article);
     continue;
    }

@@ -7,7 +7,7 @@ import { collections } from "../netlify/function-libs/ready-made-card-catalog.mj
 const origin = "https://hugslinks.com";
 const senderEmail = "sender@example.test", email = "recipient@example.test";
 const endpoint = origin + "/.netlify/functions/admin-send-birthday-hug";
-function fixture({ failConfirmation = false } = {}) {
+function fixture({ failConfirmation = false, musicAvailable = true } = {}) {
   const data = new Map(), messages = [];
   const store = {
     get: key => structuredClone(data.get(key)),
@@ -17,7 +17,7 @@ function fixture({ failConfirmation = false } = {}) {
   };
   const handler = makeBirthdayAdminHandler({
     getStore: () => store, authorize: request => request.headers.get("Authorization") === "Bearer admin-test",
-    secret: () => "fixture-only",
+    secret: () => "fixture-only", musicReady: async()=>musicAvailable,
     mail(to, content, key) {
       if (failConfirmation && key.endsWith("/confirmation")) {
         failConfirmation = false;
@@ -54,7 +54,7 @@ test("every registered card sends the correct design and separate sender confirm
       assert.equal(res.status,200,collection + ":" + card);
       const result=await res.json();
       assert.deepEqual(result.delivery,{recipient:"accepted",sender:"accepted"});
-      assert.match(result.link,/^https:\/\/hugslinks\.com\/app\/(birthday-hugs|anytime-hugs|all-infinity|thinking-of-you|new-year-2027)\.html#complimentary=[a-f0-9-]+$/);
+      assert.match(result.link,/^https:\/\/hugslinks\.com\/app\/(birthday-hugs|anytime-hugs|all-infinity|thinking-of-you|new-year-2027|pass-the-mic)\.html#complimentary=[a-f0-9-]+$/);
       if (collection === "thinking-of-you") {
         assert.equal(new URL(result.link).pathname, "/app/thinking-of-you.html");
       }
@@ -82,3 +82,11 @@ test("retry after sender failure skips the accepted recipient and binds both inb
   assert.deepEqual(messages.map(m=>m.to),[email,senderEmail]);
 });
 
+
+test("music admin sends fail closed when the private master is unavailable",async()=>{
+ const {call,grant,messages,data}=fixture({musicAvailable:false});
+ const body={id:randomUUID(),card:0,collection:"pass-the-mic",email,color:"navy"};
+ assert.equal((await call("", "invalid",body)).status,401);
+ assert.equal((await call("",await grant(),body)).status,503);
+ assert.equal(messages.length,0);assert.equal(data.size,0);
+});

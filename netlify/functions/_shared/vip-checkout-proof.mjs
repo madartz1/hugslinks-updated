@@ -46,7 +46,7 @@ function permitted(flow,orderId,amountCents){
  if(flow==="nyc-personalized-vip")return personalized.test(orderId)&&amountCents===1699;
  if(flow==="anniversary-motion")return anniversary.test(orderId)&&amountCents===399;
  if(flow==="motion_live_v1")return uuid.test(orderId)&&amountCents===699;
- if(flow==="new_year_2027_live_v1")return uuid.test(orderId)&&amountCents===444;
+ if(["new_year_2027_live_v1","hugs_music_live_v1"].includes(flow))return uuid.test(orderId)&&amountCents===444;
  if(!traditional.has(flow)||!uuid.test(orderId))return false;
  return (flow==="birthday_hugs_live_v1"?[222,299,333,399,444,499]:[222,299]).includes(amountCents);
 }
@@ -64,7 +64,7 @@ function verifiedFlow(session){
  const meta=session.metadata||{};
  // Never trust a metadata marker by itself; it must match the signed checkout binding.
  if((meta.owner_test&&meta.owner_test!=="0")||(meta.test_mode&&meta.test_mode!=="0")||session.payment_link)return null;
- if(typeof meta.hugs_flow==="string"&&!meta.hugs_product_type&&(traditional.has(meta.hugs_flow)||meta.hugs_flow==="motion_live_v1")&&
+ if(typeof meta.hugs_flow==="string"&&!meta.hugs_product_type&&(traditional.has(meta.hugs_flow)||meta.hugs_flow==="motion_live_v1"||meta.hugs_flow==="hugs_music_live_v1")&&
    (!session.client_reference_id||session.client_reference_id===meta.order))return {flow:meta.hugs_flow,orderId:meta.order};
  if(!meta.hugs_flow&&["motion-story","anniversary-motion","nyc-personalized-vip"].includes(meta.hugs_product_type)&&
    session.client_reference_id===meta.order_id)return {flow:meta.hugs_product_type,orderId:meta.order_id};

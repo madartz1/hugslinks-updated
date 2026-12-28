@@ -1,3 +1,4 @@
+import { cards as musicCards } from "../../app/pass-the-mic-cards.mjs";
 import { cards as renewalCards } from "../../app/new-year-2027-cards.mjs";
 import { winterDesign } from "../../app/winter-hug-design.mjs";
 import { cards as anytimeCards } from "../../app/anytime-hugs-cards.mjs";
@@ -39,7 +40,14 @@ const renewal = {
   })
 };
 
-export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, renewal, ...[
+// Stable owner catalog indices match the companion entitlement allowlist. Retired ad audio is excluded.
+const musicIds=["knowledge-of-self","jedi-bearz-first-story-rap"];
+const music={id:"pass-the-mic",title:"HUGS Music Cards",cards:musicIds.map(id=>{
+ const card=musicCards.find(c=>c.id===id && !c.retired);
+ const art="/assets/music/pass-the-mic/"+id;
+ return {...card,cover:art+".webp",inside:art+".inside.webp",wish:card.verse,greeting:card.message,ownerTestOnly:true};
+})};
+export const collections = [music,{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, renewal, ...[
   {
     "id": "gen-z-holiday-hugs",
     "title": "Gen Z Holiday Hugs",
