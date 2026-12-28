@@ -14,10 +14,10 @@ function hugsSignatureMotion(scene, options={}) {
       '.hugs-connection-node{fill:#a5edff;opacity:0;animation:hugs-fx-node 1.15s ease both}'+
       '.hugs-connection-heart{position:absolute;z-index:6;bottom:12%;color:#a3eaff;font:600 clamp(12px,3vw,24px)/1 Georgia,serif;text-shadow:0 0 9px #42afff;opacity:0;animation:hugs-fx-heart 1.35s ease-out both}'+
       '.hugs-connection-open,.hugs-connection-pocket{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;object-fit:cover!important;border:0!important;transform:none!important;animation:hugs-fx-open .54s .12s cubic-bezier(.18,.7,.25,1) both!important}'+
-      '.hugs-connection-open{z-index:1}.hugs-connection-pocket{z-index:3;clip-path:polygon(17% 53%,50% 69%,83% 53%,83% 82%,17% 82%)}'+
-      '.hugs-connection-letter{position:absolute!important;z-index:2;left:50%!important;top:34%!important;width:30%!important;height:42%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain!important;background:#081a31;border:1px solid #e6c47e!important;border-radius:4px!important;box-shadow:0 6px 22px #0009;animation:hugs-fx-lift 1.02s .23s cubic-bezier(.18,.74,.22,1) both!important}'+
+      '.hugs-connection-open{z-index:1}.hugs-connection-pocket{z-index:3;clip-path:polygon(19% 37%,50% 54%,81% 37%,84% 79%,16% 79%)}'+
+      '.hugs-connection-letter{position:absolute!important;z-index:2;left:50%!important;top:34%!important;width:38%!important;height:48%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain!important;background:#081a31;border:1px solid #e6c47e!important;border-radius:4px!important;box-shadow:0 6px 22px #0009;animation:hugs-fx-lift 1.02s .23s cubic-bezier(.18,.74,.22,1) both!important}'+
       '@keyframes hugs-fx-open{0%{opacity:0;transform:scale(.98)}100%{opacity:1;transform:none}}'+
-      '@keyframes hugs-fx-lift{0%{opacity:0;transform:translate(-50%,38%) scale(.86)}15%{opacity:1}78%,100%{opacity:1;transform:translate(-50%,-53%) scale(1.05)}}'+
+      '@keyframes hugs-fx-lift{0%{opacity:0;transform:translate(-50%,30%) scale(.86)}15%{opacity:1}78%,100%{opacity:1;transform:translate(-50%,-53%) scale(1.05)}}'+
       '@keyframes hugs-fx-travel{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}'+
       '@keyframes hugs-fx-outline{0%,100%{opacity:0}17%,82%{opacity:1}}'+
       '@keyframes hugs-fx-node{0%,100%{opacity:0}45%{opacity:.8}}'+
