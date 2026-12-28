@@ -25,7 +25,7 @@ function parseCardLink(value) {
 function loadStory() {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "/anniversary-story.js";
+    script.src = "/anniversary-story.js?v=universal-turn-1";
     script.onload = resolve;
     script.onerror = () => reject(new Error("Couldn’t load the card. Try opening the link again."));
     document.head.append(script);

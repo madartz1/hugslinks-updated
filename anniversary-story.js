@@ -21,13 +21,12 @@ function mountAnniversaryStory(container, card) {
         <p>Every love story is beautiful. Ours is my favorite.</p>
       </article>
       <article class="story-page story-inside hugs-with-note" hidden>
-        <div class="story-ornament" aria-hidden="true">✧ ♡ ✧</div>
-        <h2 tabindex="-1">Still Choosing You</h2>
-        <p>In every season of life, love brings us back to each other.</p>
         <video class="story-film" playsinline preload="metadata"
           aria-label="HUGSLinks Happy Anniversary animated card"
           poster="https://hugslinks-card-app.netlify.app/assets/anniversary/motion-poster.webp"
           src="https://cdn.pika.art/v2/media/creation_36956de0-2d4b-4915-9764-1dc3a18d73b3/output.mp4"></video>
+        <h2 tabindex="-1">Still Choosing You</h2>
+        <p>In every season of life, love brings us back to each other.</p>
         <p class="story-film-error" role="status" hidden>The animation couldn’t load. You can still read your card.</p>
         <div class="story-bears" hidden>
           <img src="https://hugslinks-card-app.netlify.app/assets/anniversary/poppa.webp" alt="Poppa Bear" width="640" height="768">
@@ -72,20 +71,24 @@ function mountAnniversaryStory(container, card) {
   }
   film.addEventListener("error", showArtworkFallback);
   if (film.error) showArtworkFallback();
-  const nextLabels = ["See the Anniversary Story", "See Back Cover", "Replay"];
+  const nextLabels = ["Turn the Page", "Turn the Page", "Replay HUG"];
   let current = 0;
+  const paper=createHugsPaperTurn(story);
+  const insidePlayback=()=>{if(current===1&&!story.hidden&&!media.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)playFilm()};
 
-  function show(page, focusHeading) {
+  function show(page, focusHeading, waitForFold=false) {
     if (current === 1 && page !== 1) film.pause();
     if (page === 0 && film.readyState > 0) film.currentTime = 0;
     current = page;
     pages.forEach((item, i) => { item.hidden = i !== current; });
-    media.hidden=current!==1||film.hidden||Boolean(film.error);if(!media.hidden){film.muted=true;label();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)playFilm()}
-    back.hidden = current === 0;
-    count.textContent = (current + 1) + " of " + pages.length;
+    media.hidden=current!==1||film.hidden||Boolean(film.error);if(!media.hidden){film.muted=true;if(film.readyState>0)film.currentTime=0;label();if(!waitForFold)insidePlayback()}
+    back.hidden = false; back.disabled = current === 0;
+    count.textContent = (current + 1) + " / " + pages.length;
     next.textContent = nextLabels[current];
-    if (focusHeading) pages[current].querySelector("h2").focus();
+    if (focusHeading) pages[current].querySelector("h2").focus({preventScroll:true});
   }
+
+  function go(page){if(paper.busy||story.hidden||page===current||page<0||page>=pages.length)return;paper.turn(pages[current],page<current,()=>show(page,true,true),insidePlayback)}
 
   function reveal() {
     arrival.hidden = true;
@@ -95,6 +98,7 @@ function mountAnniversaryStory(container, card) {
   }
 
   open.onclick = () => {
+    if(open.disabled)return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         !unfolded.complete || !unfolded.naturalWidth) {
       reveal();
@@ -106,11 +110,12 @@ function mountAnniversaryStory(container, card) {
     unfolded.hidden = false;
     window.setTimeout(() => {
       if (container.contains(arrival)) reveal();
-    }, 1400);
+    }, 1050);
   };
   next.onclick = () => {
+    if(paper.busy)return;
     if (current < pages.length - 1) {
-      show(current + 1, true);
+      go(current + 1);
       return;
     }
     show(0, false);
@@ -122,7 +127,7 @@ function mountAnniversaryStory(container, card) {
     arrival.hidden = false;
     open.focus();
   };
-  back.onclick = () => show(current - 1, true);
+  back.onclick = () => go(current - 1);
   let start=null,swipedAt=0;open.style.touchAction="none";story.style.touchAction="pan-y";
   for(const [target,isEnvelope] of [[open,true],[story,false]]){target.addEventListener("pointerdown",e=>{if(e.isPrimary&&e.button===0)start={id:e.pointerId,x:e.clientX,y:e.clientY}});target.addEventListener("pointercancel",()=>start=null);target.addEventListener("pointerup",e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(isEnvelope){if(dy< -48&&-dy>Math.abs(dx)*1.3&&!open.disabled)open.click()}else if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){swipedAt=Date.now();if(dx<0)next.click();else if(current>0)back.click()}})}
   const cover = pages[0];
