@@ -143,3 +143,13 @@ test("current opt-in emits v2 while existing signed v1 checkout and payment-link
  const ref="vip1_"+time+"_"+nonce+"_"+signing([purpose,v1,"legacy-card-payment-link",paymentLink,699,time,nonce,email]);
  assert.equal(verifiedVipFromEvent(accountSecret,paid({payment_link:paymentLink,client_reference_id:ref,amount_total:699,amount_subtotal:699}),paymentLink).verifiedAccountEmail,email);
 });
+
+test("music VIP proof is accepted only for the exact opted-in live $4.44 card",()=>{
+ const music={...qualified,flow:"hugs_music_live_v1",amountCents:444};
+ const binding=issueVipProof(accountSecret,music,time*1000);
+ assert.ok(binding);
+ assert.equal(issueVipProof(accountSecret,{...music,amountCents:0},time*1000),null);
+ const session={...original,client_reference_id:id,amount_total:444,amount_subtotal:444,metadata:{hugs_flow:music.flow,order:id,hugs_vip_v1:binding}};
+ assert.equal(verifiedVipFromEvent(accountSecret,paid(session)).paidAmountCents,444);
+ assert.equal(verifiedVipFromEvent(accountSecret,paid({...session,metadata:{...session.metadata,owner_test:"1"}})),null);
+});

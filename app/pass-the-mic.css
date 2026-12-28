@@ -1,0 +1,105 @@
+#preview-pages .music-turn-sheet .music-open-area {
+  position: relative;
+}
+.music-open-area > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+.sealed-sheet .music-open-area > img {
+  aspect-ratio: 1;
+}
+.music-open-area button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.music-open-area button:focus-visible {
+  outline-offset: -5px;
+}
+.music-verse {
+  display: block;
+  padding: .65rem .8rem 0;
+  color: #f1d089;
+  font: 700 1.04rem/1.45 Georgia, serif;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.music-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.music-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin: 0 0 1.5rem;
+  padding: clamp(1rem, 3vw, 2.3rem);
+  border: 1px solid #c5a56a80;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 12% 10%, #173d61, #081a31 75%);
+}
+.music-hero .intro { margin: 0; }
+.music-hero .season { color: #f1d089; }
+.music-hero h1 { color: #fff5df; }
+.music-hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+  border: 1px solid #c5a56a;
+  border-radius: 13px;
+  background: #fff;
+}
+@media (max-width: 650px) {
+  .music-hero { grid-template-columns: 1fr; }
+  .music-hero-art { max-height: 265px; }
+}
+.music-song-title {
+  margin: 0;
+  padding: .65rem .8rem 0;
+  font-size: 1.15rem;
+  color: inherit;
+}
+.music-price {
+  display: block;
+  padding: 0 0 .45rem;
+  color: #fff1cf;
+  text-align: center;
+  font-weight: 700;
+}
+#music-track-controls {
+  margin-top: .6rem;
+  text-align: center;
+}
+#music-track-status:empty { display: none; }
+#music-track-status { margin: .4rem 0 0; }
+#music-checkout, #music-send-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin: .75rem 0;
+}
+#music-checkout input {
+  min-width: 0;
+  padding: .55rem;
+  border-radius: .4rem;
+  border: 1px solid #537fa5;
+}
+#music-order-status:empty, #music-access-status:empty { display: none; }
+
+/* Automatic inside-page audio: only a small, accessible sound control. */
+#music-track-play[hidden] { display: none !important; }
+#music-track-play { font-size: .875rem; padding: .35rem .7rem; }

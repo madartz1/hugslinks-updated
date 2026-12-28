@@ -53,7 +53,10 @@ function messageFor(card, link) {
   };
 }
 
-export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = () => process.env.HUGS_ADMIN_TOKEN }) {
+export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = () => process.env.HUGS_ADMIN_TOKEN, musicReady = async () => {
+  const result=await fetch("https://hugslinks-card-app.netlify.app/.netlify/functions/music-cards?action=availability",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(5000)});
+  return result.ok && (await result.json()).admin===true;
+} }) {
   return async request => {
     const url = new URL(request.url);
     const token = url.searchParams.get("hug");
@@ -166,6 +169,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       if (typeof id !== "string" || !uuid.test(id) || !Number.isInteger(card) || !getDesign(collection, card) || !colors.includes(color)) {
         return respond(400, { error: "Select a card and envelope." });
       }
+      if(collection==="pass-the-mic" && !(await musicReady())) return respond(503,{error:"Full music-card playback is not ready. No email was sent."});
       const payload = { card, color, collection, recipient: clean(body.recipient, 80), sender: clean(body.sender, 80), message: clean(body.message, 600) };
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
       const key = "send/" + id;
@@ -177,7 +181,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       if (saved.email !== email || recordedSender !== senderEmail || JSON.stringify({ collection: "birthday", ...saved.payload }) !== JSON.stringify({ collection, ...payload })) {
         return respond(409, { error: "This send has different card details. Edit the form before retrying." });
       }
-      const dedicatedViewers = ["anytime-hugs", "all-infinity", "thinking-of-you", "new-year-2027"];
+      const dedicatedViewers = ["anytime-hugs", "all-infinity", "thinking-of-you", "new-year-2027", "pass-the-mic"];
       const page = dedicatedViewers.includes(collection) ? collection : "birthday-hugs";
       const link = origin + "/app/" + page + ".html#complimentary=" + saved.token;
       await store.setJSON("recipient/"+saved.token,{email:saved.email,collection:saved.payload.collection||"birthday"},{onlyIfNew:true});
