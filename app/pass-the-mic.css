@@ -1,0 +1,67 @@
+#preview-pages .music-turn-sheet .music-open-area {
+  position: relative;
+}
+.music-open-area > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+.sealed-sheet .music-open-area > img {
+  aspect-ratio: 1;
+}
+.music-open-area button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.music-open-area button:focus-visible {
+  outline-offset: -5px;
+}
+.music-verse {
+  display: block;
+  padding: .65rem .8rem 0;
+  color: #f1d089;
+  font: 700 1.04rem/1.45 Georgia, serif;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.music-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.music-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin: 0 0 1.5rem;
+  padding: clamp(1rem, 3vw, 2.3rem);
+  border: 1px solid #c5a56a80;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 12% 10%, #173d61, #081a31 75%);
+}
+.music-hero .intro { margin: 0; }
+.music-hero .season { color: #f1d089; }
+.music-hero h1 { color: #fff5df; }
+.music-hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+  border: 1px solid #c5a56a;
+  border-radius: 13px;
+  background: #fff;
+}
+@media (max-width: 650px) {
+  .music-hero { grid-template-columns: 1fr; }
+  .music-hero-art { max-height: 265px; }
+}

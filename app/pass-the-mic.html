@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081d36">
+  <meta name="robots" content="noindex">
+  <title>Pass the Mic · HUGSLinks Music Cards</title>
+  <link rel="stylesheet" href="/app/new-year-2027.css?v=renewal-distinct-inside-5">
+  <link rel="stylesheet" href="/app/pass-the-mic.css?v=1">
+  <link rel="preload" as="image" href="/assets/envelope-fully-sealed.webp">
+  <link rel="preload" as="image" href="/assets/hugs-signature-back.webp">
+  <script src="/app/hugs-paper-turn.js?v=1" defer></script>
+  <script type="module" src="/app/pass-the-mic.js?v=1"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" aria-label="HUGSLinks home"><img src="/assets/HUGS_Header_Logo_Transparent.png" width="40" height="40" alt=""></a>
+    <a href="/app/">HUGS Cards</a>
+  </header>
+  <main>
+    <section class="music-hero" aria-labelledby="music-title">
+      <div class="intro">
+        <p class="season">HUGS Music</p>
+        <h1 id="music-title">Pass the Mic</h1>
+        <p>18 conscious hip-hop cards from Moma and Poppa Bear.</p>
+      </div>
+      <img class="music-hero-art" src="/assets/music/pass-the-mic/love-louder.webp" width="1200" height="1000" alt="Love Louder, HUGS Music artwork with a bear in headphones, a vinyl record, and blue music notes">
+    </section>
+    <ul class="collection" id="music-cards" aria-label="Pass the Mic cards"></ul>
+  </main>
+  <dialog id="card-preview" aria-labelledby="preview-title">
+    <header class="preview-header">
+      <h2 id="preview-title"></h2>
+      <button type="button" id="close-preview" aria-label="Close card preview">×</button>
+    </header>
+    <div id="preview-pages"></div>
+    <nav class="preview-nav" aria-label="Card pages">
+      <button type="button" id="previous-page">Back</button>
+      <p id="page-count" role="status"></p>
+      <button type="button" id="next-page">Open Your HUG</button>
+    </nav>
+    <div id="renewal-motion-controls" hidden aria-label="Animation and sound">
+      <button type="button" id="music-motion">Play animation</button>
+      <button type="button" id="music-sound" aria-pressed="false">Sound off</button>
+    </div>
+    <details id="personalization">
+      <summary>Add a personal note</summary>
+      <textarea id="message" aria-label="Personal note" maxlength="240" rows="2"></textarea>
+    </details>
+  </dialog>
+</body>
+</html>
