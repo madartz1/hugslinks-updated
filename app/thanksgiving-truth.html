@@ -119,7 +119,7 @@
 <link rel="stylesheet" href="/app/approved-card-layout.css?v=2">
 <script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
-<link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/card-open-gestures.js?v=paper-turn-3"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+<link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/hugs-paper-turn.js?v=connection-1"></script><script defer src="/app/card-open-gestures.js?v=connection-1"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
 <link rel="stylesheet" href="/app/classic-story.css?v=1">
 </head>
 <body>
@@ -370,13 +370,12 @@
     openEnvelope.addEventListener("click", () => {
       if (!byId("preview-intro").hidden) setPreviewMode(true);
       const unfolded = byId("envelope-open");
-      if (reducedMotion.matches || !unfolded.complete || !unfolded.naturalWidth) {
+      if (reducedMotion.matches) {
         revealStory();
         return;
       }
       openEnvelope.disabled = true;
-      byId("envelope-sealed").hidden = true;
-      unfolded.hidden = false;
+      if(unfolded.complete && unfolded.naturalWidth){byId("envelope-sealed").hidden = true; unfolded.hidden = false;}
       openingTimer = setTimeout(revealStory, 1400);
     });
     nextPage.addEventListener("click", () => {

@@ -16,6 +16,7 @@ const trackControls = get('music-track-controls');
 const trackButton = get('music-track-play');
 const trackStatus = get('music-track-status');
 const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const openArtwork = new Image(); openArtwork.src = 'https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mediaRoot = '/assets/music/pass-the-mic/';
 const drafts = new Map();
@@ -193,7 +194,9 @@ function go(page, initial = false) {
   };
   const after = () => { if (page === 2 && dialog.open && sheet.isConnected) startInside(sheet); };
   if (initial) reveal();
-  else paper.turn(oldSheet, page < current, reveal, after);
+  else if(current===0 && page===1 && oldSheet){
+    paper.openEnvelope(oldSheet.querySelector('.music-open-area'),{coverSrc:sheet.querySelector('img')?.src,openImage:openArtwork},reveal,after);
+  } else paper.turn(oldSheet, page < current, reveal, after);
 }
 
 function advance() { go((current + 1) % pageNames.length); }
