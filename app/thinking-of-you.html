@@ -100,6 +100,7 @@
 <script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
 <link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/card-open-gestures.js?v=paper-turn-3"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+<link rel="stylesheet" href="/app/classic-story.css?v=1">
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasions">Back to Occasions</a></header>
@@ -208,7 +209,7 @@
       {"categories": "peace boundaries", "tone": "warmth", "title": "A Little Love From Over Here", "wish": "You asked me for space. I heard you. I’ll let you decide when you want to talk.", "greeting": "Thinking of you today. No reply needed."},
       {"categories": "humor connection", "tone": "comedy", "title": "My Pajamas RSVP’d for Me", "wish": "After the extra shift and that trip across town, my pajamas put up a surprisingly strong argument.", "greeting": "I miss you. Pancakes Sunday, somewhere close to you?"},
       {"categories": "support connection family", "tone": "gentle", "title": "I’m Checking With You", "wish": "The group chat has three theories about how you’re doing. I figured you’d have the best information.", "greeting": "How’s today going? One word is plenty if that’s all you’ve got."},
-      {"categories": "support family", "tone": "warmth", "title": "Your Address Can Change. I’m Still Here.", "wish": "One rent notice and suddenly the whole apartment has to fit in boxes. I know how much that is to carry.", "greeting": "I can pack boxes or bring sandwiches Saturday. Which would help?"},
+      {"retired": true, "categories": "support family", "tone": "warmth", "title": "Your Address Can Change. I’m Still Here.", "wish": "One rent notice and suddenly the whole apartment has to fit in boxes. I know how much that is to carry.", "greeting": "I can pack boxes or bring sandwiches Saturday. Which would help?"},
       {"categories": "humor connection", "tone": "comedy", "title": "Our Calendars Should Pay Rent", "wish": "They’ve been living together long enough. Meanwhile, I miss your actual face.", "greeting": "Ten minutes between shifts on our usual bench? I can bring coffee."},
       {"categories": "humor family peace", "tone": "comedy", "title": "Who Gave the Blender a Microphone?", "wish": "That kitchen got loud fast. Next time I can keep the blender off and set aside a quiet room.", "greeting": "What would make the visit easier for you? I’m happy to work with you."},
       {"categories": "apology support", "tone": "gentle", "title": "You Get a Say in the Plan", "wish": "We planned a whole day around you and forgot to ask what you wanted. I’m sorry. Let’s start there.", "greeting": "You pick the place, the time, or a different day. I’d love to see you."},
@@ -263,6 +264,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = cards[index];
+      story.dataset.classicStory = String(!card.retired && !card.video && !card.insideVideo);
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
@@ -284,7 +286,7 @@
 
     function renderCards() {
       byId("cards").replaceChildren(...cards.flatMap((card, index) => {
-        if (category !== "all" && !card.categories.split(" ").includes(category)) return [];
+        if (card.retired || (category !== "all" && !card.categories.split(" ").includes(category))) return [];
         const button = document.createElement("button");
         button.type = "button";
         button.className = "cover";
@@ -405,7 +407,7 @@
     renderCards();
     const entry = new URLSearchParams(location.search);
     const previewCard = entry.get("card");
-    if (!location.hash && !entry.has("session_id") && /^\d{1,2}$/.test(previewCard || "") && cards[Number(previewCard)]) {
+    if (!location.hash && !entry.has("session_id") && /^\d{1,2}$/.test(previewCard || "") && cards[Number(previewCard)] && !cards[Number(previewCard)].retired) {
       showSelectedCard(Number(previewCard));
       if (entry.get("preview") === "1") setPreviewMode(true);
     }
@@ -554,7 +556,8 @@
     });
 </script>
   <script src="/app/owner-card-test.js" defer></script>
-<script type="module" src="/app/approved-card-layout.js?v=3"></script>
+<script type="module" src="/app/approved-card-layout.js?v=4"></script>
   <script src="/app/card-text.js"></script>
+<script type="module" src="/app/classic-story.js?v=1"></script>
 </body>
 </html>

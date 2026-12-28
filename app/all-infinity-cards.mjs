@@ -73,6 +73,7 @@ export const cards = [
   },
   {
     "categories": "boundaries",
+    "retired": true,
     "title": "Your News. Your Call.",
     "wish": "I told the family something you trusted me with. I’m sorry. Next time I’ll ask before I share, even when I’m excited for you.",
     "greeting": "If you want me to ask the group to leave it there, I will."

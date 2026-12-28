@@ -96,6 +96,7 @@
 <script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
 <link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/card-open-gestures.js?v=paper-turn-3"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+<link rel="stylesheet" href="/app/classic-story.css?v=1">
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#occasion-thinking-of-you">Back to Thinking of You</a></header>
@@ -225,6 +226,7 @@
     function showSelectedCard(index) {
       selected = index;
       const card = complimentaryDesign || cards[index];
+      story.dataset.classicStory = String(!complimentaryDesign && !card.retired && !card.video && !card.insideVideo);
       byId("preview-heading").textContent = card.title;
       selectedCover.setAttribute("aria-label", card.title + " card cover");
       selectedCover.replaceChildren(cardFace(index));
@@ -245,7 +247,7 @@
 
     function renderCards() {
       byId("cards").replaceChildren(...cards.flatMap((card, index) => {
-        if (category !== "all" && !card.categories.split(" ").includes(category)) return [];
+        if (card.retired || (category !== "all" && !card.categories.split(" ").includes(category))) return [];
         const button = document.createElement("button");
         button.type = "button";
         button.className = "cover";
@@ -368,7 +370,7 @@
     const entryParams = new URLSearchParams(location.search);
     if (!entryParams.has("session_id") && !location.hash) {
       const index = entryParams.get("card");
-      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)]) {
+      if (/^\d{1,2}$/.test(index || "") && cards[Number(index)] && !cards[Number(index)].retired) {
         showSelectedCard(Number(index));
         if (entryParams.get("preview") === "1") setPreviewMode(true);
       }
@@ -515,7 +517,8 @@
     });
 </script>
   <script src="/app/owner-card-test.js" defer></script>
-<script type="module" src="/app/approved-card-layout.js?v=3"></script>
+<script type="module" src="/app/approved-card-layout.js?v=4"></script>
   <script src="/app/card-text.js"></script>
+<script type="module" src="/app/classic-story.js?v=1"></script>
 </body>
 </html>

@@ -134,6 +134,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
 </script><script src="/app/vip-checkout-opt-in.js"></script><script src="/app/guest-card-save.js"></script>
   <link rel="stylesheet" href="/app/selected-card-layout.css?v=2">
 <link rel="stylesheet" href="/app/card-open-gestures.css?v=paper-turn-3"><script defer src="/app/card-open-gestures.js?v=paper-turn-3"></script><link rel="stylesheet" href="/app/signature-card-back.css?v=1">
+<link rel="stylesheet" href="/app/classic-story.css?v=1">
 </head>
 <body>
   <header><div class="logo">♡ HUGS<span>Links</span> Cards</div><a href="/app/#birthdays">Back to Birthdays</a></header>
@@ -279,6 +280,7 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
     function showSelectedCard(index) {
       selected = index;
       const card = complimentaryDesign || cards[index];
+      story.dataset.classicStory = String(!card.video && !card.insideVideo && !complimentaryDesign);
       const extraClosing = byId("birthday-complimentary-closing");
       if(extraClosing){const closingText=extraClosing.querySelector("p");if(closingText)closingText.textContent=complimentaryDesign?.closing||"";extraClosing.hidden=!complimentaryDesign?.closing;}
       byId("preview-heading").textContent = card.title;
@@ -609,7 +611,8 @@ document.addEventListener("click",function(e){const el=e.target.closest(".signat
     });
 </script>
   <script src="/app/owner-card-test.js" defer></script>
-<script type="module" src="/app/approved-card-layout.js?v=3"></script>
+<script type="module" src="/app/approved-card-layout.js?v=4"></script>
   <script src="/app/card-text.js"></script>
+<script type="module" src="/app/classic-story.js?v=1"></script>
 </body>
 </html>

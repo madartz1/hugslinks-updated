@@ -35,6 +35,7 @@ function render() {
     const personalText = note.textContent.trim();
     note.hidden = !personalText || personalText === text.trim();
   }
+  if (story.dataset.classicStory === 'true') return;
   if (!text || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const chars = Array.from(text);
   const start = performance.now();

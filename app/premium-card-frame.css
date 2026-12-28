@@ -1,0 +1,67 @@
+/* HUGSLinks premium stationery frame. The artwork remains unmodified.
+   The single official house-and-heart seal sits in its own bottom rail. */
+:root{
+  --hug-premium-navy:#081a31;
+  --hug-premium-gold:#c5a56a;
+  --hug-premium-seal:url("/assets/HUGS_Header_Logo_Transparent.png") center bottom 2px / 11px 11px no-repeat,
+    linear-gradient(#e4ce98,#e4ce98) center bottom 1px / 15px 13px no-repeat;
+  --hug-premium-trim:inset 0 0 0 1px var(--hug-premium-gold);
+}
+/* All storefront tiles, the featured/animated shelves, and the carousel. */
+html body .catalog-hug-frame,
+html body #homepage-card-showcase .catalog-hug-frame{
+  border:2px solid var(--hug-premium-navy)!important;
+  border-radius:7px!important;
+  padding:5px 5px 16px!important;
+  background:var(--hug-premium-seal),var(--hug-premium-navy)!important;
+  box-shadow:var(--hug-premium-trim),0 0 0 1px var(--hug-premium-gold)!important;
+}
+html body .catalog-hug-frame img{
+  outline:1px solid #c5a56a80;
+  outline-offset:-1px;
+  border-radius:3px!important;
+}
+/* Cover selection and opening: same frame, no decoration over the artwork. */
+html body #cards .cover,
+html body #card-editor #selected-cover,
+html body #story .story-cover:not([hidden]),
+html body .monogram:not(.inside){
+  box-sizing:border-box;
+  border:2px solid var(--hug-premium-navy)!important;
+  border-radius:7px!important;
+  padding:5px 5px 16px!important;
+  background:var(--hug-premium-seal),var(--hug-premium-navy)!important;
+  box-shadow:var(--hug-premium-trim),0 0 0 1px var(--hug-premium-gold)!important;
+}
+html body #story .story-cover:not([hidden])::before,
+html body #story .story-cover:not([hidden])::after,
+html body #story .story-wish:not([hidden])::before,
+html body #story .story-wish:not([hidden])::after{display:none!important}
+html body #story .story-wish:not([hidden]),
+html body #preview-pages .monogram.inside{
+  border:2px solid var(--hug-premium-navy)!important;
+  border-radius:7px!important;
+  padding:10px!important;
+  background-image:none!important;
+  box-shadow:var(--hug-premium-trim),0 0 0 1px var(--hug-premium-gold)!important;
+}
+/* Keep the original full-size back and sealed envelope untouched.
+   Motion readers keep their original media, sizing, and page controls. */
+html body #winter-cover,
+html body #winter-inside:not([hidden]){
+  box-sizing:border-box;
+  border:2px solid var(--hug-premium-navy);
+  box-shadow:var(--hug-premium-trim),0 0 0 1px var(--hug-premium-gold);
+}
+html body #winter-cover{padding:5px 5px 16px;background:var(--hug-premium-seal),var(--hug-premium-navy)}
+html body .story-card .story-page.story-cover:not([hidden]):not(.hugs-signature-back),
+html body .story-card .story-page.story-inside:not([hidden]):not(.hugs-signature-back),
+html body #stage .page.cover,
+html body #stage .page.inside{
+  border-color:var(--hug-premium-gold)!important;
+  box-shadow:var(--hug-premium-trim);
+}
+html body .story-card .story-page.story-inside:not([hidden]):not(.hugs-signature-back)::before{border-color:var(--hug-premium-gold)}
+@media(forced-colors:active){
+  html body .catalog-hug-frame,html body #story .story-cover:not([hidden]),html body #cards .cover{outline:1px solid CanvasText}
+}

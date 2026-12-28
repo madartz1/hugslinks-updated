@@ -1,3 +1,4 @@
+@import url("/app/premium-card-frame.css?v=1");
 /* The artwork defines the cover height. Let it fill the editor width without
    forcing it into a wider box, stretching it, or cropping its lettering. */
 #card-editor {

@@ -1,3 +1,4 @@
+@import url("/app/premium-card-frame.css?v=1");
 /* Anniversary uses the same navy palette, 550px layout, 390px art,
    16px card frame and control styling as the latest Winter HUG. */
 :root { color-scheme: dark; --ink:#edf7ff; --accent:#89e1ff; --paper:#0b1c42; --canvas:#091d38; font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--canvas); }

@@ -565,6 +565,7 @@ export const collections = [{id:'winter-hug',title:'Winter HUG',cards:[winterDes
       },
       {
         "title": "Your Address Can Change. I’m Still Here.",
+        "retired": true,
         "wish": "One rent notice and suddenly the whole apartment has to fit in boxes. I know how much that is to carry.",
         "greeting": "I can pack boxes or bring sandwiches Saturday. Which would help?",
         "cover": "/assets/thinking-of-you/card-12.webp",
