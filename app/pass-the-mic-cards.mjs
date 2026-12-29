@@ -29,5 +29,17 @@ export const cards = [
     "priceCents": 444,
     "fullTrack": true,
     "previewSeconds": 30
+  },
+  {
+    "id": "they-cant-break-us-up",
+    "title": "They Can't Break Us Up",
+    "theme": "Original song · Love and resilience",
+    "verse": "No matter what life puts between us, we keep choosing each other.",
+    "message": "For the one who stands beside me through every season. Together, we are stronger.",
+    "priceCents": 444,
+    "fullTrack": true,
+    "previewSeconds": 30,
+    "stillOnly": true,
+    "coverCaption": true
   }
 ];

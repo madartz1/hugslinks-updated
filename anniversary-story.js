@@ -106,11 +106,12 @@ function mountAnniversaryStory(container, card) {
     }
     open.disabled = true;
     arrival.classList.add("cinematic-opening");
+    hugsSignatureMotion(open.querySelector(".envelope-art"));
     sealed.hidden = true;
     unfolded.hidden = false;
     window.setTimeout(() => {
       if (container.contains(arrival)) reveal();
-    }, 1050);
+    }, 1400);
   };
   next.onclick = () => {
     if(paper.busy)return;

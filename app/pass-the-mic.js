@@ -1,4 +1,4 @@
-import { cards } from './pass-the-mic-cards.mjs?v=3';
+import { cards } from './pass-the-mic-cards.mjs?v=4';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
 
@@ -16,6 +16,7 @@ const trackControls = get('music-track-controls');
 const trackButton = get('music-track-play');
 const trackStatus = get('music-track-status');
 const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const openArtwork = new Image(); openArtwork.src = 'https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mediaRoot = '/assets/music/pass-the-mic/';
 const drafts = new Map();
@@ -117,6 +118,7 @@ function prepareSong(sheet) {
 
 function startInside(sheet) {
   typeVerse(sheet.querySelector('.music-verse [aria-hidden]'));
+  if (card.stillOnly) { mediaControls.hidden = true; return; }
   const video = element('video');
   video.poster = mediaRoot + card.id + '.inside.webp';
   video.muted = video.defaultMuted = true;
@@ -147,7 +149,9 @@ function makeSheet(page) {
   if (page === 0) {
     sheet.append(turnable(image('/assets/envelope-fully-sealed.webp', 'Closed HUGSLinks envelope', 960, 960), 'Open your sealed HUG'));
   } else if (page === 1) {
-    sheet.append(turnable(image(mediaRoot + card.id + '.webp', card.title + ' · Moma and Poppa Bear'), 'Open the ' + card.title + ' card'));
+    const cover = turnable(image(mediaRoot + card.id + '.webp', card.title + ' · Moma and Poppa Bear'), 'Open the ' + card.title + ' card');
+    if (card.coverCaption) cover.insertBefore(element('div','music-cover-caption',card.title),cover.querySelector('button'));
+    sheet.append(cover);
   } else if (page === 2) {
     const artwork = element('div', 'inside-artwork');
     artwork.append(image(mediaRoot + card.id + '.inside.webp', 'Moma and Poppa Bear'));
@@ -190,7 +194,9 @@ function go(page, initial = false) {
   };
   const after = () => { if (page === 2 && dialog.open && sheet.isConnected) startInside(sheet); };
   if (initial) reveal();
-  else paper.turn(oldSheet, page < current, reveal, after);
+  else if(current===0 && page===1 && oldSheet){
+    paper.openEnvelope(oldSheet.querySelector('.music-open-area'),{coverSrc:sheet.querySelector('img')?.src,openImage:openArtwork},reveal,after);
+  } else paper.turn(oldSheet, page < current, reveal, after);
 }
 
 function advance() { go((current + 1) % pageNames.length); }
@@ -213,7 +219,7 @@ function openCard(design, purchase = null) {
   go(0, true);
   const ownerHost=get('music-owner-test'); ownerHost.replaceChildren();
   if(ownerMode && !purchase && service.admin){
-    window.HugsCardOwnerTest.mount({collection:'pass-the-mic',selected:()=>['knowledge-of-self','jedi-bearz-first-story-rap'].indexOf(card.id),host:'music-owner-test',standalone:true});
+    window.HugsCardOwnerTest.mount({collection:'pass-the-mic',selected:()=>['knowledge-of-self','jedi-bearz-first-story-rap','they-cant-break-us-up'].indexOf(card.id),host:'music-owner-test',standalone:true});
   }
 }
 

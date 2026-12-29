@@ -132,9 +132,10 @@ function makeSheet(index) {
   }
   return sheet;
 }
+const renewalOpenArt=new Image();renewalOpenArt.src='https://hugslinks-card-app.netlify.app/assets/anniversary/envelope-open.webp';
 function clearMotion() {
   clearTimeout(transitionTimer);
-  pages.querySelectorAll('.renewal-turn-ghost').forEach(node=>node.remove());
+  pages.querySelectorAll('.renewal-turn-ghost,.hugs-connection-fx').forEach(node=>node.remove());
   pages.querySelector('video')?.pause();
   finishMessage(); finishMessage = () => {};
   turning=false; motionControls.hidden=true;
@@ -157,6 +158,10 @@ function updateNav() {
 function showPage(index, initial=false) {
   if(!selected||turning||index< -1||index>2) return;
   const oldPage=page, old=pages.querySelector('.sheet');
+  if(!initial&&oldPage===-1&&index===0&&old&&!reducedMotion.matches){
+    const cover=imageFor(selected);const fx=hugsSignatureMotion(old,{coverSrc:cover.src,openImage:renewalOpenArt});
+    if(fx){turning=true;transitionTimer=setTimeout(()=>{if(!preview.open)return;turning=false;showPage(index,true);hugsSignatureMotion(pages,{hearts:false});},1400);return;}
+  }
   finishMessage(); finishMessage=()=>{};
   pages.querySelector('video')?.pause();motionControls.hidden=true;
   page=index;
@@ -183,6 +188,7 @@ function showPage(index, initial=false) {
     ghost?.remove();sheet.classList.remove('envelope-in');turning=false;
     if(page===1){playInsideArtwork(sheet.querySelector('.inside-artwork'),selected.id);finishMessage=typeGreeting(sheet.querySelector('.inside-greeting'),selected.wish);}
     if(page===2)farewell(sheet);
+    if(!initial&&index!==-1)hugsSignatureMotion(sheet,{hearts:false});
   };
   if(animate)transitionTimer=setTimeout(reveal,700);
   else queueMicrotask(reveal);

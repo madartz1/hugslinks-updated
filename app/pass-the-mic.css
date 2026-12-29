@@ -103,3 +103,5 @@
 /* Automatic inside-page audio: only a small, accessible sound control. */
 #music-track-play[hidden] { display: none !important; }
 #music-track-play { font-size: .875rem; padding: .35rem .7rem; }
+
+.music-cover-caption{padding:.7rem .9rem .8rem;background:#081a31;color:#f9e0ac;border-top:1px solid #c5a56a;text-align:center;font:800 clamp(1.15rem,4vw,1.65rem)/1.2 Georgia,serif;letter-spacing:-.02em;}

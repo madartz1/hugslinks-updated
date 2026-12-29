@@ -1,3 +1,59 @@
+/* HUGSLinks Signature Connection: decorative, finite, no network calls except approved envelope art. */
+function hugsSignatureMotion(scene, options={}) {
+  const doc=scene.ownerDocument, win=doc.defaultView;
+  if(win.matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  scene.querySelectorAll(':scope > .hugs-connection-fx').forEach(n=>n.remove());
+  if(!doc.querySelector('style[data-hugs-connection]')){
+    const style=doc.createElement('style');style.dataset.hugsConnection='';
+    style.textContent=
+      '.hugs-connection-fx{position:absolute!important;inset:0!important;z-index:40;pointer-events:none!important;overflow:hidden;border-radius:inherit;isolation:isolate;contain:layout paint}'+
+      '.hugs-connection-fx *{pointer-events:none!important}'+
+      '.hugs-connection-outline{position:absolute!important;inset:0;width:100%;height:100%;z-index:5;overflow:visible;filter:drop-shadow(0 0 3px #48caff);animation:hugs-fx-outline 1.35s ease both}'+
+      '.hugs-connection-track{fill:none;stroke:#4c9eda;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}'+
+      '.hugs-connection-pulse{fill:none;stroke:#a5edff;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:10 90;stroke-dashoffset:100;vector-effect:non-scaling-stroke;animation:hugs-fx-travel 1.25s cubic-bezier(.3,.1,.3,1) both}'+
+      '.hugs-connection-node{fill:#a5edff;opacity:0;animation:hugs-fx-node 1.15s ease both}'+
+      '.hugs-connection-heart{position:absolute;z-index:6;bottom:12%;color:#a3eaff;font:600 clamp(12px,3vw,24px)/1 Georgia,serif;text-shadow:0 0 9px #42afff;opacity:0;animation:hugs-fx-heart 1.35s ease-out both}'+
+      '.hugs-connection-open,.hugs-connection-pocket{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;object-fit:cover!important;border:0!important;transform:none!important;animation:hugs-fx-open .54s .12s cubic-bezier(.18,.7,.25,1) both!important}'+
+      '.hugs-connection-open{z-index:1}.hugs-connection-pocket{z-index:3;clip-path:polygon(19% 37%,50% 54%,81% 37%,84% 79%,16% 79%)}'+
+      '.hugs-connection-letter{position:absolute!important;z-index:2;left:50%!important;top:34%!important;width:38%!important;height:48%!important;max-width:none!important;max-height:none!important;margin:0!important;object-fit:contain!important;background:#081a31;border:1px solid #e6c47e!important;border-radius:4px!important;box-shadow:0 6px 22px #0009;animation:hugs-fx-lift 1.02s .23s cubic-bezier(.18,.74,.22,1) both!important}'+
+      '@keyframes hugs-fx-open{0%{opacity:0;transform:scale(.98)}100%{opacity:1;transform:none}}'+
+      '@keyframes hugs-fx-lift{0%{opacity:0;transform:translate(-50%,30%) scale(.86)}15%{opacity:1}78%,100%{opacity:1;transform:translate(-50%,-53%) scale(1.05)}}'+
+      '@keyframes hugs-fx-travel{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}'+
+      '@keyframes hugs-fx-outline{0%,100%{opacity:0}17%,82%{opacity:1}}'+
+      '@keyframes hugs-fx-node{0%,100%{opacity:0}45%{opacity:.8}}'+
+      '@keyframes hugs-fx-heart{0%{opacity:0;transform:translateY(14px) scale(.65)}25%{opacity:.8}100%{opacity:0;transform:translateY(-100px) scale(1.2)}}'+
+      '@media(prefers-reduced-motion:reduce){.hugs-connection-fx{display:none!important}}';
+    doc.head.append(style);
+  }
+  if(win.getComputedStyle(scene).position==='static')scene.style.position='relative';
+  const fx=doc.createElement('div');fx.className='hugs-connection-fx';fx.setAttribute('aria-hidden','true');fx.inert=true;
+  if(options.coverSrc){
+    const img=doc.createElement('img');img.className='hugs-connection-letter';img.alt='';img.src=options.coverSrc;fx.append(img);
+    if(options.openImage?.complete&&options.openImage.naturalWidth){
+      for(const type of ['open','pocket']){
+        const art=doc.createElement('img');art.className='hugs-connection-'+type;art.alt='';art.src=options.openImage.currentSrc||options.openImage.src;fx.append(art);
+      }
+    }
+  }
+  const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','hugs-connection-outline');
+  for(const name of ['track','pulse']){
+    const path=doc.createElementNS(svg.namespaceURI,'rect');for(const [key,value] of Object.entries({x:1.8,y:1.8,width:96.4,height:96.4,rx:3.8,pathLength:100,class:'hugs-connection-'+name}))path.setAttribute(key,value);svg.append(path);
+  }
+  for(const [x,y,delay] of [[1.8,23,.15],[98.2,29,.35],[98.2,76,.65],[1.8,76,.9]]){
+    const node=doc.createElementNS(svg.namespaceURI,'circle');node.setAttribute('cx',x);node.setAttribute('cy',y);node.setAttribute('r','.65');node.setAttribute('class','hugs-connection-node');node.style.animationDelay=delay+'s';svg.append(node);
+  }
+  fx.append(svg);
+  if(options.hearts!==false){
+    for(const [i,x] of [8,18,81,91,12,87].entries()){
+      const heart=doc.createElement('span');heart.className='hugs-connection-heart';heart.textContent=i%2?'♡':'♥';heart.style.left=x+'%';heart.style.bottom=(12+(i%3)*10)+'%';heart.style.animationDelay=(i*.055)+'s';if(i%3===1)heart.style.color='#f1cd84';fx.append(heart);
+    }
+  }
+  scene.append(fx);
+  win.setTimeout(()=>fx.remove(),1500);
+  return fx;
+}
+
 /* HUGSLinks shared signature paper transition. The live reader owns its pages,
    media, messages and navigation. This decoration never clones active media. */
 function createHugsPaperTurn(stage) {
@@ -36,7 +92,7 @@ function createHugsPaperTurn(stage) {
       if(source)image.src=source;
       image.alt='';image.style.cssText=media.style.cssText;media.replaceWith(image);
     }
-    sheet.querySelectorAll('audio,iframe,script,form,button,input,select,textarea,.hugs-farewell,.signature-hearts').forEach(node=>node.remove());
+    sheet.querySelectorAll('audio,iframe,script,form,button,input,select,textarea,.hugs-farewell,.signature-hearts,.hugs-connection-fx').forEach(node=>node.remove());
     sheet.className='hugs-universal-fold-sheet';sheet.removeAttribute('hidden');sheet.setAttribute('aria-hidden','true');sheet.inert=true;
     Object.assign(sheet.style,{position:'absolute',left:(rect.left-bounds.left-stage.clientLeft)+'px',top:(rect.top-bounds.top-stage.clientTop)+'px',
       right:'auto',bottom:'auto',width:panel.offsetWidth+'px',height:panel.offsetHeight+'px',minHeight:'0',maxHeight:'none',maxWidth:'none',
@@ -46,7 +102,14 @@ function createHugsPaperTurn(stage) {
   function finish(runAfter=true){
     const turn=active;if(!turn)return;
     active=null;clearTimeout(turn.timer);turn.animation?.cancel();turn.sheet.remove();stage.classList.remove('hugs-universal-turning');
-    if(runAfter&&stage.isConnected)turn.after();
+    if(runAfter&&stage.isConnected){turn.after();if(typeof hugsSignatureMotion==='function')hugsSignatureMotion(stage,{hearts:false});}
+  }
+  function openEnvelope(scene,options,reveal,after=()=>{}){
+    if(active)return false;
+    const fx=hugsSignatureMotion(scene,options);
+    if(!fx){reveal();after();return true;}
+    const entry={sheet:fx,after:()=>{reveal();after()},timer:null,animation:null};active=entry;
+    entry.timer=setTimeout(()=>{if(active===entry)finish()},1400);return true;
   }
   function turn(panel,backward,reveal,after=()=>{}){
     if(active)return false;
@@ -72,5 +135,5 @@ function createHugsPaperTurn(stage) {
     return true;
   }
   motion.addEventListener?.('change',()=>{if(motion.matches)finish()});
-  return {turn,cancel:()=>finish(false),get busy(){return Boolean(active)}};
+  return {turn,openEnvelope,cancel:()=>finish(false),get busy(){return Boolean(active)}};
 }

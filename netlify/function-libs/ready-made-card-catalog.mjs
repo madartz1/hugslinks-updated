@@ -41,7 +41,7 @@ const renewal = {
 };
 
 // Stable owner catalog indices match the companion entitlement allowlist. Retired ad audio is excluded.
-const musicIds=["knowledge-of-self","jedi-bearz-first-story-rap"];
+const musicIds=["knowledge-of-self","jedi-bearz-first-story-rap","they-cant-break-us-up"];
 const music={id:"pass-the-mic",title:"HUGS Music Cards",cards:musicIds.map(id=>{
  const card=musicCards.find(c=>c.id===id && !c.retired);
  const art="/assets/music/pass-the-mic/"+id;
