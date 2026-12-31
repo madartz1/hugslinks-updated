@@ -43,3 +43,5 @@ if(!backBytes || hash(backBytes)!==expected){
 console.log('Verified exact approved card-back PNG: '+hash(backBytes));
 
 await import('./prepare-hugs-gifs.mjs');
+
+await import('./prepare-music-visibility.mjs');
