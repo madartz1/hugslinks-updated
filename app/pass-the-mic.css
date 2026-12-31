@@ -159,8 +159,8 @@
 
 /* Square sleeve and clear purchase options; no additional graphics over the art. */
 .record-title{margin-bottom:.2rem}
-.record-subtitle,.record-liner,.record-benefit{color:#e3d5bb;font-size:.85rem;line-height:1.5;margin:.35rem auto .85rem;max-width:40rem}
-.record-flip{background:transparent;color:#f6dfae;border:1px solid #ac8953;border-radius:8px;min-height:44px;padding:.5rem 1rem;margin-top:.65rem;cursor:pointer}
+.record-subtitle,.record-benefit{color:#e3d5bb;font-size:.85rem;line-height:1.5;margin:.35rem auto .85rem;max-width:40rem}
+.record-sleeve.record-flip{display:block;padding:0;min-height:0;margin:0;appearance:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.record-sleeve.record-flip:focus-visible{outline:3px solid #9bdfff;outline-offset:2px}
 .record-sleeve.showing-back,.is-open .record-sleeve.showing-back{left:6%;top:5%;width:61%;transform:none;z-index:5}
 .record-gift{background:#132943;border-color:#c5a56a;color:#ffe5b4}
 .record-benefit{border:1px solid #a7824955;border-radius:10px;padding:.75rem}

@@ -12,8 +12,8 @@ function el(tag, cls, text) {
   if (text) node.textContent = text;
   return node;
 }
-export function recordCover() {
-  const sleeve = el('div', 'record-sleeve');
+export function recordCover(interactive = false) {
+  const sleeve = el(interactive?'button':'div', interactive?'record-sleeve record-flip':'record-sleeve');
   const img = el('img');
   img.src = RECORD_ART;
   img.alt = 'Love & Light album sleeve front, Moma and Poppa Bear';
@@ -39,22 +39,24 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   vinyl.append(label,el('span','vinyl-spindle'));
   platter.append(vinyl);
   player.append(platter,el('div','vinyl-tonearm'),el('span','vinyl-speed','33⅓ RPM'),el('span','vinyl-led'));
-  const sleeve=recordCover();
+  const sleeve=recordCover(true);
   deck.append(player,sleeve);
-  const flip=el('button','record-flip','View back cover');
-  flip.type='button';flip.setAttribute('aria-pressed','false');
+  const flip=sleeve;
+  flip.type='button';
+  flip.setAttribute('aria-pressed','false');
+  flip.setAttribute('aria-label','View back cover');
+  flip.title='Tap album cover to flip';
   const art=sleeve.querySelector('img');
   const back=new Image();back.src=RECORD_BACK_ART;
   flip.addEventListener('click',()=>{
     const showingBack=flip.getAttribute('aria-pressed')!=='true';
     flip.setAttribute('aria-pressed',String(showingBack));
-    flip.textContent=showingBack?'View front cover':'View back cover';
+    flip.setAttribute('aria-label',showingBack?'View front cover':'View back cover');
     art.src=showingBack?RECORD_BACK_ART:RECORD_ART;
     art.alt=showingBack?'Love & Light back cover, written by John Rivera':'Love & Light album sleeve front, Moma and Poppa Bear';
     sleeve.classList.toggle('showing-back',showingBack);
     deck.classList.toggle('is-back',showingBack);
   });
-  const liner=el('p','record-liner','Written by John Rivera · A HUGS Music Production');
   const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':'One purchase unlocks the complete 4:02 song and interactive vinyl experience in My Cards → Music.');
 
   const buttons=el('div','record-actions');
@@ -77,7 +79,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   audio.preload=purchase?'none':'auto';
   if(!purchase)audio.src=PREVIEW;
   if(purchase && purchase.note)wrap.append(el('p','record-note',purchase.note));
-  wrap.prepend(heading,title,subtitle,deck,flip,liner,buttons,seek,time,status,benefit);
+  wrap.prepend(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
   wrap.append(audio);
   host.replaceChildren(wrap);
   const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
