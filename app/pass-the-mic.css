@@ -114,7 +114,7 @@
 .record-title{font:700 clamp(1.55rem,6vw,2.45rem)/1.05 Georgia,serif;margin:.4rem 0 1.15rem}
 .vinyl-deck{position:relative;aspect-ratio:1.55;max-width:620px;margin:auto;background:radial-gradient(ellipse at 70% 60%,#1b3a61,transparent 65%),linear-gradient(128deg,#252024,#070a12);border:1px solid #997a44;border-radius:17px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 28px #0009,0 16px 32px #0008}
 .record-sleeve{position:absolute;overflow:hidden;aspect-ratio:1;border:1px solid #a78249;background:#08142a;box-shadow:3px 6px 18px #000b;z-index:3;left:8%;top:7%;width:51%;transition:transform 1.15s cubic-bezier(.22,.8,.2,1),left 1.15s,width 1.15s,top 1.15s}
-.record-sleeve img{width:166%;max-width:none!important;height:auto;position:absolute;left:-13%;top:-99%;display:block}
+.record-sleeve img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
 .record-stamp{position:absolute;right:3%;bottom:3%;display:grid;gap:0;border:1px solid #fff;background:#080808;color:#fff;font:900 clamp(.35rem,1.3vw,.67rem)/1.1 Arial,sans-serif;text-align:center;padding:2px;letter-spacing:.035em}
 .record-stamp b:last-child{background:#fff;color:#000;padding:1px}
 .vinyl-turntable{position:absolute;top:10%;right:3.5%;width:57%;aspect-ratio:1.16;background:repeating-linear-gradient(0deg,#73818e10 0 1px,#1017240d 1px 3px),linear-gradient(125deg,#62717d,#1b2634 44%,#354454 86%);border:1px solid #a5adb6;border-radius:8%;box-shadow:0 18px 30px #000b,inset 0 1px 2px #fff5}
@@ -150,9 +150,28 @@
 .record-mode #music-checkout input[type=email]{width:100%;box-sizing:border-box}
 .record-mode #personalization{width:100%}
 .record-mode #music-send-controls{margin:1rem 0}
-.record-catalog-cover{position:relative;aspect-ratio:4/5;overflow:hidden}
-.record-catalog-cover .record-sleeve{position:absolute;width:100%;height:auto;left:0;top:0;border:none;transform:none;box-shadow:none;aspect-ratio:4/5}
-.record-catalog-cover .record-sleeve img{width:166%;height:auto;aspect-ratio:auto;left:-13%;top:-78%;object-fit:initial}
+.record-catalog-cover{position:relative;aspect-ratio:1;overflow:hidden}
+.record-catalog-cover .record-sleeve{position:absolute;width:100%;height:auto;left:0;top:0;border:none;transform:none;box-shadow:none;aspect-ratio:1}
+.record-catalog-cover .record-sleeve img{width:100%;height:100%;aspect-ratio:1;inset:0;object-fit:contain}
 .record-catalog-cover .record-stamp{font-size:.53rem}
 @media(prefers-reduced-motion:reduce){.record-sleeve,.vinyl-disc,.vinyl-tonearm{transition:none!important;animation:none!important}}
 @media(max-width:430px){.vinyl-deck{aspect-ratio:1.3}.record-actions button{flex:1 1 100%;width:100%}.vinyl-turntable{top:18%}.record-sleeve{top:13%}.is-open .record-sleeve{top:29%}}
+
+/* Square sleeve and clear purchase options; no additional graphics over the art. */
+.record-title{margin-bottom:.2rem}
+.record-subtitle,.record-liner,.record-benefit{color:#e3d5bb;font-size:.85rem;line-height:1.5;margin:.35rem auto .85rem;max-width:40rem}
+.record-flip{background:transparent;color:#f6dfae;border:1px solid #ac8953;border-radius:8px;min-height:44px;padding:.5rem 1rem;margin-top:.65rem;cursor:pointer}
+.record-sleeve.showing-back,.is-open .record-sleeve.showing-back{left:6%;top:5%;width:61%;transform:none;z-index:5}
+.record-gift{background:#132943;border-color:#c5a56a;color:#ffe5b4}
+.record-benefit{border:1px solid #a7824955;border-radius:10px;padding:.75rem}
+#record-order-summary{border-top:1px solid #a7824955;padding-top:.65rem;color:#ffe5b4;line-height:1.45}
+#record-order-summary strong{display:block;font-size:1.1rem}
+.record-mode #personalization{box-sizing:border-box;margin:0}
+.record-mode #music-checkout[hidden],.record-mode #personalization[hidden]{display:none!important}
+@media(max-width:430px){.record-sleeve.showing-back,.is-open .record-sleeve.showing-back{width:72%;top:4%;left:4%}.record-actions button{font-size:.95rem}}
+
+/* Before playback, the cover itself fills the stage. Flip opens an equal-size back. */
+.vinyl-deck:not(.is-open),.vinyl-deck.is-back{aspect-ratio:1;max-width:500px}
+.vinyl-deck:not(.is-open) .record-sleeve,.vinyl-deck.is-back .record-sleeve{left:3%;top:3%;width:94%;transform:none}
+.vinyl-deck:not(.is-open) .vinyl-turntable,.vinyl-deck.is-back .vinyl-turntable{visibility:hidden}
+.vinyl-deck.is-back .record-sleeve{z-index:5}

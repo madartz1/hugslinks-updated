@@ -1,7 +1,7 @@
-import { cards } from './pass-the-mic-cards.mjs?v=4';
+import { cards } from './pass-the-mic-cards.mjs?v=5';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, RECORD_ART, recordCover, mountRecord } from './music-vinyl.js?v=1';
+import { RECORD_ID, RECORD_ART, recordCover, mountRecord } from './music-vinyl.js?v=2';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
@@ -42,6 +42,8 @@ function setRecordPurpose(){
   get('music-recipient').required=gift;
   get('music-recipient-label').hidden=!gift;
   get('record-self-info').hidden=!isRecord||gift;
+  get('record-order-summary').hidden=!isRecord;
+  get('record-order-purpose').textContent=gift?'Digital gift · recipient email delivery':'Personal digital record · your verified email';
   if(isRecord&&!purchasedCard)get('personalization').hidden=!gift;
 }
 get('record-purchase-choice').addEventListener('change',setRecordPurpose);
@@ -57,7 +59,11 @@ function restoreRecordDraft(){
     revealRecordCheckout();
   }catch{}
 }
-function revealRecordCheckout(){
+function revealRecordCheckout(purpose){
+  if(purpose){
+    get('record-purchase-choice').querySelector('input[value="'+purpose+'"]').checked=true;
+    setRecordPurpose();
+  }
   checkoutForm.hidden=false;
   get('buy-music-card').disabled=!service.live||ownerMode;
   orderStatus.textContent=service.live&&!ownerMode?'':'Checkout is not available yet. You can still listen to the preview.';
@@ -252,6 +258,10 @@ function openCard(design, purchase = null) {
   get('buy-music-card').disabled=false;
   get('buy-music-card').textContent=recordMode()?'Continue to checkout · $4.44':'Buy card · $4.44';
   get('record-purchase-choice').hidden=!recordMode();
+  get('record-order-summary').hidden=!recordMode();
+  const personalization=get('personalization');
+  if(recordMode())checkoutForm.insertBefore(personalization,get('record-order-summary'));
+  else dialog.append(personalization);
   if(!purchase && (recordMode()?service.live&&!ownerMode:!checkoutForm.hidden)) window.HugsVipCheckout?.mount(checkoutForm, get('buy-music-card'));
   checkoutForm.reset();
   get('personalization').hidden = Boolean(purchase)||recordMode();

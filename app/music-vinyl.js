@@ -2,6 +2,9 @@
 // after the existing server has verified an order against the signed-in email.
 export const RECORD_ID = 'they-cant-break-us-up';
 export const RECORD_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record.webp';
+export const RECORD_TITLE = 'Love & Light (They Can’t Break Us Up)';
+export const RECORD_CATALOG = 'HMR-001';
+export const RECORD_BACK_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record-back.webp';
 const PREVIEW = '/assets/music/pass-the-mic/' + RECORD_ID + '.preview.mp3';
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -13,11 +16,9 @@ export function recordCover() {
   const sleeve = el('div', 'record-sleeve');
   const img = el('img');
   img.src = RECORD_ART;
-  img.alt = 'Moma and Poppa Bear performing They Can’t Break Us Up';
-  img.width = 864; img.height = 1536;
-  const stamp = el('span', 'record-stamp');
-  stamp.append(el('b', '', 'CONSCIOUS'), el('b', '', 'CONTENT'));
-  sleeve.append(img, stamp);
+  img.alt = 'Love & Light album sleeve front, Moma and Poppa Bear';
+  img.width = img.height = 1254;
+  sleeve.append(img);
   return sleeve;
 }
 export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
@@ -26,7 +27,8 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   const wrap = el('section', 'vinyl-experience');
   wrap.setAttribute('aria-label', 'Digital vinyl record player');
   const heading = el('p','record-eyebrow','HUGS MUSIC PRODUCTIONS · FIRST SINGLE');
-  const title=el('h3','record-title','They Can’t Break Us Up');
+  const title=el('h3','record-title','Love & Light');
+  const subtitle=el('p','record-subtitle','They Can’t Break Us Up · '+RECORD_CATALOG+' · 4:02');
   const deck=el('div','vinyl-deck');
   const player=el('div','vinyl-turntable');
   const platter=el('div','vinyl-platter');
@@ -39,13 +41,33 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   player.append(platter,el('div','vinyl-tonearm'),el('span','vinyl-speed','33⅓ RPM'),el('span','vinyl-led'));
   const sleeve=recordCover();
   deck.append(player,sleeve);
+  const flip=el('button','record-flip','View back cover');
+  flip.type='button';flip.setAttribute('aria-pressed','false');
+  const art=sleeve.querySelector('img');
+  const back=new Image();back.src=RECORD_BACK_ART;
+  flip.addEventListener('click',()=>{
+    const showingBack=flip.getAttribute('aria-pressed')!=='true';
+    flip.setAttribute('aria-pressed',String(showingBack));
+    flip.textContent=showingBack?'View front cover':'View back cover';
+    art.src=showingBack?RECORD_BACK_ART:RECORD_ART;
+    art.alt=showingBack?'Love & Light back cover, written by John Rivera':'Love & Light album sleeve front, Moma and Poppa Bear';
+    sleeve.classList.toggle('showing-back',showingBack);
+    deck.classList.toggle('is-back',showingBack);
+  });
+  const liner=el('p','record-liner','Written by John Rivera · A HUGS Music Production');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':'Collect the complete 4:02 song, interactive vinyl player and album artwork. Listen in your private My Cards music collection. Send a personal dedication when gifting.');
+
   const buttons=el('div','record-actions');
   const play=el('button','record-play',purchase?'Play record':'Play preview');
   play.type='button';
   buttons.append(play);
   if(!purchase){
-    const buy=el('button','record-buy','Buy digital record · $4.44');
-    buy.type='button';buy.addEventListener('click',onBuy);buttons.append(buy);
+    const buy=el('button','record-buy','Buy for myself · $4.44');
+    const gift=el('button','record-buy record-gift','Send as a gift · $4.44');
+    buy.type=gift.type='button';
+    buy.addEventListener('click',()=>onBuy('self'));
+    gift.addEventListener('click',()=>onBuy('gift'));
+    buttons.append(buy,gift);
   }
   const status=el('p','record-status');
   status.setAttribute('role','status');
@@ -57,7 +79,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   audio.preload=purchase?'none':'auto';
   if(!purchase)audio.src=PREVIEW;
   if(purchase && purchase.note)wrap.append(el('p','record-note',purchase.note));
-  wrap.prepend(heading,title,deck,buttons,seek,time,status);
+  wrap.prepend(heading,title,subtitle,deck,flip,liner,buttons,seek,time,status,benefit);
   wrap.append(audio);
   host.replaceChildren(wrap);
   const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
@@ -65,7 +87,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
     time.textContent=format(audio.currentTime)+' / '+format(audio.duration);
     if(Number.isFinite(audio.duration)){seek.max=String(audio.duration);seek.value=String(audio.currentTime);seek.disabled=false;}
   };
-  function reveal(){deck.classList.add('is-open');}
+  function reveal(){if(deck.classList.contains('is-back'))flip.click();deck.classList.add('is-open');}
   function stopped(){deck.classList.remove('is-playing');play.textContent=audio.ended?'Replay record':audio.currentTime>0?'Resume':purchase?'Play record':'Play preview';}
   audio.addEventListener('loadedmetadata',paint);
   audio.addEventListener('timeupdate',paint);
