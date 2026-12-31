@@ -1,6 +1,7 @@
 import { cards } from './pass-the-mic-cards.mjs?v=4';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
+import { RECORD_ID, RECORD_ART, recordCover, mountRecord } from './music-vinyl.js?v=1';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
@@ -32,6 +33,39 @@ let purchasedCard;
 let checkoutAttempt;
 let audioFetch;
 let audioUrl;
+let recordCleanup;
+const recordMode = () => card?.id===RECORD_ID;
+const giftMode = () => get('record-purchase-choice').querySelector('input[value="gift"]').checked;
+function setRecordPurpose(){
+  const isRecord=recordMode(), gift=!isRecord||giftMode();
+  get('music-recipient').hidden=!gift;
+  get('music-recipient').required=gift;
+  get('music-recipient-label').hidden=!gift;
+  get('record-self-info').hidden=!isRecord||gift;
+  if(isRecord&&!purchasedCard)get('personalization').hidden=!gift;
+}
+get('record-purchase-choice').addEventListener('change',setRecordPurpose);
+function restoreRecordDraft(){
+  try {
+    const cached=JSON.parse(sessionStorage.getItem('hugs-record-checkout-draft')||'null');
+    sessionStorage.removeItem('hugs-record-checkout-draft');
+    if(!cached || Date.now()-cached.at>15*60*1000 || cached.at>Date.now())return;
+    get('record-purchase-choice').querySelector('input[value="'+(cached.gift?'gift':'self')+'"]').checked=true;
+    get('music-recipient').value=typeof cached.recipient==='string'?cached.recipient:'';
+    note.value=typeof cached.note==='string'?cached.note:'';
+    setRecordPurpose();
+    revealRecordCheckout();
+  }catch{}
+}
+function revealRecordCheckout(){
+  checkoutForm.hidden=false;
+  get('buy-music-card').disabled=!service.live||ownerMode;
+  orderStatus.textContent=service.live&&!ownerMode?'':'Checkout is not available yet. You can still listen to the preview.';
+  checkoutForm.scrollIntoView({block:'nearest'});
+}
+function saveRecordDraft(){
+  try{sessionStorage.setItem('hugs-record-checkout-draft',JSON.stringify({at:Date.now(),gift:giftMode(),recipient:get('music-recipient').value,note:note.value}));}catch{}
+}
 const orderStatus = get('music-order-status');
 const checkoutForm = get('music-checkout');
 const service = location.origin==='https://hugslinks.com' ? await availability() : {};
@@ -39,6 +73,7 @@ const ownerMode=Boolean(window.HugsCardOwnerTest);
 if(!service.live) get('music-access-status').textContent='Preview only — checkout is not yet enabled.';
 
 function stopSong() {
+  recordCleanup?.(); recordCleanup=undefined;
   audioFetch?.abort();
   audioFetch = undefined;
   stage.querySelector('audio')?.pause();
@@ -202,35 +237,53 @@ function go(page, initial = false) {
 function advance() { go((current + 1) % pageNames.length); }
 
 function openCard(design, purchase = null) {
+  paper.cancel();
+  clearTimeout(typeTimer);
+  stopSong();
+  stage.replaceChildren();
   card = design;
   purchasedCard = purchase;
   checkoutAttempt = undefined;
   orderStatus.textContent = '';
-  checkoutForm.hidden = Boolean(purchase) || !service.live || ownerMode;
-  if(!purchase && !checkoutForm.hidden) window.HugsVipCheckout?.mount(checkoutForm, get('buy-music-card'));
+  dialog.classList.toggle('record-mode',recordMode());
+  dialog.querySelector('.preview-nav').hidden=recordMode();
+  trackControls.hidden=true;mediaControls.hidden=true;
+  checkoutForm.hidden = recordMode() || Boolean(purchase) || !service.live || ownerMode;
+  get('buy-music-card').disabled=false;
+  get('buy-music-card').textContent=recordMode()?'Continue to checkout · $4.44':'Buy card · $4.44';
+  get('record-purchase-choice').hidden=!recordMode();
+  if(!purchase && (recordMode()?service.live&&!ownerMode:!checkoutForm.hidden)) window.HugsVipCheckout?.mount(checkoutForm, get('buy-music-card'));
   checkoutForm.reset();
-  get('personalization').hidden = Boolean(purchase);
+  get('personalization').hidden = Boolean(purchase)||recordMode();
+  get('copy-music-card').textContent=recordMode()?'Copy private record link':'Copy private card link';
+  get('open-my-music-cards').textContent=recordMode()?'My Cards · Music':'My Cards';
+  get('open-my-music-cards').href=recordMode()?'/app/?music=1#saved':'/app/#saved';
   get('music-send-controls').hidden = !purchase;
   get('copy-music-card').hidden = !purchase?.canShare;
   get('preview-title').textContent = card.title;
   note.value = purchase?.note ?? (drafts.get(card.id) || '');
   get('personalization').open = false;
   if (!dialog.open) dialog.showModal();
-  go(0, true);
+  if(recordMode()){
+    setRecordPurpose();
+    recordCleanup=mountRecord(stage,{purchase,request,onUnauthorized:()=>signIn(location.pathname+location.hash),onBuy:revealRecordCheckout});
+    if(!purchase)restoreRecordDraft();
+  }else go(0, true);
   const ownerHost=get('music-owner-test'); ownerHost.replaceChildren();
   if(ownerMode && !purchase && service.admin){
     window.HugsCardOwnerTest.mount({collection:'pass-the-mic',selected:()=>['knowledge-of-self','jedi-bearz-first-story-rap','they-cant-break-us-up'].indexOf(card.id),host:'music-owner-test',standalone:true});
   }
 }
 
-for (const [index, design] of cards.filter(item => !item.retired).entries()) {
+for (const [index, design] of cards.filter(item => !item.retired).sort((a,b)=>Number(b.id===RECORD_ID)-Number(a.id===RECORD_ID)).entries()) {
   const button = element('button', 'monogram card-choice');
   button.type = 'button';
   button.setAttribute('aria-label', 'Preview ' + design.title);
   const cover = element('div', 'cover');
   const art = image(mediaRoot + design.id + '.webp', '');
   if (index >= 4) art.loading = 'lazy';
-  cover.append(art, element('strong', '', design.title));
+  if(design.id===RECORD_ID){const recordArt=element('div','record-catalog-cover');recordArt.append(recordCover());cover.append(recordArt);}else cover.append(art);
+  cover.append(element('strong', '', design.title));
   if (design.fullTrack) {
     cover.append(element('span', 'music-price', price.format(design.priceCents / 100)));
     button.setAttribute('aria-label', 'Preview ' + design.title + ', ' + price.format(design.priceCents / 100));
@@ -322,7 +375,7 @@ stage.addEventListener('touchstart', event => {
 }, { passive: true });
 stage.addEventListener('touchcancel', () => { touch = null; });
 stage.addEventListener('touchend', event => {
-  if (!touch) return;
+  if (recordMode() || !touch) return;
   const finger = event.changedTouches[0];
   const dx = finger.clientX - touch.x;
   const dy = finger.clientY - touch.y;
@@ -334,7 +387,7 @@ stage.addEventListener('touchend', event => {
   }
 }, { passive: true });
 reduced.addEventListener('change', () => {
-  if (!reduced.matches || current !== 2) return;
+  if (recordMode() || !reduced.matches || current !== 2) return;
   stage.querySelector('video')?.pause();
   clearTimeout(typeTimer);
   const verse = stage.querySelector('.music-verse [aria-hidden]');
@@ -345,9 +398,10 @@ checkoutForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (card.retired || purchasedCard || !service.live || ownerMode) return;
   const returnTo = '/app/pass-the-mic.html?card=' + encodeURIComponent(card.id);
-  if (!token()) { signIn(returnTo); return; }
+  if (!token()) { if(recordMode())saveRecordDraft(); signIn(returnTo); return; }
   const button = get('buy-music-card');
-  const draft = { trackId: card.id, recipient: get('music-recipient').value.trim(), note: note.value.trim() };
+  const self=recordMode()&&!giftMode();
+  const draft = { trackId: card.id, recipient: self?'':get('music-recipient').value.trim(), note: self?'':note.value.trim(), ...(recordMode()?{purpose:self?'self':'gift'}:{}) };
   Object.assign(draft,window.HugsVipCheckout?.optIn(checkoutForm,draft)?.fields);
   const fingerprint = JSON.stringify(draft);
   if (checkoutAttempt?.fingerprint !== fingerprint) checkoutAttempt = { fingerprint, id: crypto.randomUUID() };
@@ -358,7 +412,7 @@ checkoutForm.addEventListener('submit', async event => {
     const checkoutUrl = new URL(url);
     if (checkoutUrl.origin === location.origin || checkoutUrl.origin === 'https://checkout.stripe.com') location.assign(url);
   } catch (error) {
-    if (error.status === 401) signIn(returnTo);
+    if (error.status === 401) { if(recordMode())saveRecordDraft(); signIn(returnTo); }
     else orderStatus.textContent = error.message;
     if (error.status === 409) checkoutAttempt = undefined;
   } finally { button.disabled = false; }
@@ -369,7 +423,7 @@ get('copy-music-card').addEventListener('click', async () => {
   try {
     const { url } = await request('share', { id: purchasedCard.id, method: 'POST' });
     await navigator.clipboard.writeText(url);
-    orderStatus.textContent = 'Private card link copied. Your recipient opens it with their verified email.';
+    orderStatus.textContent = 'Private '+(recordMode()?'record':'card')+' link copied. Your recipient opens it with their verified email.';
   } catch (error) {
     if (error.status === 401) signIn(location.pathname + location.hash);
     else orderStatus.textContent = error.message;
@@ -380,7 +434,7 @@ async function openPurchasedCard(id, complimentary=false) {
   const privateHash=(complimentary?'#complimentary=':'#music=')+id;
   if (!token()) { signIn(location.pathname + privateHash); return; }
   const status = get('music-access-status');
-  status.textContent = 'Opening your music card…';
+  status.textContent = 'Opening your music…';
   try {
     const purchase = await request('card', { id, complimentary });
     const design = cards.find(item => item.id === purchase.trackId);

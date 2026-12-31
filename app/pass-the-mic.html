@@ -7,13 +7,13 @@
   <meta name="robots" content="noindex">
   <title>Pass the Mic · HUGSLinks Music Cards</title>
   <link rel="stylesheet" href="/app/new-year-2027.css?v=renewal-distinct-inside-5">
-  <link rel="stylesheet" href="/app/pass-the-mic.css?v=5">
+  <link rel="stylesheet" href="/app/pass-the-mic.css?v=vinyl-1">
   <link rel="preload" as="image" href="/assets/envelope-fully-sealed.webp">
   <link rel="preload" as="image" href="/assets/hugs-signature-back.webp">
   <script src="/app/hugs-paper-turn.js?v=connection-1" defer></script>
   <script src="/app/vip-checkout-opt-in.js" defer></script>
   <script src="/app/owner-card-test.js" defer></script>
-  <script type="module" src="/app/pass-the-mic.js?v=6"></script>
+  <script type="module" src="/app/pass-the-mic.js?v=vinyl-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,7 +25,7 @@
       <div class="intro">
         <p class="season">HUGS Music</p>
         <h1 id="music-title">Pass the Mic</h1>
-        <p>Conscious hip-hop cards from Moma and Poppa Bear. Listen to a 30-second preview. Full-song cards are $4.44 each.</p>
+        <p>Original conscious hip-hop from Moma and Poppa Bear. Listen free, then collect or send a full digital record or Music Card for $4.44.</p>
       </div>
       <img class="music-hero-art" src="/assets/music/pass-the-mic/love-louder.webp" width="1200" height="1000" alt="Love Louder, HUGS Music artwork with a bear in headphones, a vinyl record, and blue music notes">
     </section>
@@ -53,8 +53,12 @@
       <p id="music-track-status" role="status"></p>
     </div>
     <form id="music-checkout" hidden>
-      <label for="music-recipient">Recipient email</label>
-      <input id="music-recipient" type="email" maxlength="254" required>
+      <fieldset id="record-purchase-choice" hidden><legend>Who is this record for?</legend>
+        <label><input type="radio" name="record-purpose" value="self" checked> For me</label>
+        <label><input type="radio" name="record-purpose" value="gift"> Send as a gift</label></fieldset>
+      <p id="record-self-info" hidden>Your record will be delivered to your verified email and saved in My Cards.</p>
+      <label for="music-recipient" id="music-recipient-label">Recipient email</label>
+      <input id="music-recipient" type="email" maxlength="254" autocomplete="email" required>
       <button type="submit" id="buy-music-card">Buy card · $4.44</button>
     </form>
     <div id="music-send-controls" hidden>

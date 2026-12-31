@@ -199,6 +199,9 @@
   finally{busy=false;get('refreshLibrary').disabled=false;get('moreLibrary').disabled=false;}
  }
  get('refreshLibrary').onclick=()=>load();get('moreLibrary').onclick=()=>{if(nextOffset!==null||anniversaryOffset!==null)load(true);};
+ let musicTab=new URLSearchParams(location.search).get('music')==='1';
+ function setMusicTab(active){musicTab=active;get('library-all-tab')?.setAttribute('aria-pressed',String(!active));get('library-music-tab')?.setAttribute('aria-pressed',String(active));render();}
+ get('library-all-tab')?.addEventListener('click',()=>setMusicTab(false));get('library-music-tab')?.addEventListener('click',()=>setMusicTab(true));
  get('libraryFilter').onchange=render;
  const date=value=>new Date(value).toLocaleDateString(document.documentElement.lang==='es'?'es':'en-US');
  function verifiedMembership(value){
@@ -240,6 +243,8 @@
   const grid=get('onlineCardGrid');grid.replaceChildren();get('moreLibrary').hidden=(nextOffset===null&&anniversaryOffset===null)||!session;
   if(!session)return;
   const filter=get('libraryFilter').value;
+  get('library-all-tab')?.setAttribute('aria-pressed',String(!musicTab));get('library-music-tab')?.setAttribute('aria-pressed',String(musicTab));
+  if(musicTab)get('moreLibrary').hidden=true;
   const entries=[
    ...cards,
    ...complimentary.map(a=>({...a,collection:({birthday:"birthday-hugs"}[a.collection]||a.collection),state:"ready",received:a.direction!=="sent",complimentary:true})),
@@ -247,13 +252,16 @@
    ...musicCards.map(card=>({...card,state:"ready",createdAt:card.paid_at,received:card.direction==="received",music:true})),
    ...animations.map(a=>({...a,title:"Animated HUG — "+a.collection.replace(/-/g," "),createdAt:a.created_at,state:"ready",received:true,animated:true})),
    ...anniversaries.map(card=>({...card,state:'ready',received:card.direction==='received',anniversary:true}))
-  ].filter(card=>filter==='all'||card.received===(filter==='received')).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  ].filter(card=>(!musicTab||card.music||(card.complimentary&&card.collection==='pass-the-mic'))&&(filter==='all'||card.received===(filter==='received'))).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   get('libraryStatus').textContent=entries.length?'':vipMembership?t('No other cards in this view yet.','Todavía no hay otras tarjetas en esta vista.'):t('No cards in this view yet.','Todavía no hay tarjetas en esta vista.');
   for(const card of entries){
    const ready=card.state==='ready',article=document.createElement('article');article.className='card library-card';
    const state=document.createElement('span');state.className='pill';
    state.textContent=card.received?t('Received','Recibida'):(card.anniversary||card.music)?t('Purchased','Comprada'):ready?(card.emailState==='sent'?t('Sent','Enviada'):t('Ready to send','Lista para enviar')):t('Upload incomplete','Carga incompleta');
    const title=document.createElement('h2');title.textContent=card.title;
+   if(card.music&&/^(knowledge-of-self|jedi-bearz-first-story-rap|they-cant-break-us-up)$/.test(card.track_id)){
+    const cover=document.createElement('img');cover.className='library-record-cover';cover.loading='lazy';cover.alt=card.title;cover.src='/assets/music/pass-the-mic/'+card.track_id+(card.track_id==='they-cant-break-us-up'?'-record':'')+'.webp';article.append(cover);
+   }
    const recipient=document.createElement('p');
    const name=card.anniversary?card.name:!card.received?card.recipientName||card.recipientEmail||card.recipientPhone:'';
    recipient.textContent=name?(card.received?t('From ','De '):t('For ','Para '))+name:'';
@@ -262,9 +270,9 @@
    if(ready){
     const open=document.createElement('a');open.className='button navy';
     open.href=card.music?"/app/pass-the-mic.html#music="+encodeURIComponent(card.id):card.complimentary?"/app/"+ownerTestViewer(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
-    open.textContent=t('View card','Ver tarjeta');actions.append(open);
+    open.textContent=card.music?t('Play','Reproducir'):t('View card','Ver tarjeta');actions.append(open);
     const again=document.createElement('a');again.href=card.music?"/app/pass-the-mic.html?card="+encodeURIComponent(card.track_id):card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
-    again.textContent=(card.anniversary||card.music)?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
+    again.textContent=card.music?t('Send as a gift','Enviar como regalo'):card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
     actions.append(again);
    }
    if(card.received||card.anniversary||card.music){
