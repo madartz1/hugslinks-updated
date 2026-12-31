@@ -1,10 +1,10 @@
 // The public preview is a separate, short file. Full bytes are requested only
 // after the existing server has verified an order against the signed-in email.
 export const RECORD_ID = 'they-cant-break-us-up';
-export const RECORD_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record.webp';
+export const RECORD_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record.jpg';
 export const RECORD_TITLE = 'Love & Light (They Can’t Break Us Up)';
 export const RECORD_CATALOG = 'HMR-001';
-export const RECORD_BACK_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record-back.webp';
+export const RECORD_BACK_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record-back.jpg';
 const PREVIEW = '/assets/music/pass-the-mic/' + RECORD_ID + '.preview.mp3';
 function el(tag, cls, text) {
   const node = document.createElement(tag);

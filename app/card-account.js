@@ -260,7 +260,7 @@
    state.textContent=card.received?t('Received','Recibida'):(card.anniversary||card.music)?t('Purchased','Comprada'):ready?(card.emailState==='sent'?t('Sent','Enviada'):t('Ready to send','Lista para enviar')):t('Upload incomplete','Carga incompleta');
    const title=document.createElement('h2');title.textContent=card.music&&card.track_id==='they-cant-break-us-up'?'Love & Light (They Can’t Break Us Up)':card.title;
    if(card.music&&/^(knowledge-of-self|jedi-bearz-first-story-rap|they-cant-break-us-up)$/.test(card.track_id)){
-    const cover=document.createElement('img');cover.className='library-record-cover';cover.loading='lazy';cover.alt=card.title;cover.src='/assets/music/pass-the-mic/'+card.track_id+(card.track_id==='they-cant-break-us-up'?'-record':'')+'.webp';article.append(cover);
+    const cover=document.createElement('img');cover.className='library-record-cover';cover.loading='lazy';cover.alt=card.title;cover.src='/assets/music/pass-the-mic/'+card.track_id+(card.track_id==='they-cant-break-us-up'?'-record.jpg':'.webp');article.append(cover);
    }
    const recipient=document.createElement('p');
    const name=card.anniversary?card.name:!card.received?card.recipientName||card.recipientEmail||card.recipientPhone:'';
