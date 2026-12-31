@@ -272,7 +272,7 @@
     open.href=card.music?"/app/pass-the-mic.html#music="+encodeURIComponent(card.id):card.complimentary?"/app/"+ownerTestViewer(card.collection)+".html#complimentary="+encodeURIComponent(card.token):card.traditional?"/app/"+traditionalPage(card.collection)+".html#hug="+encodeURIComponent(card.card_token):card.animated?"/app/view-card.html#motion-live."+card.recipient_token:card.anniversary?'/app/open-hug.html#saved.'+card.direction+'.'+card.id:'/app/view-card.html#'+(card.received?'received':'owner')+'.'+card.id;
     open.textContent=card.music?t('Play','Reproducir'):t('View card','Ver tarjeta');actions.append(open);
     const again=document.createElement('a');again.href=card.music?"/app/pass-the-mic.html?card="+encodeURIComponent(card.track_id):card.complimentary?"/app/"+traditionalPage(card.collection)+".html":card.traditional?"/app/"+traditionalPage(card.collection)+".html":card.animated?"/app/"+card.collection+".html":card.anniversary?'/anniversary-motion.html':'/app/create-card.html';
-    again.textContent=card.music?t('Send as a gift','Enviar como regalo'):card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
+    again.textContent=card.music?(card.track_id==='they-cant-break-us-up'?t('View album','Ver álbum'):t('Send as a gift','Enviar como regalo')):card.anniversary?t('Send this card again','Enviar esta tarjeta de nuevo'):t('Create a new card','Crear otra tarjeta');
     actions.append(again);
    }
    if(card.received||card.anniversary||card.music){

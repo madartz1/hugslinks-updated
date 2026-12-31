@@ -55,19 +55,17 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
     deck.classList.toggle('is-back',showingBack);
   });
   const liner=el('p','record-liner','Written by John Rivera · A HUGS Music Production');
-  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':'Collect the complete 4:02 song, interactive vinyl player and album artwork. Listen in your private My Cards music collection. Send a personal dedication when gifting.');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':'One purchase unlocks the complete 4:02 song and interactive vinyl experience in My Cards → Music.');
 
   const buttons=el('div','record-actions');
   const play=el('button','record-play',purchase?'Play record':'Play preview');
   play.type='button';
   buttons.append(play);
   if(!purchase){
-    const buy=el('button','record-buy','Buy for myself · $4.44');
-    const gift=el('button','record-buy record-gift','Send as a gift · $4.44');
-    buy.type=gift.type='button';
-    buy.addEventListener('click',()=>onBuy('self'));
-    gift.addEventListener('click',()=>onBuy('gift'));
-    buttons.append(buy,gift);
+    const buy=el('button','record-buy','Purchase · $4.44');
+    buy.type='button';
+    buy.addEventListener('click',()=>onBuy(buy));
+    buttons.append(buy);
   }
   const status=el('p','record-status');
   status.setAttribute('role','status');

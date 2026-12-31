@@ -7,13 +7,13 @@
   <meta name="robots" content="noindex">
   <title>Pass the Mic · HUGSLinks Music Cards</title>
   <link rel="stylesheet" href="/app/new-year-2027.css?v=renewal-distinct-inside-5">
-  <link rel="stylesheet" href="/app/pass-the-mic.css?v=vinyl-2">
+  <link rel="stylesheet" href="/app/pass-the-mic.css?v=vinyl-3">
   <link rel="preload" as="image" href="/assets/envelope-fully-sealed.webp">
   <link rel="preload" as="image" href="/assets/hugs-signature-back.webp">
   <script src="/app/hugs-paper-turn.js?v=connection-1" defer></script>
   <script src="/app/vip-checkout-opt-in.js" defer></script>
   <script src="/app/owner-card-test.js" defer></script>
-  <script type="module" src="/app/pass-the-mic.js?v=vinyl-2"></script>
+  <script type="module" src="/app/pass-the-mic.js?v=vinyl-3"></script>
 </head>
 <body>
   <header class="site-header">
@@ -53,19 +53,26 @@
       <p id="music-track-status" role="status"></p>
     </div>
     <form id="music-checkout" hidden>
-      <fieldset id="record-purchase-choice" hidden><legend>Who is this record for?</legend>
-        <label><input type="radio" name="record-purpose" value="self" checked> Buy for myself</label>
-        <label><input type="radio" name="record-purpose" value="gift"> Send as a gift</label></fieldset>
       <p id="record-self-info" hidden>Your complete digital record will be saved in My Cards → Music and sent to your verified email.</p>
       <label for="music-recipient" id="music-recipient-label">Recipient email</label>
       <input id="music-recipient" type="email" maxlength="254" autocomplete="email" required>
-      <div id="record-order-summary" hidden><strong>Love &amp; Light · $4.44 USD</strong><p id="record-order-purpose"></p><p>Includes full song playback, both album covers and interactive vinyl player. Digital delivery only; no physical record or shipping.</p></div>
+      <div id="record-order-summary" hidden><strong>Love &amp; Light · $4.44 USD</strong><p>Includes full song playback, both album covers and interactive vinyl player. Digital delivery only; no physical record or shipping.</p></div>
       <button type="submit" id="buy-music-card">Buy card · $4.44</button>
     </form>
     <div id="music-send-controls" hidden>
       <button type="button" id="copy-music-card">Copy private card link</button>
       <a id="open-my-music-cards" href="/app/#saved">My Cards</a>
     </div>
+    <form id="record-recipient-form" hidden>
+      <h3>Share your record</h3>
+      <p>Add one recipient after purchase, at no extra charge. Both of you can listen in My Cards → Music. Confirm the recipient email carefully; it cannot be changed after assignment.</p>
+      <label for="record-recipient-email">Recipient email</label>
+      <input id="record-recipient-email" type="email" maxlength="254" autocomplete="email" required>
+      <label for="record-recipient-note">Personal dedication (optional)</label>
+      <textarea id="record-recipient-note" rows="2" maxlength="240"></textarea>
+      <button type="submit" id="record-add-recipient">Add recipient</button>
+    </form>
+    <p id="record-recipient-result" role="status" hidden></p>
     <div id="music-owner-test"></div>
     <p id="music-order-status" role="status"></p>
     <details id="personalization">

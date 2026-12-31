@@ -175,3 +175,14 @@
 .vinyl-deck:not(.is-open) .record-sleeve,.vinyl-deck.is-back .record-sleeve{left:3%;top:3%;width:94%;transform:none}
 .vinyl-deck:not(.is-open) .vinyl-turntable,.vinyl-deck.is-back .vinyl-turntable{visibility:hidden}
 .vinyl-deck.is-back .record-sleeve{z-index:5}
+
+/* Only the album player's Purchase button is visible for a record. */
+.record-mode #buy-music-card[hidden]{display:none!important}
+.record-mode #music-recipient[hidden],.record-mode #music-recipient-label[hidden]{display:none!important}
+
+.record-mode #record-recipient-form{display:grid;max-width:540px;margin:1rem auto;padding:1rem;gap:.6rem;text-align:left;border:1px solid #a78146;border-radius:12px;color:#f8ebd2}
+.record-mode #record-recipient-form[hidden],.record-mode #record-recipient-result[hidden]{display:none!important}
+.record-mode #record-recipient-form h3,.record-mode #record-recipient-form p{margin:0;line-height:1.45}
+.record-mode #record-recipient-form input,.record-mode #record-recipient-form textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #a78146;border-radius:8px;padding:.6rem;color:#fff;background:#101d32;}
+.record-mode #record-add-recipient{min-height:44px;background:#e3c28b;border:1px solid #f8e1b7;border-radius:9px;color:#141514;font-weight:800;cursor:pointer}
+#record-recipient-result{color:#d9f2ff;text-align:center;padding:.7rem}
