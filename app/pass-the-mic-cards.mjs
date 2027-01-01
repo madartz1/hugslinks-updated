@@ -39,8 +39,8 @@ export const cards = [
     "listeningArt": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap.inside.webp",
     "listeningAlt": "A rooftop hip-hop session under the city stars, with the bears, microphone and record deck.",
     "listeningAccent": "#819bff",
-    "recordFront": "/assets/music/pass-the-mic/bjed-album-labeled.svg",
-    "recordBack": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album-back.svg"
+    "recordFront": "/assets/music/pass-the-mic/bjed-midnight-library-labeled.svg",
+    "recordBack": "/assets/music/pass-the-mic/bjed-midnight-library-back.svg"
   },
   {
     "id": "they-cant-break-us-up",
@@ -56,6 +56,8 @@ export const cards = [
     "catalogId": "HMR-001",
     "listeningArt": "/assets/music/pass-the-mic/they-cant-break-us-up.inside.webp",
     "listeningAlt": "Moma and Poppa share a dance in a golden-lit room.",
-    "listeningAccent": "#d8aa65"
+    "listeningAccent": "#d8aa65",
+    "recordFront": "/assets/music/pass-the-mic/love-and-light-nyc-labeled.svg",
+    "recordBack": "/assets/music/pass-the-mic/love-and-light-graffiti-back.webp"
   }
 ];
