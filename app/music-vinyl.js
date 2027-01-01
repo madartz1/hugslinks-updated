@@ -104,7 +104,14 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
     const ribbon=el('span','music-box-ribbon');
     const badge=el('span','music-box-seal');
     const labelArt=el('img','music-box-label-art');
-    labelArt.src='/assets/music/pass-the-mic/hugs-package-love-louder-label.jpg';labelArt.alt='Love Louder · HUGS Lofi · Music, Art, A Kinder World';labelArt.width=560;labelArt.height=467;
+    const option=giftPreview?new URLSearchParams(location.search).get('label'):'';
+    const labels={
+      logo:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music headphone and house-heart emblem',kind:'logo',height:560},
+      studio:{file:'hugs-music-package-studio.jpg',alt:'HUGS Music graffiti studio bear artwork',kind:'studio',height:560}
+    };
+    const labelChoice=Object.hasOwn(labels,option)?labels[option]:{file:'hugs-package-love-louder-label.jpg',alt:'Love Louder · HUGS Lofi · Music, Art, A Kinder World',kind:'original',height:467};
+    badge.classList.add('music-box-seal--'+labelChoice.kind);
+    labelArt.src='/assets/music/pass-the-mic/'+labelChoice.file;labelArt.alt=labelChoice.alt;labelArt.width=560;labelArt.height=labelChoice.height;
     badge.append(labelArt);
     box.append(ribbon,badge);seal.append(box,lid);
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');

@@ -281,3 +281,9 @@
 .music-box-lid::after{filter:drop-shadow(0 0 2px #e8fbffa3) drop-shadow(0 0 4px #72cfff60)}
 .music-gift-box:hover .music-box-lid,.music-gift-box:focus-visible .music-box-lid{border-color:#c6e9fa;box-shadow:0 8px 24px #020c1688,0 0 14px #72cfff55,inset 0 0 6px #72cfff29}
 @media(prefers-reduced-motion:reduce){.music-box-lid{box-shadow:0 0 7px #72cfff55,inset 0 0 4px #72cfff22}}
+
+/* Owner's alternate labels: the clean branded seal versus immersive studio art. */
+.music-box-seal--logo{width:66%;aspect-ratio:1;background:#dce5e7;border:1px solid #b7cdd6;box-shadow:0 4px 12px #0006,inset 0 0 12px #fff4}
+.music-box-seal--logo .music-box-label-art{mix-blend-mode:normal;background:transparent;object-fit:contain;transform:scale(1.1)}
+.music-box-seal--studio{width:72%;aspect-ratio:1;border:1px solid #8abbaed0;background:#19334d;box-shadow:0 4px 12px #0008,0 0 7px #87d6ff22}
+.music-box-seal--studio .music-box-label-art{mix-blend-mode:normal;object-fit:contain;background:#19334d}
