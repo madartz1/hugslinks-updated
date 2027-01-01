@@ -65,10 +65,10 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const controller = new AbortController();
   const recipientGift=Boolean(purchase?.recipientGift || giftPreview);
   const salesPreview=!purchase&&!giftPreview;
-  const purchaseLabel='Buy · '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(design.priceCents/100);
+  const purchaseLabel='Buy';
   let opened=!recipientGift;
   let opening=false;
-  let giftTimer;
+  let giftTimer, actionTimer;
   let nativeFull=false, listeningDialog=null, listeningControlsTimer;
   const wrap = el('section', 'vinyl-experience');
   wrap.setAttribute('aria-label', 'Digital vinyl record player');
@@ -109,7 +109,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const play=el('button','record-play',purchase?'Play record':giftPreview?'Play record preview':'Play preview');
   play.type='button';
   buttons.append(play);
-  const buy=el('button','record-buy',purchaseLabel);buy.type='button';
+  const buy=el('button','record-buy hugs-signature-buy',purchaseLabel);buy.type='button';buy.setAttribute('data-hugs-action','buy');
   if(salesPreview){
     buy.addEventListener('click',()=>onBuy(buy));
     buttons.append(buy);
@@ -130,7 +130,8 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   audio.preload=purchase?'none':'auto';
   if(!purchase)audio.src=meta.preview;
   const recordContent=el('div','record-content');
-  recordContent.append(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
+  const effectSound=el('div','record-effect-sound-host');effectSound.setAttribute('data-hugs-effect-sound-host','');
+  recordContent.append(heading,title,subtitle,deck,buttons,seek,time,effectSound,status,benefit);
   if(purchase && purchase.note)recordContent.append(el('p','record-note',purchase.note));
   // For real gifts, the account entitlement is authoritative; installation is
   // a UX prompt, not a security proof. The final grant cannot pass forward.
@@ -307,7 +308,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   finale.append(connectionHeart(),el('p','music-finale-kicker','GIVE A HUG. SEND A HUG.'),el('h3','music-finale-title','Pass the music forward.'),el('p','music-finale-copy','Someone shared this feeling with you. Now share it with someone you love.'),screenForward);
   screenMain.append(track,screenControls);
   const salesFinale=el('section','music-preview-finale');salesFinale.hidden=true;salesFinale.setAttribute('aria-label','Purchase full record');
-  const screenBuy=el('button','music-preview-buy',purchaseLabel);screenBuy.type='button';
+  const screenBuy=el('button','music-preview-buy hugs-signature-buy',purchaseLabel);screenBuy.type='button';screenBuy.setAttribute('data-hugs-action','buy');
   salesFinale.append(screenBuy);
   screen.append(atmosphere,picture,top,screenMain,finale,salesFinale);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
@@ -391,7 +392,13 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.addEventListener('keydown',showListeningControls);
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
-  screenBuy.addEventListener('click',()=>{if(!salesPreview||!audio.ended||disposed)return;closeScreen();onBuy(buy);});
+  screenBuy.addEventListener('click',()=>{
+    if(!salesPreview||!audio.ended||disposed||screenBuy.disabled)return;
+    screenBuy.disabled=true;
+    const proceed=()=>{if(disposed)return;screenBuy.disabled=false;closeScreen();onBuy(buy);};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)proceed();
+    else actionTimer=setTimeout(proceed,450);
+  });
   screenForward.addEventListener('click',()=>{
     closeScreen();expandForward();
     forwardPanel?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -455,7 +462,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   if(purchase)void loadFull();
   paint();
   return ()=>{
-    disposed=true;clearTimeout(giftTimer);stopVideo();document.removeEventListener('fullscreenchange',handleFullscreenChange);closeScreen();controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
+    disposed=true;clearTimeout(giftTimer);clearTimeout(actionTimer);stopVideo();document.removeEventListener('fullscreenchange',handleFullscreenChange);closeScreen();controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
     if(url)URL.revokeObjectURL(url);
   };
 }

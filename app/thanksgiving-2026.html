@@ -148,7 +148,7 @@
         </select></label>
         <form id="send-hug" hidden>
           <label>Your email <input id="test-email" type="email" required autocomplete="email"></label>
-          <label>Recipient email <input id="recipient-email" type="email" required autocomplete="off"></label><button type="submit" class="send-magic-button">♥ Send This HUG · $2.22</button>
+          <label>Recipient email <input id="recipient-email" type="email" required autocomplete="off"></label><button type="submit" class="send-magic-button" data-hugs-action="send" data-hugs-effect-manual="1">♥ Send This HUG · $2.22</button><span class="hugs-effect-host" data-hugs-effect-sound-host></span>
           <p id="checkout-status" role="status">Your recipient receives the HUG; your receipt goes to your email.</p>
         </form>
         </div>
@@ -444,47 +444,7 @@
     }
 
     // Celebrate the user's send action without changing the existing $2.22 payment or email workflow.
-    function celebrateSend(button) {
-      if (!reducedMotion.matches) {
-        const rect = button.getBoundingClientRect();
-        const layer = document.createElement("div");
-        layer.className = "send-heart-burst";
-        layer.setAttribute("aria-hidden", "true");
-        for (let i = 0; i < 46; i++) {
-          const heart = document.createElement("span");
-          heart.textContent = i % 4 === 0 ? "♥" : "♡";
-          heart.style.setProperty("--x", (rect.left + rect.width * (.2 + Math.random() * .6)) + "px");
-          heart.style.setProperty("--y", (rect.top + rect.height / 2) + "px");
-          heart.style.setProperty("--size", (15 + Math.random() * 17) + "px");
-          heart.style.setProperty("--drift", ((Math.random() - .5) * 430) + "px");
-          heart.style.setProperty("--rise", (-140 - Math.random() * 390) + "px");
-          heart.style.setProperty("--turn", ((Math.random() - .5) * 85) + "deg");
-          layer.append(heart);
-        }
-        document.body.append(layer);
-        setTimeout(() => layer.remove(), 1450);
-      }
-      try {
-        const Context = window.AudioContext || window.webkitAudioContext;
-        if (!Context) return;
-        const ctx = new Context();
-        if (ctx.state === "suspended") ctx.resume();
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((frequency, i) => {
-          const oscillator = ctx.createOscillator();
-          const gain = ctx.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(frequency, now + i * .095);
-          gain.gain.setValueAtTime(.0001, now + i * .095);
-          gain.gain.exponentialRampToValueAtTime(.075, now + i * .095 + .025);
-          gain.gain.exponentialRampToValueAtTime(.0001, now + i * .095 + .38);
-          oscillator.connect(gain).connect(ctx.destination);
-          oscillator.start(now + i * .095);
-          oscillator.stop(now + i * .095 + .4);
-        });
-        setTimeout(() => ctx.close().catch(() => {}), 1100);
-      } catch (_) { /* Audio unavailable: checkout still works. */ }
-    }
+    function celebrateSend(button) { window.HugsPurchaseEffects?.play(button); }
     const visualPreview = location.hostname === "deploy-preview-7--hugslinks-card-app.netlify.app" || location.hostname === "feat-thanksgiving-heart-send-fx--hugslinks-card-app.netlify.app";
     sendForm.hidden = !(sandbox || visualPreview);
     if (visualPreview) byId("checkout-status").textContent = "Animation preview only — no charge or email will be sent.";
@@ -525,5 +485,5 @@
 </script>
   
 <script type="module" src="/app/classic-story.js?v=1"></script>
-</body>
+<script src="/card-purchase-effects.js?v=connection-action-2" defer></script></body>
 </html>

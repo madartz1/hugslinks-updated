@@ -1,7 +1,7 @@
-import { cards } from './pass-the-mic-cards.mjs?v=music-sales-end-1';
+import { cards } from './pass-the-mic-cards.mjs?v=music-action-1';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-sales-end-1';
+import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-action-1';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
@@ -27,7 +27,10 @@ function startRecordPurchase(button){
     return;
   }
   if(button.disabled)return;
-  checkoutForm.requestSubmit();
+  // Buy opens order review. Pricing and optional membership appear only here.
+  checkoutForm.hidden=false;
+  get('buy-music-card').hidden=false;
+  checkoutForm.scrollIntoView({block:'center'});
 }
 const orderStatus = get('music-order-status');
 const checkoutForm = get('music-checkout');
@@ -56,7 +59,8 @@ function openCard(design, purchase = null, giftPreview = false) {
   orderStatus.textContent = '';
   if(!recordMode())throw Error('This recording is unavailable.');
   dialog.classList.add('record-mode');
-  checkoutForm.hidden = Boolean(purchase) || !service.live || ownerMode;
+  checkoutForm.hidden = true;
+  get('buy-music-card').hidden=true;
   if(!purchase && service.live&&!ownerMode) window.HugsVipCheckout?.mount(checkoutForm, get('buy-music-card'));
   checkoutForm.reset();
   get('music-send-controls').hidden = !purchase;
@@ -77,7 +81,7 @@ function openCard(design, purchase = null, giftPreview = false) {
 
 for (const design of cards.filter(item => !item.retired).filter(item=>item.fullTrack).sort((a,b)=>Number(b.id===RECORD_ID)-Number(a.id===RECORD_ID))) {
   const button = element('button','music-record-choice');button.type='button';
-  button.setAttribute('aria-label','Preview '+design.title+', '+price.format(design.priceCents/100));
+  button.setAttribute('aria-label','Preview '+design.title);
   const cover=element('div','record-catalog-cover');cover.append(recordCover(design));
   button.append(cover);
   button.addEventListener('click',()=>openCard(design));
@@ -97,6 +101,7 @@ checkoutForm.addEventListener('submit', async event => {
   const fingerprint = JSON.stringify(draft);
   if (checkoutAttempt?.fingerprint !== fingerprint) checkoutAttempt = { fingerprint, id: crypto.randomUUID() };
   button.disabled = true;
+  get('buy-music-card').disabled=true;
   orderStatus.textContent = 'Opening checkout…';
   try {
     const { url } = await request('checkout', { method: 'POST', payload: { ...draft, requestId: checkoutAttempt.id } });
@@ -106,7 +111,7 @@ checkoutForm.addEventListener('submit', async event => {
     if (error.status === 401) { signIn(returnTo); }
     else orderStatus.textContent = error.message;
     if (error.status === 409) checkoutAttempt = undefined;
-  } finally { button.disabled = false; }
+  } finally { button.disabled = false;get('buy-music-card').disabled=false; }
 });
 
 function renderRecipientNotice(owned){
