@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 import { collections, getDesign } from "../function-libs/ready-made-card-catalog.mjs";
 import { adminAuthorized } from "../function-libs/_motion-hugs.mjs";
 import { dependencies, readSession } from "./_shared/hugs-card-links.mjs";
+import recordMail from "../function-libs/music-record-invitation.cjs";
 
 const origin = "https://hugslinks.com";
 const cardAppOrigin = "https://hugslinks-card-app.netlify.app";
@@ -39,6 +40,7 @@ const clean = (value, limit) => typeof value === "string" ? value.trim().slice(0
 const escape = value => value.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 function messageFor(card, link) {
+  if(card.collection==="pass-the-mic" && card.card===2) return recordMail.recordInvitation({link,note:card.message.slice(0,240),test:true});
   const design = getDesign(card.collection || "birthday", card.card);
   const title = escape(design.title);
   const artwork = escape(new URL(design.cover, origin).href);
