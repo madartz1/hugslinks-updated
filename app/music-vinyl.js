@@ -113,28 +113,28 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     const gift=el('div','music-gift-opening');
     const kicker=el('p','music-gift-kicker',giftPreview?'HUGS MUSIC · DESIGN REHEARSAL':'HUGS MUSIC · PRIVATE GIFT');
     const giftTitle=el('h3','music-gift-title','Someone sent you music.');
-    const seal=el('button','music-gift-box');seal.type='button';
+    // One premium collector's mailer shared by every authorized recipient.
+    const seal=el('button','music-gift-mailer');seal.type='button';
     seal.setAttribute('aria-label','Open your HUGS Music package');
-    const box=el('span','music-box-body');
-    const lid=el('span','music-box-lid');
-    const ribbon=el('span','music-box-ribbon');
-    const badge=el('span','music-box-seal');
-    const labelArt=el('img','music-box-label-art');
-    const option=giftPreview?new URLSearchParams(location.search).get('label'):'';
-    const labels={
-      seal:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music signature gold and electric-blue embossed seal',kind:'seal',height:560},
-      logo:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music headphone and house-heart emblem',kind:'logo',height:560},
-      studio:{file:'hugs-music-package-studio.jpg',alt:'HUGS Music graffiti studio bear artwork',kind:'studio',height:560}
-    };
-    const labelChoice=Object.hasOwn(labels,option)?labels[option]:option==='original'?{file:'hugs-package-love-louder-label.jpg',alt:'Love Louder · HUGS Lofi · Music, Art, A Kinder World',kind:'original',height:467}:labels.seal;
-    badge.classList.add('music-box-seal--'+labelChoice.kind);
-    labelArt.src='/assets/music/pass-the-mic/'+labelChoice.file;labelArt.alt=labelChoice.alt;labelArt.width=560;labelArt.height=labelChoice.height;
-    badge.append(labelArt);
-    const rim=el('span','music-box-opening-rim');rim.setAttribute('aria-hidden','true');
-    const risingRecord=el('span','music-box-rising-record');risingRecord.setAttribute('aria-hidden','true');
-    const risingArt=el('img');risingArt.src=meta.front;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;
-    risingRecord.append(risingArt);
-    box.append(ribbon,badge);seal.append(rim,risingRecord,box,lid);
+    const shell=el('span','music-mailer-shell');
+    const interior=el('span','music-mailer-interior');interior.setAttribute('aria-hidden','true');
+    const risingRecord=el('span','music-mailer-record');risingRecord.setAttribute('aria-hidden','true');
+    const risingArt=el('img');risingArt.src=meta.front;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;risingRecord.append(risingArt);
+    const face=el('span','music-mailer-face');
+    const serial=el('span','music-mailer-serial','HUGS MUSIC  /  DIGITAL RECORD');
+    const imprint=el('span','music-mailer-imprint','PRIVATE EDITION');
+    const catalogBadge=el('span','music-mailer-catalog',meta.catalog||'ORIGINAL SINGLE');
+    const rules=el('span','music-mailer-rules');rules.setAttribute('aria-hidden','true');
+    face.append(serial,imprint,catalogBadge,rules);
+    const flap=el('span','music-mailer-flap');
+    const ns='http://www.w3.org/2000/svg';
+    const trace=document.createElementNS(ns,'svg');trace.setAttribute('viewBox','0 0 340 160');trace.setAttribute('preserveAspectRatio','none');trace.setAttribute('aria-hidden','true');trace.setAttribute('class','music-mailer-trace');
+    const seam=document.createElementNS(ns,'path');seam.setAttribute('d','M 2 2 L 2 67 L 170 156 L 338 67 L 338 2');seam.setAttribute('class','music-mailer-seam');
+    const pulse=document.createElementNS(ns,'path');pulse.setAttribute('d','M 2 2 L 2 67 L 170 156 L 338 67 L 338 2');pulse.setAttribute('class','music-mailer-pulse');pulse.setAttribute('pathLength','100');
+    trace.append(seam,pulse);flap.append(trace);
+    const badge=el('span','music-mailer-seal');
+    const labelArt=el('img');labelArt.src=ROOT+'hugs-music-signature-seal.png';labelArt.alt='';labelArt.width=400;labelArt.height=400;badge.append(labelArt);
+    shell.append(interior,risingRecord,face,flap,badge);seal.append(shell);
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
     gift.append(kicker,giftTitle,seal,hint);
     if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
@@ -148,7 +148,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
         recordContent.classList.add('music-gift-revealed');play.focus({preventScroll:true});
       };
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
-      else giftTimer=setTimeout(complete,1680);
+      else giftTimer=setTimeout(complete,2000);
     }
     seal.addEventListener('click',unwrap);
   }
