@@ -111,7 +111,13 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   buttons.append(play);
   const buy=el('button','record-buy hugs-signature-buy',purchaseLabel);buy.type='button';buy.setAttribute('data-hugs-action','buy');
   if(salesPreview){
-    buy.addEventListener('click',()=>onBuy(buy));
+    buy.addEventListener('click',()=>{
+      if(buy.disabled||disposed)return;
+      buy.disabled=true;
+      const proceed=()=>{if(disposed)return;buy.disabled=false;onBuy(buy);};
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)proceed();
+      else actionTimer=setTimeout(proceed,460);
+    });
     buttons.append(buy);
   }
   const cinema=el('button','record-cinema','Full screen listening');

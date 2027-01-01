@@ -10,7 +10,7 @@ const style=document.createElement('style');style.textContent=`
 .hugs-purchase-shimmer{transition:box-shadow .18s ease,filter .18s ease}
 .hugs-action-pressed{box-shadow:0 0 0 2px #83dfffaa,0 0 21px #37c5ff99!important;filter:brightness(1.1)}
 .hugs-signature-buy{position:relative;isolation:isolate;overflow:hidden;color:#effaff!important;background:radial-gradient(ellipse at 50% -30%,#3a79bd 0%,#153d76 46%,#081d36 90%)!important;border:1px solid #83dbff!important;border-radius:999px!important;box-shadow:inset 0 1px 1px #cbf6ff55,0 4px 17px #0005,0 0 15px #35baff55!important;font-weight:800!important;letter-spacing:.035em;min-height:48px}
-.hugs-signature-buy::before{content:"";position:absolute;inset:1px;border:1px solid #9ddaff42;border-radius:inherit;pointer-events:none}
+.record-actions .hugs-signature-buy{min-width:min(175px,100%);padding-inline:1.3rem!important}.hugs-signature-buy::before{content:"";position:absolute;inset:1px;border:1px solid #9ddaff42;border-radius:inherit;pointer-events:none}
 .hugs-signature-buy::after{content:"";position:absolute;inset:-45% auto -45% -70%;width:32%;transform:skewX(-21deg);background:linear-gradient(90deg,transparent,#e6f8ff55,transparent);pointer-events:none}
 .hugs-signature-buy:hover::after,.hugs-signature-buy.hugs-action-pressed::after{animation:hugs-action-sheen .65s ease-out}
 @keyframes hugs-action-sheen{to{left:150%}}
