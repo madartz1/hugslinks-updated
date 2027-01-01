@@ -16,6 +16,22 @@ export function musicRecordMeta(design){
     credit:design.credit||(first?'Written by John Rivera':''),
     preview:ROOT+design.id+'.preview.mp3',listeningArt:design.listeningArt||metaFallback(design),listeningAlt:design.listeningAlt||design.title+' listening artwork',listeningAccent:design.listeningAccent||'#8bd8ff'};
 }
+// A seek to the end is not a completed listen. Use the media element's
+// played ranges (including paused/resumed segments), allowing only rounding
+// at range boundaries. This is a presentation gate, not proof of attention.
+export function hasFinishedRecord(media) {
+  const duration=media.duration;
+  if(!media.ended||!Number.isFinite(duration)||duration<=0||!media.played?.length)return false;
+  const tolerance=Math.min(.2,duration*.005);
+  let cursor=0, missing=0;
+  for(let i=0;i<media.played.length;i++){
+    const start=media.played.start(i),end=media.played.end(i);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return false;
+    missing+=Math.max(0,start-cursor);
+    cursor=Math.max(cursor,end);
+  }
+  return missing+Math.max(0,duration-cursor)<=tolerance;
+}
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -108,8 +124,14 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   // For real gifts, the account entitlement is authoritative; installation is
   // a UX prompt, not a security proof. The final grant cannot pass forward.
   const demoFinal=giftPreview&&new URLSearchParams(location.search).get('forward')==='final';
+  let forwardPanel=null, giftUnlocked=false, revealForward=()=>false, forwardAvailable=()=>false;
+  // Retain the completion on this device when the same eligible recipient
+  // returns to this order. A preview never creates a real unlock.
+  const completionKey=purchase?.canPassForward&&purchase.id?'hugs-music-listened:'+purchase.id:null;
+  if(completionKey){try{giftUnlocked=localStorage.getItem(completionKey)==='1';}catch{}}
   if(purchase?.canPassForward||purchase?.passForwardSent||purchase?.finalGift||giftPreview){
     const panel=el('section','record-forward-panel');
+    forwardPanel=panel;
     panel.append(el('p','record-forward-kicker','GIVE A HUG. SEND A HUG.'),el('h3','','Pass the music forward.'));
     let sent=Boolean(purchase?.passForwardSent);
     const finalGift=Boolean(purchase?.finalGift||demoFinal);
@@ -130,7 +152,8 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     const install=el('p','record-forward-install-hint','Add HUGSLinks to your home screen from the app, then open My Cards · Music and sign in to send your gift.');
     let canRetry=Boolean(purchase?.canRetryForwardNotice),notice=purchase?.forwardNotice;
     function paintForward(){
-      form.hidden=sent||finalGift||!appMode;
+      panel.hidden=!sent&&!finalGift&&!giftUnlocked;
+      form.hidden=sent||finalGift||!appMode||!giftUnlocked;
       retry.hidden=!sent||!canRetry||giftPreview;
       privateLink.hidden=!sent||giftPreview;nextGift.hidden=!finalGift||giftPreview;
       install.hidden=appMode||sent||finalGift;
@@ -139,7 +162,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
       if(sent)state.textContent=giftPreview?'Preview complete. No email sent.':notice==='accepted'?'Your friend’s secure invitation was accepted for email delivery.':'Your friend has access; email delivery is not confirmed.';
     }
     form.addEventListener('submit',async event=>{
-      event.preventDefault();if(sent||finalGift||!appMode||send.disabled||disposed)return;
+      event.preventDefault();if(!giftUnlocked||sent||finalGift||!appMode||send.disabled||disposed)return;
       send.disabled=true;state.textContent='Preparing your gift…';
       try {
         if(giftPreview){sent=true;paintForward();form.reset();return;}
@@ -159,6 +182,14 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     });
     panel.append(copy,install,link,form,state,retry,privateLink,nextGift);
     if(giftPreview)panel.append(el('p','record-forward-demo','Design rehearsal only. No email, order or payment.'));
+    forwardAvailable=()=>giftUnlocked&&!sent&&!finalGift;
+    revealForward=()=>{
+      if(finalGift||sent||giftUnlocked||disposed||!hasFinishedRecord(audio))return false;
+      giftUnlocked=true;
+      if(completionKey){try{localStorage.setItem(completionKey,'1');}catch{}}
+      paintForward();
+      return true;
+    };
     paintForward();recordContent.append(panel);
   }
   wrap.append(recordContent,audio);
@@ -232,7 +263,8 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   track.append(el('h3','music-listening-title',meta.title),el('p','music-listening-subtitle',meta.subtitle));
   const screenTime=el('p','music-listening-time');
   const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
-  const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay);
+  const screenForward=el('button','music-listening-forward','Send a Hug');screenForward.type='button';screenForward.hidden=true;
+  const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay,screenForward);
   screenMain.append(track,screenControls);
   screen.append(atmosphere,picture,top,screenMain);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
@@ -277,6 +309,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   function syncScreen(){
     screen.classList.toggle('is-playing',!audio.paused&&!audio.ended);
     screenPlay.textContent=audio.ended?'Replay':audio.paused?'Play':'Pause';
+    screenForward.hidden=!(audio.ended&&forwardAvailable());
     showListeningControls();
   }
   function openScreen(){
@@ -301,11 +334,12 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.addEventListener('keydown',showListeningControls);
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
+  screenForward.addEventListener('click',()=>{closeScreen();forwardPanel?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});forwardPanel?.setAttribute('tabindex','-1');forwardPanel?.focus({preventScroll:true});});
   screenPlay.addEventListener('click',()=>{if(!audio.paused)audio.pause();else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{});}});
   screen.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}
     if(event.key==='Tab'){
-      const first=exit,last=screenPlay;
+      const first=exit,last=screenForward.hidden?screenPlay:screenForward;
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     }
@@ -323,7 +357,11 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   audio.addEventListener('timeupdate',paint);
   audio.addEventListener('playing',()=>{reveal();deck.classList.add('is-playing');play.textContent='Pause';status.textContent='';if(purchase||giftPreview)cinema.hidden=false;syncScreen();});
   audio.addEventListener('pause',stopped);
-  audio.addEventListener('ended',()=>{stopped();status.textContent=purchase?'Record complete. Replay anytime.':giftPreview?'Preview complete. Replay anytime.':'Enjoy the full record after purchase.';});
+  audio.addEventListener('ended',()=>{
+    const newlyUnlocked=revealForward();
+    stopped();
+    status.textContent=newlyUnlocked?(giftPreview?'Preview complete. Your demo gift is unlocked.':'Record complete. Give a Hug. Send a Hug.'):purchase?'Record complete. Replay anytime.':giftPreview?'Preview complete. Replay anytime.':'Enjoy the full record after purchase.';
+  });
   audio.addEventListener('error',()=>{if(!disposed){stopped();status.textContent='Audio could not load. Try again.';play.disabled=false;}});
   seek.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value);});
   async function loadFull(){

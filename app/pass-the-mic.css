@@ -437,3 +437,6 @@ dialog.music-listening-active > :not(.music-listening-screen){visibility:hidden!
 .record-forward-form input,.record-forward-form textarea{width:100%;box-sizing:border-box;min-height:44px;padding:.6rem;border:1px solid #a78146;background:#101d32;color:#fff;border-radius:8px;font:inherit}
 .record-forward-send,.record-forward-retry{background:linear-gradient(135deg,#ffe4a5,#c3924f);border:1px solid #f8e1b7;border-radius:9px;color:#141514;min-height:48px;font-weight:800;cursor:pointer;padding:.7rem}
 .record-forward-install{display:inline-block;color:#90ddff;padding:.85rem 0}.record-forward-demo{font-size:.75rem;color:#bdd9eb}
+
+.record-forward-panel[hidden],.music-listening-forward[hidden]{display:none!important}
+.music-listening-controls .music-listening-forward{border-color:#dfbe80;background:#102a43e8;color:#ffe2a6;white-space:nowrap}
