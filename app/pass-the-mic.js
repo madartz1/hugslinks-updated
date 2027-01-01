@@ -1,7 +1,7 @@
-import { cards } from './pass-the-mic-cards.mjs?v=nyc-listening-1';
+import { cards } from './pass-the-mic-cards.mjs?v=immersive-listening-2';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=nyc-listening-1';
+import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=immersive-listening-2';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');

@@ -41,7 +41,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   let opened=!recipientGift;
   let opening=false;
   let giftTimer;
-  let nativeFull=false;
+  let nativeFull=false, listeningDialog=null, listeningControlsTimer;
   const wrap = el('section', 'vinyl-experience');
   wrap.setAttribute('aria-label', 'Digital vinyl record player');
   const heading = el('p','record-eyebrow','HUGS MUSIC PRODUCTIONS · DIGITAL RECORD');
@@ -161,7 +161,9 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.style.setProperty('--listening-accent',meta.listeningAccent);
   const atmosphere=el('div','music-listening-atmosphere');atmosphere.setAttribute('aria-hidden','true');
   const ambience=el('img','music-listening-ambience');ambience.alt='';ambience.src=meta.listeningArt;
-  const scene=el('img','music-listening-scene');scene.src=meta.listeningArt;scene.alt=meta.listeningAlt;scene.decoding='async';
+  const picture=el('picture','music-listening-picture');
+  if(design.id===RECORD_ID){const portrait=el('source');portrait.media='(orientation: portrait)';portrait.srcset=ROOT+'love-light-nyc-portrait.webp';picture.append(portrait);}
+  const scene=el('img','music-listening-scene');scene.src=meta.listeningArt;scene.alt=meta.listeningAlt;scene.decoding='async';picture.append(scene);
   const stars=el('div','music-listening-stars');atmosphere.append(ambience,stars);
   const top=el('div','music-listening-top');
   const brand=el('span','music-listening-brand');
@@ -176,7 +178,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
   const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay);
   screenMain.append(track,screenControls);
-  screen.append(atmosphere,scene,top,screenMain);
+  screen.append(atmosphere,picture,top,screenMain);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
   const videoTitle=el('h3','music-video-title',meta.title+' · Music video');
   const video=el('video','music-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',meta.title+' music video');video.poster=meta.front;
@@ -212,12 +214,20 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     if(nativeFull&&document.fullscreenElement!==screen){nativeFull=false;closeScreen();}
   };
   document.addEventListener('fullscreenchange',handleFullscreenChange);
+  function showListeningControls(){
+    clearTimeout(listeningControlsTimer);screen.classList.remove('listening-controls-hidden');
+    if(!screen.hidden&&!audio.paused&&!audio.ended)listeningControlsTimer=setTimeout(()=>screen.classList.add('listening-controls-hidden'),4000);
+  }
   function syncScreen(){
     screen.classList.toggle('is-playing',!audio.paused&&!audio.ended);
     screenPlay.textContent=audio.ended?'Replay':audio.paused?'Play':'Pause';
+    showListeningControls();
   }
   function openScreen(){
     if(!opened||disposed||!screen.hidden)return;
+    listeningDialog=wrap.closest('dialog');
+    const target=listeningDialog||document.body;
+    listeningDialog?.classList.add('music-listening-active');target.append(screen);
     screen.hidden=false;recordContent.inert=true;syncScreen();
     exit.focus({preventScroll:true});
     if(typeof screen.requestFullscreen==='function'){
@@ -226,10 +236,13 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   }
   function closeScreen(){
     if(screen.hidden)return;
-    screen.hidden=true;nativeFull=false;recordContent.inert=false;
+    screen.hidden=true;nativeFull=false;recordContent.inert=false;clearTimeout(listeningControlsTimer);listeningDialog?.classList.remove('music-listening-active');listeningDialog=null;wrap.insertBefore(screen,videoScreen);
     if(document.fullscreenElement===screen)void document.exitFullscreen?.().catch(()=>{});
     if(!disposed)cinema.focus({preventScroll:true});
   }
+  screen.addEventListener('pointerdown',showListeningControls);
+  screen.addEventListener('pointermove',event=>{if(event.pointerType==='mouse')showListeningControls();});
+  screen.addEventListener('keydown',showListeningControls);
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
   screenPlay.addEventListener('click',()=>{if(!audio.paused)audio.pause();else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{});}});
