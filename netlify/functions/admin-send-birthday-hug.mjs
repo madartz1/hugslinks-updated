@@ -116,7 +116,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       if(!design)return reply(404,{error:"This HUG could not be found."});
       const prefix="library/"+createHmac("sha256",authSecret).update(identity).digest("hex")+"/";
       await store.setJSON(prefix+token,{token,collection:card.collection||"birthday",title:design.title,received:recipient.email===identity,direction:recipient.email===identity?"received":"sent",createdAt:new Date().toISOString()});
-      return reply(200,{card,design});
+      return reply(200,{card,design,received:recipient.email===identity});
     }
     const requestOrigin = request.headers.get("origin");
     const crossOrigin = requestOrigin === cardAppOrigin;
@@ -209,7 +209,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
           const providerId = await mail(recordedSender, {
             subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,
             html: "<p>Your no-payment test for <strong>" + title +
-              "</strong> was sent.</p><p><a href=\"" + link + "\">Open the delivered HUG</a></p>"
+              "</strong> was sent.</p><p>" + (collection==="pass-the-mic"&&card===2?'The HUGS Music package invitation was accepted for sending. <a href="https://hugslinks.com/app/?music=1#saved">View My Cards · Music</a>':'<a href="'+link+'">Open the delivered HUG</a>') + "</p>"
           }, "birthday-admin/" + id + "/confirmation");
           await store.setJSON(confirmationKey, { sent: true, ...(typeof providerId === "string" && providerId ? {providerId} : {}) }, { onlyIfNew: true });
         } catch {
