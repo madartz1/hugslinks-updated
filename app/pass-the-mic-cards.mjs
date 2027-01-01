@@ -32,7 +32,7 @@ export const cards = [
   },
   {
     "id": "they-cant-break-us-up",
-    "title": "They Can't Break Us Up",
+    "title": "Love & Light (They Can’t Break Us Up)",
     "theme": "Original song · Love and resilience",
     "verse": "No matter what life puts between us, we keep choosing each other.",
     "message": "For the one who stands beside me through every season. Together, we are stronger.",
