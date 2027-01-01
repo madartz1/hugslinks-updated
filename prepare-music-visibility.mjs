@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// Temporary storefront-only hold. Keep preview builds and the authenticated
-// recipient/owner reader intact. The backend payment gate stays independent.
-export function applyMusicHold(root = '.', context = process.env.CONTEXT) {
-  if (context !== 'production') return false;
+// Fail-closed public storefront switch. The production build must explicitly
+// opt in after the companion payment API is verified. Private grants remain intact.
+export function applyMusicHold(root = '.', context = process.env.CONTEXT, publicEnabled = process.env.HUGS_MUSIC_PUBLIC) {
+  if (context !== 'production' || publicEnabled === 'true') return false;
   const edit = (path, replacements) => {
     const full = root + '/' + path;
     let source = readFileSync(full, 'utf8');
