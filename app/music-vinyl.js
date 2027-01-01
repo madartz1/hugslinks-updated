@@ -5,24 +5,36 @@ export const RECORD_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-reco
 export const RECORD_TITLE = 'Love & Light (They Can’t Break Us Up)';
 export const RECORD_CATALOG = 'HMR-001';
 export const RECORD_BACK_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record-back.jpg';
-const PREVIEW = '/assets/music/pass-the-mic/' + RECORD_ID + '.preview.mp3';
+const ROOT='/assets/music/pass-the-mic/';
+export function musicRecordMeta(design){
+  const first=design.id===RECORD_ID;
+  return {title:first?'Love & Light':design.title,subtitle:first?'They Can’t Break Us Up':design.theme||'Original HUGS Music',
+    front:design.recordFront|| (first?RECORD_ART:ROOT+design.id+'.webp'),
+    back:design.recordBack|| (first?RECORD_BACK_ART:'/assets/hugs-signature-back.webp'),
+    catalog:design.catalogId||(first?RECORD_CATALOG:''),duration:design.duration||(first?'4:02':''),
+    credit:design.credit||(first?'Written by John Rivera':''),
+    preview:ROOT+design.id+'.preview.mp3'};
+}
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
   if (text) node.textContent = text;
   return node;
 }
-export function recordCover(interactive = false) {
+export function recordCover(design, interactive = false) {
+  const meta=musicRecordMeta(design);
   const sleeve = el(interactive?'button':'div', interactive?'record-sleeve record-flip':'record-sleeve');
   const img = el('img');
-  img.src = RECORD_ART;
-  img.alt = 'Love & Light album sleeve front, Moma and Poppa Bear';
+  img.src = meta.front;
+  img.alt = meta.title+' album sleeve front';
   img.width = img.height = 1254;
   sleeve.append(img);
   return sleeve;
 }
-export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, giftPreview = false}) {
+export function mountRecord(host, {design,purchase, request, onUnauthorized, onBuy, giftPreview = false}) {
+  const meta=musicRecordMeta(design);
   let url, disposed = false, loading = false;
+  let videoLoading=false;
   const controller = new AbortController();
   const recipientGift=Boolean(purchase?.recipientGift || giftPreview);
   let opened=!recipientGift;
@@ -31,9 +43,9 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   let nativeFull=false;
   const wrap = el('section', 'vinyl-experience');
   wrap.setAttribute('aria-label', 'Digital vinyl record player');
-  const heading = el('p','record-eyebrow','HUGS MUSIC PRODUCTIONS · FIRST SINGLE');
-  const title=el('h3','record-title','Love & Light');
-  const subtitle=el('p','record-subtitle','They Can’t Break Us Up · '+RECORD_CATALOG+' · 4:02');
+  const heading = el('p','record-eyebrow','HUGS MUSIC PRODUCTIONS · DIGITAL RECORD');
+  const title=el('h3','record-title',meta.title);
+  const subtitle=el('p','record-subtitle',[meta.subtitle,meta.catalog,meta.duration].filter(Boolean).join(' · '));
   const deck=el('div','vinyl-deck');
   const player=el('div','vinyl-turntable');
   const platter=el('div','vinyl-platter');
@@ -44,7 +56,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   vinyl.append(label,el('span','vinyl-spindle'));
   platter.append(vinyl);
   player.append(platter,el('div','vinyl-tonearm'),el('span','vinyl-speed','33⅓ RPM'),el('span','vinyl-led'));
-  const sleeve=recordCover(true);
+  const sleeve=recordCover(design,true);
   deck.append(player,sleeve);
   const flip=sleeve;
   flip.type='button';
@@ -52,24 +64,24 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   flip.setAttribute('aria-label','View back cover');
   flip.title='Tap album cover to flip';
   const art=sleeve.querySelector('img');
-  const back=new Image();back.src=RECORD_BACK_ART;
+  const back=new Image();back.src=meta.back;
   flip.addEventListener('click',()=>{
     const showingBack=flip.getAttribute('aria-pressed')!=='true';
     flip.setAttribute('aria-pressed',String(showingBack));
     flip.setAttribute('aria-label',showingBack?'View front cover':'View back cover');
-    art.src=showingBack?RECORD_BACK_ART:RECORD_ART;
-    art.alt=showingBack?'Love & Light back cover, written by John Rivera':'Love & Light album sleeve front, Moma and Poppa Bear';
+    art.src=showingBack?meta.back:meta.front;
+    art.alt=meta.title+(showingBack?' album back cover':' album sleeve front');
     sleeve.classList.toggle('showing-back',showingBack);
     deck.classList.toggle('is-back',showingBack);
   });
-  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the complete 4:02 song and interactive vinyl experience in My Cards → Music.');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the complete song, private gifting, and interactive vinyl experience in My Cards → Music.');
 
   const buttons=el('div','record-actions');
   const play=el('button','record-play',purchase?'Play record':giftPreview?'Play record preview':'Play preview');
   play.type='button';
   buttons.append(play);
   if(!purchase&&!giftPreview){
-    const buy=el('button','record-buy','Purchase · $4.44');
+    const buy=el('button','record-buy','Purchase · '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(design.priceCents/100));
     buy.type='button';
     buy.addEventListener('click',()=>onBuy(buy));
     buttons.append(buy);
@@ -77,6 +89,9 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   const cinema=el('button','record-cinema','Full screen listening');
   cinema.type='button'; cinema.hidden=true;
   if(purchase||giftPreview) buttons.append(cinema);
+  const watch=el('button','record-video','Watch music video');watch.type='button';watch.hidden=purchase?.videoAvailable!==true;
+  if(giftPreview){watch.hidden=false;watch.disabled=true;watch.textContent='Music video · Coming soon';}
+  if(purchase||giftPreview)buttons.append(watch);
   const status=el('p','record-status');
   status.setAttribute('role','status');
   const time=el('p','record-time');
@@ -85,7 +100,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   seek.setAttribute('aria-label','Playback position');
   const audio=el('audio');
   audio.preload=purchase?'none':'auto';
-  if(!purchase)audio.src=PREVIEW;
+  if(!purchase)audio.src=meta.preview;
   const recordContent=el('div','record-content');
   recordContent.append(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
   if(purchase && purchase.note)recordContent.append(el('p','record-note',purchase.note));
@@ -110,13 +125,13 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
       logo:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music headphone and house-heart emblem',kind:'logo',height:560},
       studio:{file:'hugs-music-package-studio.jpg',alt:'HUGS Music graffiti studio bear artwork',kind:'studio',height:560}
     };
-    const labelChoice=Object.hasOwn(labels,option)?labels[option]:{file:'hugs-package-love-louder-label.jpg',alt:'Love Louder · HUGS Lofi · Music, Art, A Kinder World',kind:'original',height:467};
+    const labelChoice=Object.hasOwn(labels,option)?labels[option]:option==='original'?{file:'hugs-package-love-louder-label.jpg',alt:'Love Louder · HUGS Lofi · Music, Art, A Kinder World',kind:'original',height:467}:labels.seal;
     badge.classList.add('music-box-seal--'+labelChoice.kind);
     labelArt.src='/assets/music/pass-the-mic/'+labelChoice.file;labelArt.alt=labelChoice.alt;labelArt.width=560;labelArt.height=labelChoice.height;
     badge.append(labelArt);
     const rim=el('span','music-box-opening-rim');rim.setAttribute('aria-hidden','true');
     const risingRecord=el('span','music-box-rising-record');risingRecord.setAttribute('aria-hidden','true');
-    const risingArt=el('img');risingArt.src=RECORD_ART;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;
+    const risingArt=el('img');risingArt.src=meta.front;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;
     risingRecord.append(risingArt);
     box.append(ribbon,badge);seal.append(rim,risingRecord,box,lid);
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
@@ -145,13 +160,44 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   const stars=el('div','music-listening-stars');atmosphere.append(stars);
   const screenMain=el('div','music-listening-main');
   const mark=el('img','music-listening-logo');mark.src='/assets/HUGS_Header_Logo_Transparent.png';mark.alt='HUGSLinks';
-  screenMain.append(el('p','music-listening-kicker','HUGS MUSIC · LOVE & LIGHT'),mark,el('h3','music-listening-title','Love & Light'),el('p','music-listening-subtitle','They Can’t Break Us Up'),el('p','music-listening-credit','Written by John Rivera'));
+  screenMain.append(el('p','music-listening-kicker','HUGS MUSIC · PRIVATE LISTENING'),mark,el('h3','music-listening-title',meta.title),el('p','music-listening-subtitle',meta.subtitle));
+  if(meta.credit)screenMain.append(el('p','music-listening-credit',meta.credit));
   const screenTime=el('p','music-listening-time');
   const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
   const exit=el('button','music-listening-exit','Back to record');exit.type='button';
   const screenControls=el('div','music-listening-controls');screenControls.append(screenPlay,exit);
   screenMain.append(screenTime,screenControls);screen.append(atmosphere,screenMain);
-  wrap.append(screen);host.replaceChildren(wrap);
+  const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
+  const videoTitle=el('h3','music-video-title',meta.title+' · Music video');
+  const video=el('video','music-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',meta.title+' music video');video.poster=meta.front;
+  const videoStatus=el('p','music-video-status');videoStatus.setAttribute('role','status');
+  const videoExit=el('button','music-video-exit','Back to record');videoExit.type='button';
+  videoScreen.append(videoTitle,video,videoStatus,videoExit);
+  wrap.append(screen,videoScreen);host.replaceChildren(wrap);
+  // The video's temporary signed playback URL is issued only after the same
+  // verified account/order check used for full audio. Unready videos are hidden.
+  function stopVideo(){
+    video.pause();video.removeAttribute('src');video.load();videoScreen.hidden=true;recordContent.inert=false;
+    if(!disposed)watch.focus({preventScroll:true});
+  }
+  watch.addEventListener('click',async()=>{
+    if(disposed||!opened||videoLoading||purchase?.videoAvailable!==true)return;
+    videoLoading=true;watch.disabled=true;audio.pause();closeScreen();recordContent.inert=true;videoScreen.hidden=false;videoStatus.textContent='Preparing your private video…';videoExit.focus({preventScroll:true});
+    try{
+      const result=await request('video',{id:purchase.id,complimentary:purchase.complimentary,signal:controller.signal});
+      if(disposed||videoScreen.hidden)return;
+      const playback=new URL(result.url);
+      if(playback.protocol!=='https:'||playback.username||playback.password)throw Error('Invalid playback URL.');
+      video.src=playback.href;videoStatus.textContent='Tap play to watch.';
+      video.play().then(()=>{if(!disposed)videoStatus.textContent='';}).catch(()=>{});
+    }catch(e){if(!disposed&&!videoScreen.hidden){if(e.status===401)onUnauthorized();else videoStatus.textContent='The video is not available right now. Return to the record and try again.';}}
+    finally{videoLoading=false;if(!disposed)watch.disabled=false;}
+  });
+  videoExit.addEventListener('click',stopVideo);
+  videoScreen.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();stopVideo();}});
+  video.addEventListener('playing',()=>{audio.pause();videoStatus.textContent='';});
+  video.addEventListener('error',()=>{if(!videoScreen.hidden)videoStatus.textContent='The video could not load. Return to the record and try again.';});
+
   const handleFullscreenChange=()=>{
     if(nativeFull&&document.fullscreenElement!==screen){nativeFull=false;closeScreen();}
   };
@@ -224,7 +270,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
   if(purchase)void loadFull();
   paint();
   return ()=>{
-    disposed=true;clearTimeout(giftTimer);document.removeEventListener('fullscreenchange',handleFullscreenChange);closeScreen();controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
+    disposed=true;clearTimeout(giftTimer);stopVideo();document.removeEventListener('fullscreenchange',handleFullscreenChange);closeScreen();controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
     if(url)URL.revokeObjectURL(url);
   };
 }

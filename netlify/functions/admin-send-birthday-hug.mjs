@@ -40,7 +40,7 @@ const clean = (value, limit) => typeof value === "string" ? value.trim().slice(0
 const escape = value => value.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 function messageFor(card, link) {
-  if(card.collection==="pass-the-mic" && card.card===2) return recordMail.recordInvitation({link,note:card.message.slice(0,240),test:true});
+  if(card.collection==="pass-the-mic") return recordMail.recordInvitation({link,title:getDesign(card.collection,card.card).title,note:card.message.slice(0,240),test:true});
   const design = getDesign(card.collection || "birthday", card.card);
   const title = escape(design.title);
   const artwork = escape(new URL(design.cover, origin).href);
@@ -209,7 +209,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
           const providerId = await mail(recordedSender, {
             subject: "HUGSLinks sender confirmation · " + getDesign(collection, card).title,
             html: "<p>Your no-payment test for <strong>" + title +
-              "</strong> was sent.</p><p>" + (collection==="pass-the-mic"&&card===2?'The HUGS Music package invitation was accepted for sending. <a href="https://hugslinks.com/app/?music=1#saved">View My Cards · Music</a>':'<a href="'+link+'">Open the delivered HUG</a>') + "</p>"
+              "</strong> was sent.</p><p>" + (collection==="pass-the-mic"?'The HUGS Music package invitation was accepted for sending. <a href="https://hugslinks.com/app/?music=1#saved">View My Cards · Music</a>':'<a href="'+link+'">Open the delivered HUG</a>') + "</p>"
           }, "birthday-admin/" + id + "/confirmation");
           await store.setJSON(confirmationKey, { sent: true, ...(typeof providerId === "string" && providerId ? {providerId} : {}) }, { onlyIfNew: true });
         } catch {

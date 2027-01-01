@@ -1,7 +1,7 @@
 import { cards } from './pass-the-mic-cards.mjs?v=5';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, RECORD_ART, recordCover, mountRecord } from './music-vinyl.js?v=gift-rise-1';
+import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-system-1';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
@@ -34,7 +34,7 @@ let checkoutAttempt;
 let audioFetch;
 let audioUrl;
 let recordCleanup;
-const recordMode = () => card?.id===RECORD_ID;
+const recordMode = () => Boolean(card?.fullTrack&&!card.retired);
 // A record starts with a personal purchase; gift features can be offered later.
 function setRecordPurpose(){
   const isRecord=recordMode();
@@ -259,7 +259,8 @@ function openCard(design, purchase = null, giftPreview = false) {
   if (!dialog.open) dialog.showModal();
   if(recordMode()){
     setRecordPurpose();
-    recordCleanup=mountRecord(stage,{purchase,giftPreview,request,onUnauthorized:()=>signIn(location.pathname+location.hash),onBuy:startRecordPurchase});
+    const summary=get('record-order-summary');summary.querySelector('strong').textContent=design.title+' · '+price.format(design.priceCents/100)+' USD';
+    recordCleanup=mountRecord(stage,{design,purchase,giftPreview,request,onUnauthorized:()=>signIn(location.pathname+location.hash),onBuy:startRecordPurchase});
   }else go(0, true);
   const ownerHost=get('music-owner-test'); ownerHost.replaceChildren();
   if(ownerMode && !purchase && service.admin){
@@ -274,7 +275,7 @@ for (const [index, design] of cards.filter(item => !item.retired).sort((a,b)=>Nu
   const cover = element('div', 'cover');
   const art = image(mediaRoot + design.id + '.webp', '');
   if (index >= 4) art.loading = 'lazy';
-  if(design.id===RECORD_ID){const recordArt=element('div','record-catalog-cover');recordArt.append(recordCover());cover.append(recordArt);}else cover.append(art);
+  if(design.fullTrack&&!design.retired){const recordArt=element('div','record-catalog-cover');recordArt.append(recordCover(design));cover.append(recordArt);}else cover.append(art);
   cover.append(element('strong', '', design.title));
   if (design.fullTrack) {
     cover.append(element('span', 'music-price', price.format(design.priceCents / 100)));
@@ -519,4 +520,4 @@ const selected = cards.find(design => !design.retired && design.id === new URLSe
 const complimentaryId=new URLSearchParams(location.hash.slice(1)).get('complimentary');
 if (uuid.test(complimentaryId || '')) await openPurchasedCard(complimentaryId,true);
 else if (uuid.test(privateId || '')) await openPurchasedCard(privateId);
-else if (selected) openCard(selected,null,selected.id===RECORD_ID && location.hostname.startsWith('deploy-preview-') && new URLSearchParams(location.search).get('package')==='preview');
+else if (selected) openCard(selected,null,selected.fullTrack && location.hostname.startsWith('deploy-preview-') && new URLSearchParams(location.search).get('package')==='preview');
