@@ -64,6 +64,8 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   let videoLoading=false;
   const controller = new AbortController();
   const recipientGift=Boolean(purchase?.recipientGift || giftPreview);
+  const salesPreview=!purchase&&!giftPreview;
+  const purchaseLabel='Buy · '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(design.priceCents/100);
   let opened=!recipientGift;
   let opening=false;
   let giftTimer;
@@ -101,21 +103,20 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     sleeve.classList.toggle('showing-back',showingBack);
     deck.classList.toggle('is-back',showingBack);
   });
-  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the full record and a private gift. Your first recipient can send one final full copy to a friend through the HUGSLinks app.');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'Unlock the full digital record, private listening and gifting with one purchase.');
 
   const buttons=el('div','record-actions');
   const play=el('button','record-play',purchase?'Play record':giftPreview?'Play record preview':'Play preview');
   play.type='button';
   buttons.append(play);
-  if(!purchase&&!giftPreview){
-    const buy=el('button','record-buy','Purchase · '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(design.priceCents/100));
-    buy.type='button';
+  const buy=el('button','record-buy',purchaseLabel);buy.type='button';
+  if(salesPreview){
     buy.addEventListener('click',()=>onBuy(buy));
     buttons.append(buy);
   }
   const cinema=el('button','record-cinema','Full screen listening');
   cinema.type='button'; cinema.hidden=true;
-  if(purchase||giftPreview) buttons.append(cinema);
+  buttons.append(cinema);
   const watch=el('button','record-video','Watch music video');watch.type='button';watch.hidden=purchase?.videoAvailable!==true;
   if(giftPreview)watch.hidden=true; // Keep the active listening experience free of unready controls.
   if(purchase||giftPreview)buttons.append(watch);
@@ -209,8 +210,10 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     panel.append(copy,chooseGift,terms,install,link,form,state,retry,privateLink,nextGift);
     if(giftPreview)panel.append(el('p','record-forward-demo','Design rehearsal only. No email, order or payment.'));
     forwardAvailable=()=>giftUnlocked&&!sent&&!finalGift;
-    revealForward=()=>{
-      if(finalGift||sent||giftUnlocked||disposed||!hasFinishedRecord(audio))return false;
+    revealForward=(media=audio)=>{
+      // Full audio or the private full video can complete the recipient's
+      // listening experience. Public excerpts never create eligibility.
+      if(finalGift||sent||giftUnlocked||disposed||!hasFinishedRecord(media))return false;
       giftUnlocked=true;
       if(completionKey){try{localStorage.setItem(completionKey,'1');}catch{}}
       paintForward();
@@ -250,7 +253,13 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     const pulse=edge.cloneNode(false);pulse.setAttribute('class','music-custom-pulse');
     trace.append(edge,pulse);
     sleeveFace.append(header,printed,footer,trace);
-    shell.append(risingRecord,sleeveFace);seal.append(shell);
+    // The original wrapper remains intact until activation. Two complementary
+    // clipped copies make the artwork split at a single, jagged paper seam.
+    const tearLeft=sleeveFace.cloneNode(true),tearRight=sleeveFace.cloneNode(true);
+    tearLeft.classList.add('music-custom-tear','music-custom-tear-left');
+    tearRight.classList.add('music-custom-tear','music-custom-tear-right');
+    tearLeft.setAttribute('aria-hidden','true');tearRight.setAttribute('aria-hidden','true');
+    shell.append(risingRecord,sleeveFace,tearLeft,tearRight);seal.append(shell);
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
     gift.append(kicker,giftTitle,seal,hint);
     if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
@@ -297,18 +306,24 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const finale=el('section','music-listening-finale');finale.hidden=true;finale.setAttribute('aria-label','Pass the music forward');
   finale.append(connectionHeart(),el('p','music-finale-kicker','GIVE A HUG. SEND A HUG.'),el('h3','music-finale-title','Pass the music forward.'),el('p','music-finale-copy','Someone shared this feeling with you. Now share it with someone you love.'),screenForward);
   screenMain.append(track,screenControls);
-  screen.append(atmosphere,picture,top,screenMain,finale);
+  const salesFinale=el('section','music-preview-finale');salesFinale.hidden=true;salesFinale.setAttribute('aria-label','Purchase full record');
+  const screenBuy=el('button','music-preview-buy',purchaseLabel);screenBuy.type='button';
+  salesFinale.append(screenBuy);
+  screen.append(atmosphere,picture,top,screenMain,finale,salesFinale);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
   const videoTitle=el('h3','music-video-title',meta.title+' · Music video');
   const video=el('video','music-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',meta.title+' music video');video.poster=meta.front;
   const videoStatus=el('p','music-video-status');videoStatus.setAttribute('role','status');
   const videoExit=el('button','music-video-exit','Back to record');videoExit.type='button';
-  videoScreen.append(videoTitle,video,videoStatus,videoExit);
+  const videoFinale=el('section','music-listening-finale music-video-finale');videoFinale.hidden=true;
+  const videoForward=el('button','music-listening-forward','Send a Hug');videoForward.type='button';
+  videoFinale.append(connectionHeart(),el('p','music-finale-kicker','GIVE A HUG. SEND A HUG.'),el('h3','music-finale-title','Pass the music forward.'),el('p','music-finale-copy','Someone shared this feeling with you. Now share it with someone you love.'),videoForward);
+  videoScreen.append(videoTitle,video,videoStatus,videoExit,videoFinale);
   wrap.append(screen,videoScreen);host.replaceChildren(wrap);
   // The video's temporary signed playback URL is issued only after the same
   // verified account/order check used for full audio. Unready videos are hidden.
   function stopVideo(){
-    video.pause();video.removeAttribute('src');video.load();videoScreen.hidden=true;recordContent.inert=false;
+    video.pause();video.removeAttribute('src');video.load();videoFinale.hidden=true;videoScreen.hidden=true;recordContent.inert=false;
     if(!disposed)watch.focus({preventScroll:true});
   }
   watch.addEventListener('click',async()=>{
@@ -326,7 +341,16 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   });
   videoExit.addEventListener('click',stopVideo);
   videoScreen.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();stopVideo();}});
-  video.addEventListener('playing',()=>{audio.pause();videoStatus.textContent='';});
+  video.addEventListener('playing',()=>{audio.pause();videoStatus.textContent='';videoFinale.hidden=true;});
+  video.addEventListener('ended',()=>{
+    if(disposed||videoScreen.hidden||!purchase||purchase.complimentary||!hasFinishedRecord(video))return;
+    revealForward(video);
+    videoFinale.hidden=!forwardAvailable();
+  });
+  videoForward.addEventListener('click',()=>{
+    if(!forwardAvailable()||videoFinale.hidden)return;
+    stopVideo();expandForward();forwardPanel?.scrollIntoView({block:'center'});
+  });
   video.addEventListener('error',()=>{if(!videoScreen.hidden)videoStatus.textContent='The video could not load. Return to the record and try again.';});
 
   const handleFullscreenChange=()=>{
@@ -342,6 +366,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     screenPlay.textContent=audio.ended?'Replay':audio.paused?'Play':'Pause';
     const showFinale=audio.ended&&forwardAvailable();
     screenForward.hidden=!showFinale;finale.hidden=!showFinale;
+    salesFinale.hidden=!(salesPreview&&audio.ended);
     showListeningControls();
   }
   function openScreen(){
@@ -366,6 +391,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.addEventListener('keydown',showListeningControls);
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
+  screenBuy.addEventListener('click',()=>{if(!salesPreview||!audio.ended||disposed)return;closeScreen();onBuy(buy);});
   screenForward.addEventListener('click',()=>{
     closeScreen();expandForward();
     forwardPanel?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -374,7 +400,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}
     if(event.key==='Tab'){
-      const first=exit,last=screenForward.hidden?screenPlay:screenForward;
+      const first=exit,last=!salesFinale.hidden?screenBuy:screenForward.hidden?screenPlay:screenForward;
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
     }
@@ -390,10 +416,10 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   function stopped(){deck.classList.remove('is-playing');play.textContent=audio.ended?'Replay record':audio.currentTime>0?'Resume':purchase?'Play record':giftPreview?'Play record preview':'Play preview';syncScreen();}
   audio.addEventListener('loadedmetadata',paint);
   audio.addEventListener('timeupdate',paint);
-  audio.addEventListener('playing',()=>{reveal();deck.classList.add('is-playing');play.textContent='Pause';status.textContent='';if(purchase||giftPreview)cinema.hidden=false;syncScreen();});
+  audio.addEventListener('playing',()=>{reveal();deck.classList.add('is-playing');play.textContent='Pause';status.textContent='';cinema.hidden=false;syncScreen();});
   audio.addEventListener('pause',stopped);
   audio.addEventListener('ended',()=>{
-    const newlyUnlocked=revealForward();
+    const newlyUnlocked=salesPreview?false:revealForward(audio);
     stopped();
     status.textContent=newlyUnlocked?(giftPreview?'Preview complete. Your demo gift is unlocked.':'Record complete. Give a Hug. Send a Hug.'):purchase?'Record complete. Replay anytime.':giftPreview?'Preview complete. Replay anytime.':'Enjoy the full record after purchase.';
   });

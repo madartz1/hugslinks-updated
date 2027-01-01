@@ -1,7 +1,7 @@
-import { cards } from './pass-the-mic-cards.mjs?v=music-release-1';
+import { cards } from './pass-the-mic-cards.mjs?v=music-sales-end-1';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-release-1';
+import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-sales-end-1';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
@@ -14,8 +14,16 @@ let recordCleanup;
 const recordMode = () => Boolean(card?.fullTrack);
 function startRecordPurchase(button){
   if(!service.live||ownerMode){
-    orderStatus.textContent='Preview only. Checkout is not enabled.';
-    orderStatus.scrollIntoView({block:'nearest'});
+    // Show the intended order review on deploy previews without calling Stripe
+    // or accepting payment. Production remains off until explicitly relaunched.
+    if(!ownerMode&&location.hostname.startsWith('deploy-preview-')){
+      checkoutForm.hidden=false;
+      orderStatus.textContent='Checkout rehearsal only. No payment will be taken. In production, Buy opens secure checkout for this exact record.';
+      checkoutForm.scrollIntoView({block:'center'});
+    }else{
+      orderStatus.textContent='Checkout is not enabled.';
+      orderStatus.scrollIntoView({block:'nearest'});
+    }
     return;
   }
   if(button.disabled)return;
@@ -209,4 +217,4 @@ const selected = cards.find(design => !design.retired && design.fullTrack && des
 const complimentaryId=new URLSearchParams(location.hash.slice(1)).get('complimentary');
 if (uuid.test(complimentaryId || '')) await openPurchasedCard(complimentaryId,true);
 else if (uuid.test(privateId || '')) await openPurchasedCard(privateId);
-else if (selected) openCard(selected,null,selected.fullTrack && location.hostname.startsWith('deploy-preview-') && new URLSearchParams(location.search).get('package')==='preview');
+else if (selected) openCard(selected,null,selected.fullTrack && location.hostname.startsWith('deploy-preview-') && new URLSearchParams(location.search).get('package')==='recipient-rehearsal');
