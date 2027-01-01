@@ -340,9 +340,8 @@
 .music-video-exit{color:#d9f2ff;background:#142d46;border:1px solid #80b8d6;border-radius:20px;padding:.8rem 1.2rem;min-height:46px;cursor:pointer;font-weight:700}
 
 /* HUGS Music records, not greeting-card frames. */
-#music-cards .music-record-choice{display:grid;gap:.6rem;width:100%;padding:0 0 .7rem;border:1px solid #b99b6660;border-radius:10px;overflow:hidden;background:#081322;color:#f9e7c1;cursor:pointer;text-align:center;box-shadow:0 9px 22px #0004}
+#music-cards .music-record-choice{display:block;width:100%;aspect-ratio:1;padding:0;border:1px solid #b99b6660;border-radius:10px;overflow:hidden;background:#081322;color:#f9e7c1;cursor:pointer;text-align:center;box-shadow:0 9px 22px #0004}
 .music-record-choice:focus-visible{outline:3px solid #9bdfff;outline-offset:3px}
-.music-record-name{font-size:clamp(.95rem,3vw,1.25rem);padding:0 .75rem;line-height:1.25}
 .record-catalog-cover .record-sleeve{border-radius:0}
 #buy-music-card[hidden]{display:none!important}
 #music-send-controls[hidden],#record-recipient-form[hidden]{display:none!important}
@@ -367,3 +366,5 @@
 .music-listening-screen.is-playing .music-listening-stars{animation-play-state:running}
 @media (max-width:480px){.music-listening-main{gap:.5rem}.music-listening-controls{flex-direction:column;gap:.2rem}.music-listening-controls button{min-height:44px}.music-listening-brand{font-size:.68rem}}
 @media(prefers-reduced-motion:reduce){.music-listening-stars{animation:none!important}}
+
+#music-cards .music-record-choice .record-catalog-cover{width:100%;aspect-ratio:1;}

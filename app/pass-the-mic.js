@@ -71,7 +71,7 @@ for (const design of cards.filter(item => !item.retired).filter(item=>item.fullT
   const button = element('button','music-record-choice');button.type='button';
   button.setAttribute('aria-label','Preview '+design.title+', '+price.format(design.priceCents/100));
   const cover=element('div','record-catalog-cover');cover.append(recordCover(design));
-  button.append(cover,element('strong','music-record-name',design.title),element('span','music-price',price.format(design.priceCents/100)));
+  button.append(cover);
   button.addEventListener('click',()=>openCard(design));
   const tile=element('li');tile.append(button);get('music-cards').append(tile);
 }
