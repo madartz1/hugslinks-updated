@@ -427,3 +427,13 @@ dialog.music-listening-active > :not(.music-listening-screen){visibility:hidden!
 .music-listening-pure-scene .music-listening-controls{flex-direction:row}
 .music-listening-pure-scene .music-listening-exit,.music-listening-pure-scene .music-listening-controls button{background:#071323c4}
 @media(prefers-reduced-motion:reduce){.music-listening-top,.music-listening-main{transition:none}}
+
+.record-forward-panel{max-width:540px;margin:1.25rem auto;padding:clamp(1rem,4vw,1.5rem);text-align:left;background:radial-gradient(ellipse at top left,#173d5b,#0b192b 72%);border:1px solid #c5a56a99;border-radius:16px;color:#e7f4ff;box-sizing:border-box}
+.record-forward-panel h3{font:700 clamp(1.35rem,5vw,1.85rem)/1.2 Georgia,serif;color:#ffe2a6;margin:.45rem 0}
+.record-forward-kicker{font-size:.72rem;color:#83dcff;letter-spacing:.17em;font-weight:800}
+.record-forward-panel p{line-height:1.55;margin:.6rem 0}
+.record-forward-form{display:grid;gap:.6rem;margin:1rem 0}
+.record-forward-panel [hidden]{display:none!important}
+.record-forward-form input,.record-forward-form textarea{width:100%;box-sizing:border-box;min-height:44px;padding:.6rem;border:1px solid #a78146;background:#101d32;color:#fff;border-radius:8px;font:inherit}
+.record-forward-send,.record-forward-retry{background:linear-gradient(135deg,#ffe4a5,#c3924f);border:1px solid #f8e1b7;border-radius:9px;color:#141514;min-height:48px;font-weight:800;cursor:pointer;padding:.7rem}
+.record-forward-install{display:inline-block;color:#90ddff;padding:.85rem 0}.record-forward-demo{font-size:.75rem;color:#bdd9eb}

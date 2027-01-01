@@ -75,7 +75,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     sleeve.classList.toggle('showing-back',showingBack);
     deck.classList.toggle('is-back',showingBack);
   });
-  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the complete song, private gifting, and interactive vinyl experience in My Cards → Music.');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the full record and a private gift. Your first recipient can send one final full copy to a friend through the HUGSLinks app.');
 
   const buttons=el('div','record-actions');
   const play=el('button','record-play',purchase?'Play record':giftPreview?'Play record preview':'Play preview');
@@ -105,6 +105,62 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const recordContent=el('div','record-content');
   recordContent.append(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
   if(purchase && purchase.note)recordContent.append(el('p','record-note',purchase.note));
+  // For real gifts, the account entitlement is authoritative; installation is
+  // a UX prompt, not a security proof. The final grant cannot pass forward.
+  const demoFinal=giftPreview&&new URLSearchParams(location.search).get('forward')==='final';
+  if(purchase?.canPassForward||purchase?.passForwardSent||purchase?.finalGift||giftPreview){
+    const panel=el('section','record-forward-panel');
+    panel.append(el('p','record-forward-kicker','GIVE A HUG. SEND A HUG.'),el('h3','','Pass the music forward.'));
+    let sent=Boolean(purchase?.passForwardSent);
+    const finalGift=Boolean(purchase?.finalGift||demoFinal);
+    const appMode=giftPreview||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+    const copy=el('p','record-forward-copy');
+    const state=el('p','record-forward-status');state.setAttribute('role','status');
+    const form=el('form','record-forward-form');
+    const mail=el('input');mail.type='email';mail.required=true;mail.maxLength=254;mail.autocomplete='email';mail.id='record-forward-email';
+    const note=el('textarea');note.maxLength=240;note.rows=2;note.id='record-forward-note';
+    const label=el('label','','Friend’s email');label.htmlFor=mail.id;
+    const noteLabel=el('label','','Personal dedication (optional)');noteLabel.htmlFor=note.id;
+    const send=el('button','record-forward-send','Send a HUGS Music gift');send.type='submit';
+    form.append(label,mail,noteLabel,note,send);
+    const retry=el('button','record-forward-retry','Retry invitation email');retry.type='button';
+    const privateLink=el('button','record-forward-retry','Copy private gift link');privateLink.type='button';
+    const nextGift=el('a','record-forward-install','Explore more HUGS Music');nextGift.href='/app/pass-the-mic.html';
+    const link=el('a','record-forward-install','Open My Cards · Music');link.href='/app/?music=1#saved';
+    const install=el('p','record-forward-install-hint','Add HUGSLinks to your home screen from the app, then open My Cards · Music and sign in to send your gift.');
+    let canRetry=Boolean(purchase?.canRetryForwardNotice),notice=purchase?.forwardNotice;
+    function paintForward(){
+      form.hidden=sent||finalGift||!appMode;
+      retry.hidden=!sent||!canRetry||giftPreview;
+      privateLink.hidden=!sent||giftPreview;nextGift.hidden=!finalGift||giftPreview;
+      install.hidden=appMode||sent||finalGift;
+      link.hidden=appMode||sent||finalGift;
+      copy.textContent=finalGift?'You received the final gift from this purchase. Keep and enjoy your full record. To send another HUGS Music gift, make a new purchase.':sent?'You passed the love forward. Your one free gift has been used; you and your friend keep access.':'You received a gift of music. Send one full copy to someone you care about at no extra charge. This is the last free share from the original purchase.';
+      if(sent)state.textContent=giftPreview?'Preview complete. No email sent.':notice==='accepted'?'Your friend’s secure invitation was accepted for email delivery.':'Your friend has access; email delivery is not confirmed.';
+    }
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(sent||finalGift||!appMode||send.disabled||disposed)return;
+      send.disabled=true;state.textContent='Preparing your gift…';
+      try {
+        if(giftPreview){sent=true;paintForward();form.reset();return;}
+        const result=await request('pass-forward',{id:purchase.id,method:'POST',payload:{recipient:mail.value.trim(),note:note.value.trim()}});
+        if(!result.passForwardSent)throw Error('Gift was not confirmed.');
+        if(disposed)return;
+        sent=true;notice=result.forwardNotice;canRetry=result.canRetryForwardNotice;form.reset();paintForward();
+      }catch(e){if(!disposed){if(e.status===401)onUnauthorized();else state.textContent=e.message;}}finally{send.disabled=false;}
+    });
+    retry.addEventListener('click',async()=>{
+      if(!canRetry||retry.disabled||disposed||giftPreview)return;
+      retry.disabled=true;try{const result=await request('notify-forward',{id:purchase.id,method:'POST'});if(!disposed){notice=result.forwardNotice;canRetry=result.canRetryForwardNotice;paintForward();}}catch(e){if(!disposed){if(e.status===401)onUnauthorized();else state.textContent=e.message;}}finally{retry.disabled=false;}
+    });
+    privateLink.addEventListener('click',async()=>{
+      if(!sent||giftPreview||disposed)return;
+      try{const result=await request('share',{id:purchase.id,method:'POST'});await navigator.clipboard.writeText(result.url);state.textContent='Private link copied. Only the invited accounts can open it.';}catch(e){if(e.status===401)onUnauthorized();else state.textContent='Copy the private record URL from your browser and send it to your invited friend.';}
+    });
+    panel.append(copy,install,link,form,state,retry,privateLink,nextGift);
+    if(giftPreview)panel.append(el('p','record-forward-demo','Design rehearsal only. No email, order or payment.'));
+    paintForward();recordContent.append(panel);
+  }
   wrap.append(recordContent,audio);
   // The package is only for a server-authorized recipient. The rehearsal never
   // supplies a purchase, requests private chunks, or offers checkout.
