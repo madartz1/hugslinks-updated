@@ -1,7 +1,7 @@
 import { cards } from './pass-the-mic-cards.mjs?v=music-records-5';
 
 import { request, signIn, uuid, token, availability } from './music-card-access.js';
-import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=music-covers-3';
+import { RECORD_ID, recordCover, mountRecord } from './music-vinyl.js?v=custom-package-1';
 
 const get = id => document.getElementById(id);
 const dialog = get('card-preview');
