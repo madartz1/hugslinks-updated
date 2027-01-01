@@ -290,7 +290,7 @@
 
 /* Premium record-company seal. Keep the original transparent logo silhouette,
    with a packaging-only foil finish (no changes to the master brand asset). */
-.music-box-seal--seal{width:69%;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;border:1.5px solid #d3b77b;background:radial-gradient(ellipse at 42% 28%,#203a55 0%,#12273e 49%,#0a192b 100%);box-shadow:0 7px 18px #0008,inset 0 0 16px #73ccff16,inset 0 0 2px #e7ce95b0;display:grid;place-items:center}
+.music-box-seal--seal{width:48.3%;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;border:1.5px solid #d3b77b;background:radial-gradient(ellipse at 42% 28%,#203a55 0%,#12273e 49%,#0a192b 100%);box-shadow:0 7px 18px #0008,inset 0 0 16px #73ccff16,inset 0 0 2px #e7ce95b0;display:grid;place-items:center}
 .music-box-seal--seal::before{content:"";position:absolute;inset:5%;border-radius:50%;border:1px solid #d3b77b66;box-shadow:inset 0 0 0 3px #162b3d88;pointer-events:none}
 .music-box-seal--seal .music-box-label-art{width:85%;height:85%;object-fit:contain;mix-blend-mode:normal;background:transparent;filter:brightness(0) invert(85%) sepia(29%) saturate(480%) hue-rotate(349deg) brightness(103%) contrast(91%)}
 @supports ((mask-image:url('/assets/music/pass-the-mic/hugs-music-package-emblem.webp')) or (-webkit-mask-image:url('/assets/music/pass-the-mic/hugs-music-package-emblem.webp'))){
