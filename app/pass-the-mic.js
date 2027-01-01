@@ -491,7 +491,26 @@ async function openPurchasedCard(id, complimentary=false) {
     openCard(design, purchase);
   } catch (error) {
     if (error.status === 401) signIn(location.pathname + privateHash);
-    else status.textContent = error.message + ' If you just checked out, refresh this page or find the card in My Cards.';
+    else {
+      // A complimentary invitation never requires a payment. A denied link
+      // does not reveal whether the token exists or who owns it.
+      status.textContent = complimentary
+        ? 'This private invitation is not available with the current sign-in. Sign in with the email address that received your invitation. No payment is required.'
+        : 'This record is not available with the current sign-in, or payment is still being confirmed. Use the email address that received the record or check My Cards.';
+      const panel = document.createElement('span');
+      panel.style.cssText='display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:1rem 0';
+      const change=document.createElement('button');
+      change.type='button';change.textContent='Sign in with another email';
+      change.style.cssText='background:#9be3fc;color:#08192e;border:1px solid #d3f6ff;border-radius:10px;font-weight:700;padding:.85rem 1rem;min-height:44px;cursor:pointer';
+      change.addEventListener('click',()=>signIn(location.pathname+privateHash));
+      const library=document.createElement('a');
+      library.href='/app/?music=1#saved';library.textContent='My Cards · Music';library.style.cssText='color:#9be3fc;padding:.7rem 0';
+      const retry=document.createElement('button');
+      retry.type='button';retry.textContent='Try again';retry.style.cssText='background:transparent;color:#b9e7ff;border:1px solid #729bb9;border-radius:10px;padding:.75rem;min-height:44px;cursor:pointer';
+      retry.addEventListener('click',()=>location.reload());
+      panel.append(change,library,retry);
+      status.append(panel);
+    }
   }
 }
 
