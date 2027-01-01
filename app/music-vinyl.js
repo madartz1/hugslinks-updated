@@ -106,6 +106,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
     const labelArt=el('img','music-box-label-art');
     const option=giftPreview?new URLSearchParams(location.search).get('label'):'';
     const labels={
+      seal:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music signature gold and electric-blue embossed seal',kind:'seal',height:560},
       logo:{file:'hugs-music-package-emblem.webp',alt:'HUGS Music headphone and house-heart emblem',kind:'logo',height:560},
       studio:{file:'hugs-music-package-studio.jpg',alt:'HUGS Music graffiti studio bear artwork',kind:'studio',height:560}
     };
