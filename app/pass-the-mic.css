@@ -440,3 +440,43 @@ dialog.music-listening-active > :not(.music-listening-screen){visibility:hidden!
 
 .record-forward-panel[hidden],.music-listening-forward[hidden]{display:none!important}
 .music-listening-controls .music-listening-forward{border-color:#dfbe80;background:#102a43e8;color:#ffe2a6;white-space:nowrap}
+
+/* Signature HUGS Music visual flow, shared by all records. */
+/* A real-looking black vinyl disc peeks out from behind the collectible art. */
+.music-custom-record{border:0;background:transparent;box-shadow:none}
+.music-custom-record>img{position:relative;z-index:2;box-sizing:border-box;border:1px solid #cfb277;box-shadow:0 10px 30px #000b;background:#081422}
+.music-custom-disc{position:absolute;z-index:1;inset:2%;border-radius:50%;display:grid;place-items:center;transform:translateX(24%);background:repeating-radial-gradient(circle,transparent 0 2px,#c1ddf015 3px,#0006 4px),conic-gradient(from 25deg,#05080e,#1b496b 15%,#080a12 28%,#1a1c24 48%,#ad865333 58%,#081222 75%,#11141d);border:1px solid #526886;box-shadow:0 8px 22px #0009}
+.music-custom-disc-label{display:grid;place-items:center;width:30%;aspect-ratio:1;background:#102a43;color:#e8d7aa;border:1px solid #84c9ed;border-radius:50%;font-size:clamp(.25rem,1.1vw,.58rem);letter-spacing:.08em;font-weight:700}
+@keyframes custom-record-out{0%,10%{opacity:0;transform:translateX(-3%) scale(.93)}32%{opacity:1;transform:translateX(11%) scale(.89)}70%{opacity:1;transform:translateX(-8%) scale(.94)}100%{opacity:1;transform:translateX(-10%) scale(.94)}}
+.music-custom-sleeve{box-shadow:inset -4px 0 0 #63c8ff29,inset 0 0 10px #0005,0 10px 28px #0007}
+.music-custom-pulse{animation-duration:5.2s}
+.music-gift-revealed{animation:music-release-reveal .65s cubic-bezier(.22,.8,.2,1) both}
+@keyframes music-release-reveal{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.vinyl-deck{transition:aspect-ratio .85s cubic-bezier(.22,.8,.2,1),max-width .85s cubic-bezier(.22,.8,.2,1)}
+.vinyl-turntable{transition:opacity .55s ease,visibility .55s;opacity:1}
+.vinyl-deck:not(.is-open) .vinyl-turntable,.vinyl-deck.is-back .vinyl-turntable{opacity:0}
+.vinyl-tonearm{transition:transform .65s .12s cubic-bezier(.22,.8,.2,1)}
+.is-playing .vinyl-led{box-shadow:0 0 8px #77dfff,0 0 15px #359fff}
+.music-connection-heart{display:block;width:clamp(48px,12vw,74px);aspect-ratio:1;margin:0 auto .45rem;filter:drop-shadow(0 0 12px #e5b96945)}
+.music-connection-heart svg{display:block;width:100%;height:100%;overflow:visible}
+.connection-heart-ring{fill:#11283b99;stroke:#8bd8ff;stroke-width:.8;opacity:.8}
+.connection-heart-shape{fill:#eac37f;stroke:#ffe6ae;stroke-width:1.2;stroke-linejoin:round}
+.music-listening-finale{position:absolute;z-index:3;bottom:clamp(100px,18vh,154px);left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 2.2rem));box-sizing:border-box;text-align:center;padding:clamp(.9rem,3.2vw,1.6rem);border:1px solid #d9b67599;border-radius:16px;background:linear-gradient(150deg,#061523e8,#122840e3 58%,#081725f0);color:#f5efe3;box-shadow:0 18px 45px #0009;backdrop-filter:blur(9px);animation:music-finale-in .8s cubic-bezier(.22,.8,.2,1) both}
+.music-listening-finale[hidden]{display:none!important}
+@keyframes music-finale-in{from{opacity:0;transform:translate(-50%,9px)}to{opacity:1;transform:translate(-50%,0)}}
+.music-listening-finale .music-connection-heart{animation:music-heart-arrive 1.4s ease both}
+@keyframes music-heart-arrive{0%{opacity:.18;transform:scale(.9)}65%{opacity:1;transform:scale(1.035)}100%{transform:scale(1)}}
+.music-finale-kicker{font:700 .66rem/1.5 Arial,sans-serif;color:#a8e2fc;letter-spacing:.17em;margin:.1rem 0 .25rem}
+.music-finale-title{font:600 clamp(1.3rem,5vw,1.9rem)/1.15 Georgia,serif;color:#ffe2a6;margin:.2rem 0 .5rem}
+.music-finale-copy{font:400 clamp(.9rem,3vw,1.04rem)/1.5 Arial,sans-serif;margin:.35rem auto 1rem;max-width:30ch;color:#f1eee8}
+.music-listening-finale .music-listening-forward,.record-forward-choose{display:block;margin:.8rem auto 0;padding:.7rem 1.4rem;min-height:48px;width:min(100%,270px);border-radius:999px;background:linear-gradient(125deg,#f6dfa8,#d6ae68);border:1px solid #ffe9b8;color:#142033;font-weight:800;cursor:pointer;box-shadow:0 4px 18px #0004}
+.music-listening-finale .music-listening-forward:focus-visible,.record-forward-choose:focus-visible{outline:3px solid #9bdfff;outline-offset:3px}
+.record-forward-head,.record-forward-copy,.record-forward-terms,.record-forward-demo{text-align:center}
+.record-forward-panel{background:linear-gradient(150deg,#132d44,#0b192b 68%);border-color:#d6b47a99;animation:music-release-reveal .6s ease both}
+.record-forward-head .music-connection-heart{margin-bottom:.55rem}
+.record-forward-copy{max-width:36ch;margin:.5rem auto!important;color:#f2ecdf}
+.record-forward-panel .record-forward-terms{color:#bcd5e7;font-size:.86rem;margin:1rem 0}
+.record-forward-panel .record-forward-status:empty{display:none}
+.record-forward-form{border-top:1px solid #c5a56a45;padding-top:.9rem}
+@media(max-height:500px) and (orientation:landscape){.music-listening-finale{bottom:67px;max-width:420px;padding:.65rem 1rem}.music-listening-finale .music-connection-heart{width:42px;margin-bottom:.1rem}.music-finale-copy{margin:.25rem auto .4rem}.music-finale-title{font-size:1.15rem}.music-listening-finale .music-listening-forward{min-height:44px;margin:.3rem auto 0}}
+@media(prefers-reduced-motion:reduce){.vinyl-deck,.vinyl-turntable,.music-listening-finale,.music-connection-heart,.record-forward-panel,.music-gift-revealed{animation:none!important;transition:none!important}}

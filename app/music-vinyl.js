@@ -38,6 +38,16 @@ function el(tag, cls, text) {
   if (text) node.textContent = text;
   return node;
 }
+// Shared decorative signature mark for the completion experience.
+function connectionHeart(){
+  const mark=el('span','music-connection-heart');
+  mark.setAttribute('aria-hidden','true');
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 80 80');
+  const ring=document.createElementNS(ns,'circle');ring.setAttribute('cx','40');ring.setAttribute('cy','40');ring.setAttribute('r','34');ring.setAttribute('class','connection-heart-ring');
+  const path=document.createElementNS(ns,'path');path.setAttribute('d','M40 58 C35 53 19 44 19 32 C19 19 34 16 40 28 C46 16 61 19 61 32 C61 44 45 53 40 58Z');path.setAttribute('class','connection-heart-shape');
+  svg.append(ring,path);mark.append(svg);return mark;
+}
 export function recordCover(design, interactive = false) {
   const meta=musicRecordMeta(design);
   const sleeve = el(interactive?'button':'div', interactive?'record-sleeve record-flip':'record-sleeve');
@@ -107,7 +117,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   cinema.type='button'; cinema.hidden=true;
   if(purchase||giftPreview) buttons.append(cinema);
   const watch=el('button','record-video','Watch music video');watch.type='button';watch.hidden=purchase?.videoAvailable!==true;
-  if(giftPreview){watch.hidden=false;watch.disabled=true;watch.textContent='Music video · Coming soon';}
+  if(giftPreview)watch.hidden=true; // Keep the active listening experience free of unready controls.
   if(purchase||giftPreview)buttons.append(watch);
   const status=el('p','record-status');
   status.setAttribute('role','status');
@@ -124,7 +134,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   // For real gifts, the account entitlement is authoritative; installation is
   // a UX prompt, not a security proof. The final grant cannot pass forward.
   const demoFinal=giftPreview&&new URLSearchParams(location.search).get('forward')==='final';
-  let forwardPanel=null, giftUnlocked=false, revealForward=()=>false, forwardAvailable=()=>false;
+  let forwardPanel=null, giftUnlocked=false, revealForward=()=>false, forwardAvailable=()=>false, expandForward=()=>{};
   // Retain the completion on this device when the same eligible recipient
   // returns to this order. A preview never creates a real unlock.
   const completionKey=purchase?.canPassForward&&purchase.id?'hugs-music-listened:'+purchase.id:null;
@@ -132,7 +142,12 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   if(purchase?.canPassForward||purchase?.passForwardSent||purchase?.finalGift||giftPreview){
     const panel=el('section','record-forward-panel');
     forwardPanel=panel;
-    panel.append(el('p','record-forward-kicker','GIVE A HUG. SEND A HUG.'),el('h3','','Pass the music forward.'));
+    const panelHead=el('div','record-forward-head');
+    const panelTitle=el('h3','','Pass the music forward.');
+    panelHead.append(connectionHeart(),el('p','record-forward-kicker','GIVE A HUG. SEND A HUG.'),panelTitle);
+    panel.append(panelHead);
+    const chooseGift=el('button','record-forward-choose','Send a Hug');chooseGift.type='button';chooseGift.setAttribute('aria-expanded','false');
+    let expanded=false;
     let sent=Boolean(purchase?.passForwardSent);
     const finalGift=Boolean(purchase?.finalGift||demoFinal);
     const appMode=giftPreview||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -153,16 +168,27 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     let canRetry=Boolean(purchase?.canRetryForwardNotice),notice=purchase?.forwardNotice;
     function paintForward(){
       panel.hidden=!sent&&!finalGift&&!giftUnlocked;
-      form.hidden=sent||finalGift||!appMode||!giftUnlocked;
+      chooseGift.hidden=!giftUnlocked||sent||finalGift||expanded;
+      chooseGift.setAttribute('aria-expanded',String(expanded));
+      panelTitle.textContent=sent?'The love goes on.':finalGift?'Keep the love playing.':'Pass the music forward.';
+      form.hidden=sent||finalGift||!appMode||!giftUnlocked||!expanded;
       retry.hidden=!sent||!canRetry||giftPreview;
       privateLink.hidden=!sent||giftPreview;nextGift.hidden=!finalGift||giftPreview;
-      install.hidden=appMode||sent||finalGift;
-      link.hidden=appMode||sent||finalGift;
-      copy.textContent=finalGift?'You received the final gift from this purchase. Keep and enjoy your full record. To send another HUGS Music gift, make a new purchase.':sent?'You passed the love forward. Your one free gift has been used; you and your friend keep access.':'You received a gift of music. Send one full copy to someone you care about at no extra charge. This is the last free share from the original purchase.';
+      install.hidden=appMode||sent||finalGift||!expanded;
+      link.hidden=appMode||sent||finalGift||!expanded;
+      copy.textContent=finalGift?'You received the final gift from this purchase. Keep and enjoy your full record. To send another HUGS Music gift, make a new purchase.':sent?'You passed the love forward. Your one free gift has been used; you and your friend keep access.':'Someone shared this feeling with you. Now share it with someone you love.';
+      terms.hidden=sent||finalGift||!expanded;
       if(sent)state.textContent=giftPreview?'Preview complete. No email sent.':notice==='accepted'?'Your friend’s secure invitation was accepted for email delivery.':'Your friend has access; email delivery is not confirmed.';
     }
+    const terms=el('p','record-forward-terms','One full record, one friend. Your last complimentary gift from this purchase.');
+    expandForward=()=>{
+      if(!giftUnlocked||sent||finalGift||disposed)return;
+      expanded=true;paintForward();
+      if(appMode)mail.focus({preventScroll:true});else link.focus({preventScroll:true});
+    };
+    chooseGift.addEventListener('click',expandForward);
     form.addEventListener('submit',async event=>{
-      event.preventDefault();if(!giftUnlocked||sent||finalGift||!appMode||send.disabled||disposed)return;
+      event.preventDefault();if(!giftUnlocked||!expanded||sent||finalGift||!appMode||send.disabled||disposed)return;
       send.disabled=true;state.textContent='Preparing your gift…';
       try {
         if(giftPreview){sent=true;paintForward();form.reset();return;}
@@ -180,7 +206,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
       if(!sent||giftPreview||disposed)return;
       try{const result=await request('share',{id:purchase.id,method:'POST'});await navigator.clipboard.writeText(result.url);state.textContent='Private link copied. Only the invited accounts can open it.';}catch(e){if(e.status===401)onUnauthorized();else state.textContent='Copy the private record URL from your browser and send it to your invited friend.';}
     });
-    panel.append(copy,install,link,form,state,retry,privateLink,nextGift);
+    panel.append(copy,chooseGift,terms,install,link,form,state,retry,privateLink,nextGift);
     if(giftPreview)panel.append(el('p','record-forward-demo','Design rehearsal only. No email, order or payment.'));
     forwardAvailable=()=>giftUnlocked&&!sent&&!finalGift;
     revealForward=()=>{
@@ -205,7 +231,10 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     seal.setAttribute('aria-label','Open your HUGS Music package');
     const shell=el('span','music-custom-shell');
     const risingRecord=el('span','music-custom-record');risingRecord.setAttribute('aria-hidden','true');
-    const risingArt=el('img');risingArt.src=meta.front;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;risingRecord.append(risingArt);
+    const risingArt=el('img');risingArt.src=meta.front;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;
+    const recordPeek=el('span','music-custom-disc');
+    recordPeek.append(el('span','music-custom-disc-label','HUGS MUSIC'));
+    risingRecord.append(recordPeek,risingArt);
     const sleeveFace=el('span','music-custom-sleeve');
     const header=el('span','music-custom-header');
     header.append(el('span','','HUGS MUSIC'),el('span','','DIGITAL RECORD'));
@@ -264,9 +293,11 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   const screenTime=el('p','music-listening-time');
   const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
   const screenForward=el('button','music-listening-forward','Send a Hug');screenForward.type='button';screenForward.hidden=true;
-  const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay,screenForward);
+  const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay);
+  const finale=el('section','music-listening-finale');finale.hidden=true;finale.setAttribute('aria-label','Pass the music forward');
+  finale.append(connectionHeart(),el('p','music-finale-kicker','GIVE A HUG. SEND A HUG.'),el('h3','music-finale-title','Pass the music forward.'),el('p','music-finale-copy','Someone shared this feeling with you. Now share it with someone you love.'),screenForward);
   screenMain.append(track,screenControls);
-  screen.append(atmosphere,picture,top,screenMain);
+  screen.append(atmosphere,picture,top,screenMain,finale);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
   const videoTitle=el('h3','music-video-title',meta.title+' · Music video');
   const video=el('video','music-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',meta.title+' music video');video.poster=meta.front;
@@ -309,7 +340,8 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   function syncScreen(){
     screen.classList.toggle('is-playing',!audio.paused&&!audio.ended);
     screenPlay.textContent=audio.ended?'Replay':audio.paused?'Play':'Pause';
-    screenForward.hidden=!(audio.ended&&forwardAvailable());
+    const showFinale=audio.ended&&forwardAvailable();
+    screenForward.hidden=!showFinale;finale.hidden=!showFinale;
     showListeningControls();
   }
   function openScreen(){
@@ -334,7 +366,10 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   screen.addEventListener('keydown',showListeningControls);
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
-  screenForward.addEventListener('click',()=>{closeScreen();forwardPanel?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});forwardPanel?.setAttribute('tabindex','-1');forwardPanel?.focus({preventScroll:true});});
+  screenForward.addEventListener('click',()=>{
+    closeScreen();expandForward();
+    forwardPanel?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
   screenPlay.addEventListener('click',()=>{if(!audio.paused)audio.pause();else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{});}});
   screen.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}
