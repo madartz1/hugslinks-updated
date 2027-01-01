@@ -21,9 +21,14 @@ export function recordCover(interactive = false) {
   sleeve.append(img);
   return sleeve;
 }
-export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
+export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, giftPreview = false}) {
   let url, disposed = false, loading = false;
   const controller = new AbortController();
+  const recipientGift=Boolean(purchase?.recipientGift || giftPreview);
+  let opened=!recipientGift;
+  let opening=false;
+  let giftTimer;
+  let nativeFull=false;
   const wrap = el('section', 'vinyl-experience');
   wrap.setAttribute('aria-label', 'Digital vinyl record player');
   const heading = el('p','record-eyebrow','HUGS MUSIC PRODUCTIONS · FIRST SINGLE');
@@ -57,18 +62,21 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
     sleeve.classList.toggle('showing-back',showingBack);
     deck.classList.toggle('is-back',showingBack);
   });
-  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':'One purchase unlocks the complete 4:02 song and interactive vinyl experience in My Cards → Music.');
+  const benefit=el('p','record-benefit',purchase?'Your digital record · Saved to My Cards → Music':giftPreview?'Design rehearsal · Short preview only.':'One purchase unlocks the complete 4:02 song and interactive vinyl experience in My Cards → Music.');
 
   const buttons=el('div','record-actions');
-  const play=el('button','record-play',purchase?'Play record':'Play preview');
+  const play=el('button','record-play',purchase?'Play record':giftPreview?'Play record preview':'Play preview');
   play.type='button';
   buttons.append(play);
-  if(!purchase){
+  if(!purchase&&!giftPreview){
     const buy=el('button','record-buy','Purchase · $4.44');
     buy.type='button';
     buy.addEventListener('click',()=>onBuy(buy));
     buttons.append(buy);
   }
+  const cinema=el('button','record-cinema','Full screen listening');
+  cinema.type='button'; cinema.hidden=true;
+  if(purchase||giftPreview) buttons.append(cinema);
   const status=el('p','record-status');
   status.setAttribute('role','status');
   const time=el('p','record-time');
@@ -78,22 +86,99 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   const audio=el('audio');
   audio.preload=purchase?'none':'auto';
   if(!purchase)audio.src=PREVIEW;
-  if(purchase && purchase.note)wrap.append(el('p','record-note',purchase.note));
-  wrap.prepend(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
-  wrap.append(audio);
-  host.replaceChildren(wrap);
+  const recordContent=el('div','record-content');
+  recordContent.append(heading,title,subtitle,deck,buttons,seek,time,status,benefit);
+  if(purchase && purchase.note)recordContent.append(el('p','record-note',purchase.note));
+  wrap.append(recordContent,audio);
+  // The package is only for a server-authorized recipient. The rehearsal never
+  // supplies a purchase, requests private chunks, or offers checkout.
+  if(recipientGift){
+    recordContent.hidden=true;
+    const gift=el('div','music-gift-opening');
+    const kicker=el('p','music-gift-kicker',giftPreview?'HUGS MUSIC · DESIGN REHEARSAL':'HUGS MUSIC · PRIVATE GIFT');
+    const giftTitle=el('h3','music-gift-title','Someone sent you music.');
+    const seal=el('button','music-gift-box');seal.type='button';
+    seal.setAttribute('aria-label','Open your HUGS Music package');
+    const box=el('span','music-box-body');
+    const lid=el('span','music-box-lid');
+    const ribbon=el('span','music-box-ribbon');
+    const badge=el('span','music-box-seal');
+    const heart=el('span','music-box-heart','♡');heart.setAttribute('aria-hidden','true');
+    badge.append(heart,el('span','music-box-brand','HUGS MUSIC'),el('span','music-box-small','A RECORD FOR YOU'));
+    box.append(ribbon,badge);seal.append(box,lid);
+    const caption=el('span','music-gift-cta','Tap to unwrap');
+    const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
+    gift.append(kicker,giftTitle,seal,caption,hint);
+    if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
+    wrap.prepend(gift);
+    seal.addEventListener('click',()=>{
+      if(opening||opened||disposed)return;
+      opening=true;seal.disabled=true;gift.classList.add('is-unwrapping');
+      const complete=()=>{
+        if(disposed)return;
+        opened=true;opening=false;gift.remove();recordContent.hidden=false;
+        recordContent.classList.add('music-gift-revealed');play.focus({preventScroll:true});
+      };
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
+      else giftTimer=setTimeout(complete,1050);
+    });
+  }
+  // One continuous audio element; entering/exiting listening mode never
+  // changes its source, playhead, or entitlement.
+  const screen=el('section','music-listening-screen');
+  screen.hidden=true;screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
+  const atmosphere=el('div','music-listening-atmosphere');atmosphere.setAttribute('aria-hidden','true');
+  for(let i=0;i<4;i++)atmosphere.append(el('span','music-listening-ring'));
+  const stars=el('div','music-listening-stars');atmosphere.append(stars);
+  const screenMain=el('div','music-listening-main');
+  const mark=el('img','music-listening-logo');mark.src='/assets/HUGS_Header_Logo_Transparent.png';mark.alt='HUGSLinks';
+  screenMain.append(el('p','music-listening-kicker','HUGS MUSIC · LOVE & LIGHT'),mark,el('h3','music-listening-title','Love & Light'),el('p','music-listening-subtitle','They Can’t Break Us Up'),el('p','music-listening-credit','Written by John Rivera'));
+  const screenTime=el('p','music-listening-time');
+  const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
+  const exit=el('button','music-listening-exit','Back to record');exit.type='button';
+  const screenControls=el('div','music-listening-controls');screenControls.append(screenPlay,exit);
+  screenMain.append(screenTime,screenControls);screen.append(atmosphere,screenMain);
+  wrap.append(screen);host.replaceChildren(wrap);
+  const handleFullscreenChange=()=>{
+    if(nativeFull&&document.fullscreenElement!==screen){nativeFull=false;closeScreen();}
+  };
+  document.addEventListener('fullscreenchange',handleFullscreenChange);
+  function syncScreen(){
+    screen.classList.toggle('is-playing',!audio.paused&&!audio.ended);
+    screenPlay.textContent=audio.ended?'Replay':audio.paused?'Play':'Pause';
+  }
+  function openScreen(){
+    if(!opened||disposed||!screen.hidden)return;
+    screen.hidden=false;syncScreen();
+    exit.focus({preventScroll:true});
+    if(typeof screen.requestFullscreen==='function'){
+      try{const task=screen.requestFullscreen();Promise.resolve(task).then(()=>{if(!screen.hidden&&document.fullscreenElement===screen)nativeFull=true;else if(document.fullscreenElement===screen)void document.exitFullscreen?.().catch(()=>{});}).catch(()=>{});}catch{}
+    }
+  }
+  function closeScreen(){
+    if(screen.hidden)return;
+    screen.hidden=true;nativeFull=false;
+    if(document.fullscreenElement===screen)void document.exitFullscreen?.().catch(()=>{});
+    if(!disposed)cinema.focus({preventScroll:true});
+  }
+  cinema.addEventListener('click',openScreen);
+  exit.addEventListener('click',closeScreen);
+  screenPlay.addEventListener('click',()=>{if(!audio.paused)audio.pause();else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{});}});
+  screen.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}});
+
   const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
   const paint=()=>{
     time.textContent=format(audio.currentTime)+' / '+format(audio.duration);
+    screenTime.textContent=time.textContent;
     if(Number.isFinite(audio.duration)){seek.max=String(audio.duration);seek.value=String(audio.currentTime);seek.disabled=false;}
   };
   function reveal(){if(deck.classList.contains('is-back'))flip.click();deck.classList.add('is-open');}
-  function stopped(){deck.classList.remove('is-playing');play.textContent=audio.ended?'Replay record':audio.currentTime>0?'Resume':purchase?'Play record':'Play preview';}
+  function stopped(){deck.classList.remove('is-playing');play.textContent=audio.ended?'Replay record':audio.currentTime>0?'Resume':purchase?'Play record':giftPreview?'Play record preview':'Play preview';syncScreen();}
   audio.addEventListener('loadedmetadata',paint);
   audio.addEventListener('timeupdate',paint);
-  audio.addEventListener('playing',()=>{reveal();deck.classList.add('is-playing');play.textContent='Pause';status.textContent='';});
+  audio.addEventListener('playing',()=>{reveal();deck.classList.add('is-playing');play.textContent='Pause';status.textContent='';if(purchase||giftPreview)cinema.hidden=false;syncScreen();});
   audio.addEventListener('pause',stopped);
-  audio.addEventListener('ended',()=>{stopped();status.textContent=purchase?'Record complete. Replay anytime.':'Enjoy the full record after purchase.';});
+  audio.addEventListener('ended',()=>{stopped();status.textContent=purchase?'Record complete. Replay anytime.':giftPreview?'Preview complete. Replay anytime.':'Enjoy the full record after purchase.';});
   audio.addEventListener('error',()=>{if(!disposed){stopped();status.textContent='Audio could not load. Try again.';play.disabled=false;}});
   seek.addEventListener('input',()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value);});
   async function loadFull(){
@@ -126,7 +211,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy}) {
   if(purchase)void loadFull();
   paint();
   return ()=>{
-    disposed=true;controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
+    disposed=true;clearTimeout(giftTimer);document.removeEventListener('fullscreenchange',handleFullscreenChange);closeScreen();controller.abort();audio.pause();audio.removeAttribute('src');audio.load();
     if(url)URL.revokeObjectURL(url);
   };
 }
