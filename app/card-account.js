@@ -260,7 +260,7 @@
    state.textContent=card.received?t('Received','Recibida'):(card.anniversary||card.music)?t('Purchased','Comprada'):ready?(card.emailState==='sent'?t('Sent','Enviada'):t('Ready to send','Lista para enviar')):t('Upload incomplete','Carga incompleta');
    const title=document.createElement('h2');title.textContent=card.music&&card.track_id==='they-cant-break-us-up'?'Love & Light (They Can’t Break Us Up)':card.music&&card.track_id==='jedi-bearz-first-story-rap'?'BJed':card.title;
    if(card.music&&/^(knowledge-of-self|jedi-bearz-first-story-rap|they-cant-break-us-up)$/.test(card.track_id)){
-    const cover=document.createElement('img');cover.className='library-record-cover';cover.loading='lazy';cover.alt=title.textContent;cover.src=card.track_id==='jedi-bearz-first-story-rap'?'/assets/music/pass-the-mic/bjed-midnight-library-labeled.svg':card.track_id==='knowledge-of-self'?'/assets/music/pass-the-mic/knowledge-of-self-archaeology-labeled.svg':'/assets/music/pass-the-mic/love-and-light-nyc-labeled.svg';article.append(cover);
+    const cover=document.createElement('img');cover.className='library-record-cover';cover.loading='lazy';cover.alt=title.textContent;cover.src=card.track_id==='jedi-bearz-first-story-rap'?'/assets/music/pass-the-mic/bjed-midnight-library-labeled.svg':card.track_id==='knowledge-of-self'?'/assets/music/pass-the-mic/knowledge-of-self-archaeology-labeled.svg':'/assets/music/pass-the-mic/love-and-light-90s-front.webp';article.append(cover);
    }
    const recipient=document.createElement('p');
    const name=card.anniversary?card.name:!card.received?card.recipientName||card.recipientEmail||card.recipientPhone:'';
