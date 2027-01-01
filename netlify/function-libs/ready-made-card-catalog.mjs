@@ -43,9 +43,9 @@ const renewal = {
 // Stable owner catalog indices match the companion entitlement allowlist. Retired ad audio is excluded.
 const musicIds=["knowledge-of-self","jedi-bearz-first-story-rap","they-cant-break-us-up"];
 const music={id:"pass-the-mic",title:"HUGS Music Cards",cards:musicIds.map(id=>{
- const card=musicCards.find(c=>c.id===id && !c.retired);
+ const card=musicCards.find(c=>c.id===id);
  const art="/assets/music/pass-the-mic/"+id;
- return {...card,cover:art+".webp",inside:art+".inside.webp",wish:card.verse,greeting:card.message,ownerTestOnly:true};
+ return {...card,cover:card.recordFront||(id==="they-cant-break-us-up"?art+"-record.jpg":art+".webp"),inside:art+".inside.webp",wish:card.verse,greeting:card.message,ownerTestOnly:true};
 })};
 export const collections = [music,{id:'winter-hug',title:'Winter HUG',cards:[winterDesign]}, birthday, anytime, thanksgivingTruth, infinity, renewal, ...[
   {

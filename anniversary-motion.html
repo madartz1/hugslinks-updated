@@ -44,7 +44,7 @@
       <div id="preview-story"></div>
       <div class="actions">
         <button id="preview-edit" class="secondary">Make It Yours</button>
-        <button id="checkout" hidden>Continue to Checkout · $3.99</button>
+        <button id="checkout" hidden data-hugs-action="send">Continue to Checkout · $3.99</button><span class="hugs-effect-host" data-hugs-effect-sound-host></span>
       </div>
     </section>
     <section id="delivery" class="panel centered" hidden>
@@ -80,5 +80,5 @@
       window.HugsCardOwnerTest?.mount({ collection: "motion", selected: () => 0, host: "preview", anniversary: true });
     });
   </script>
-</body>
+<script src="/card-purchase-effects.js?v=connection-action-2" defer></script></body>
 </html>

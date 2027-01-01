@@ -132,7 +132,7 @@
           <label>Recipient email <input name="recipientEmail" type="email"></label>
           <label>Recipient phone (optional) <input name="recipientPhone" type="tel"></label>
           <p>Enter a recipient email or phone. Phone invitations are shared manually after payment.</p>
-          <button type="submit" class="browse-cards">Send This HUG · $2.22</button>
+          <button type="submit" class="browse-cards" data-hugs-action="send">Send This HUG · $2.22</button><span class="hugs-effect-host" data-hugs-effect-sound-host></span>
         </form>
         <section class="preview" id="recipient-preview" aria-label="Recipient preview">
           <button type="button" class="back" id="back-to-personalize" hidden>Personalize this card</button>
@@ -538,5 +538,5 @@
   <script src="/app/owner-card-test.js" defer></script>
 <script type="module" src="/app/approved-card-layout.js?v=4"></script>
 <script type="module" src="/app/classic-story.js?v=1"></script>
-</body>
+<script src="/card-purchase-effects.js?v=connection-action-2" defer></script></body>
 </html>

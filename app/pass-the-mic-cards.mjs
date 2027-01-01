@@ -7,7 +7,14 @@ export const cards = [
     "message": "For someone learning to trust their own voice.",
     "priceCents": 444,
     "fullTrack": true,
-    "previewSeconds": 30
+    "previewSeconds": 30,
+    "catalogId": "HMR-002",
+    "listeningArt": "/assets/music/pass-the-mic/knowledge-of-self-hieroglyphs-landscape.webp",
+    "listeningPortrait": "/assets/music/pass-the-mic/knowledge-of-self-hieroglyphs-portrait.webp",
+    "listeningAlt": "Ancient Egyptian-inspired hieroglyphs carved in golden limestone, with warm sun rays illuminating the quiet chamber.",
+    "listeningAccent": "#d8aa65",
+    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-archaeology-labeled.svg",
+    "recordBack": "/assets/music/pass-the-mic/knowledge-of-self-album-back.svg"
   },
   {
     "id": "hugscard-right-away",
@@ -22,13 +29,20 @@ export const cards = [
   },
   {
     "id": "jedi-bearz-first-story-rap",
-    "title": "Jedi Bearz First Story Rap",
+    "title": "BJed",
+    "retired": true,
     "theme": "Original song",
     "verse": "Every storyteller remembers the first time someone leaned in to listen.",
     "message": "Here’s to telling your own story in your own voice.",
     "priceCents": 444,
     "fullTrack": true,
-    "previewSeconds": 30
+    "previewSeconds": 30,
+    "catalogId": "HMR-003",
+    "listeningArt": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap.inside.webp",
+    "listeningAlt": "A rooftop hip-hop session under the city stars, with the bears, microphone and record deck.",
+    "listeningAccent": "#819bff",
+    "recordFront": "/assets/music/pass-the-mic/bjed-midnight-library-labeled.svg",
+    "recordBack": "/assets/music/pass-the-mic/bjed-midnight-library-back.svg"
   },
   {
     "id": "they-cant-break-us-up",
@@ -40,6 +54,13 @@ export const cards = [
     "fullTrack": true,
     "previewSeconds": 30,
     "stillOnly": true,
-    "coverCaption": true
+    "coverCaption": true,
+    "catalogId": "HMR-001",
+    "listeningArt": "/assets/music/pass-the-mic/love-light-nyc-listening.webp",
+    "listeningPortrait": "/assets/music/pass-the-mic/love-light-nyc-portrait.webp",
+    "listeningAlt": "Golden light streams through clouds over the New York skyline, bridge and rain-reflective rooftop.",
+    "listeningAccent": "#d8aa65",
+    "recordFront": "/assets/music/pass-the-mic/love-and-light-90s-front.webp",
+    "recordBack": "/assets/music/pass-the-mic/love-and-light-graffiti-back.webp"
   }
 ];

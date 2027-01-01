@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// Temporary storefront-only hold. Keep preview builds and the authenticated
-// recipient/owner reader intact. The backend payment gate stays independent.
-export function applyMusicHold(root = '.', context = process.env.CONTEXT) {
-  if (context !== 'production') return false;
+// Fail-closed public storefront switch. The production build must explicitly
+// opt in after the companion payment API is verified. Private grants remain intact.
+export function applyMusicHold(root = '.', context = process.env.CONTEXT, publicEnabled = process.env.HUGS_MUSIC_PUBLIC) {
+  if (context !== 'production' || publicEnabled === 'true') return false;
   const edit = (path, replacements) => {
     const full = root + '/' + path;
     let source = readFileSync(full, 'utf8');
@@ -24,10 +24,10 @@ export function applyMusicHold(root = '.', context = process.env.CONTEXT) {
   // The visitor sees no public catalog, even before JavaScript initializes.
   edit('app/pass-the-mic.html', [
     ['<html lang="en">', '<html lang="en" data-music-hold>'],
-    ['<title>Pass the Mic · HUGSLinks Music Cards</title>', '<title>HUGS Cards · HUGSLinks</title>'],
+    ['<title>Pass the Mic · HUGS Music</title>', '<title>HUGS Cards · HUGSLinks</title>'],
     [/<section class="music-hero"[^>]*>[\s\S]*?<\/section>/i, ''],
     ['<ul class="collection" id="music-cards"', '<ul hidden style="display:none" class="collection" id="music-cards"'],
-    ['<noscript>Turn on JavaScript to open a HUGS Music Card.</noscript>', '<noscript><a href="/app/">Return to HUGS Cards</a></noscript>'],
+    ['<noscript>Turn on JavaScript to open a HUGS Music record.</noscript>', '<noscript><a href="/app/">Return to HUGS Cards</a></noscript>'],
     [/src="\/app\/pass-the-mic\.js\?v=([^"]+)"/, 'src="/app/pass-the-mic.js?v=$1-music-hold"'],
   ]);
   edit('app/pass-the-mic.js', [

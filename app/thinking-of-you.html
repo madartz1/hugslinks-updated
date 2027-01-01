@@ -151,7 +151,7 @@
           <label>Recipient email <input id="recipient-email" type="email" autocomplete="off" maxlength="254"></label>
           <label>Share by text · recipient phone <input id="recipient-phone" type="tel" autocomplete="off" maxlength="40" aria-describedby="recipient-delivery-help"></label>
           <p id="recipient-delivery-help">Enter an email address or phone number. Choose Share by text after checkout to open your messaging app with the card link ready to send.</p>
-          <button type="submit">Send This HUG · $2.22</button>
+          <button type="submit" data-hugs-action="send">Send This HUG · $2.22</button><span class="hugs-effect-host" data-hugs-effect-sound-host></span>
           <p id="checkout-status" role="status">Your receipt goes to your email.</p>
         </form>
         </div>
@@ -558,5 +558,5 @@
 <script type="module" src="/app/approved-card-layout.js?v=4"></script>
   <script src="/app/card-text.js"></script>
 <script type="module" src="/app/classic-story.js?v=1"></script>
-</body>
+<script src="/card-purchase-effects.js?v=connection-action-2" defer></script></body>
 </html>
