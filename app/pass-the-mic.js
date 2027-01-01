@@ -251,7 +251,7 @@ function openCard(design, purchase = null) {
   get('record-recipient-form').hidden = !(recordMode()&&purchase?.canAddRecipient);
   get('record-recipient-form').reset();
   get('record-recipient-result').hidden = !(recordMode()&&purchase?.recipientAssigned);
-  get('record-recipient-result').textContent='This album is available to both the sender and recipient in My Cards → Music.';
+  renderRecipientNotice(purchase);
   get('copy-music-card').hidden = !purchase?.canShare;
   get('preview-title').textContent = card.title;
   note.value = purchase?.note ?? (drafts.get(card.id) || '');
@@ -411,6 +411,32 @@ checkoutForm.addEventListener('submit', async event => {
   } finally { button.disabled = false; }
 });
 
+function renderRecipientNotice(owned){
+  const result=get('record-recipient-result'), retry=get('record-retry-notice');
+  const assigned=recordMode()&&owned?.recipientAssigned;
+  result.hidden=!assigned;
+  retry.hidden=!(assigned&&owned.canRetryRecipientNotice&&service.live);
+  if(!assigned)return;
+  result.textContent=owned.recipientNotice==='accepted'
+    ? 'Your recipient has secure access. Their album invitation was accepted for email delivery. You both keep the record in My Cards → Music.'
+    : owned.recipientNotice==='pending'
+      ? 'Your recipient has secure access. Email delivery has not been confirmed. You can still copy the private link below.'
+      : 'This album is available to both the sender and recipient in My Cards → Music.';
+}
+get('record-retry-notice').addEventListener('click',async()=>{
+  const owned=purchasedCard, button=get('record-retry-notice');
+  if(!recordMode()||!owned?.canRetryRecipientNotice||!service.live||button.disabled)return;
+  button.disabled=true;orderStatus.textContent='Sending album invitation…';
+  try{
+    const response=await request('notify-recipient',{id:owned.id,method:'POST'});
+    if(purchasedCard!==owned||!dialog.open)return;
+    owned.recipientNotice=response.recipientNotice;owned.canRetryRecipientNotice=response.canRetryRecipientNotice;
+    renderRecipientNotice(owned);
+    orderStatus.textContent=response.recipientNotice==='accepted'?'Invitation accepted for email delivery.':'Email not confirmed. You can copy the secure link.';
+  }catch(error){if(purchasedCard===owned&&dialog.open){if(error.status===401)signIn(location.pathname+location.hash);else orderStatus.textContent=error.message}}
+  finally{button.disabled=false}
+});
+
 get('record-recipient-form').addEventListener('submit',async event=>{
   event.preventDefault();
   const owned=purchasedCard;
@@ -420,17 +446,19 @@ get('record-recipient-form').addEventListener('submit',async event=>{
   const recipient=get('record-recipient-email').value.trim();
   const dedication=get('record-recipient-note').value.trim();
   button.disabled=true;
-  orderStatus.textContent='Granting secure access…';
+  orderStatus.textContent='Granting secure access and preparing your album invitation…';
   try{
     const result=await request('add-recipient',{id:owned.id,method:'POST',payload:{recipient,note:dedication}});
     if(!result.recipientAssigned)throw Error('Recipient access was not confirmed.');
     if(purchasedCard!==owned||!dialog.open)return;
     owned.canAddRecipient=false;
     owned.recipientAssigned=true;
+    owned.recipientNotice=result.recipientNotice;
+    owned.canRetryRecipientNotice=result.canRetryRecipientNotice;
     get('record-recipient-form').reset();
     get('record-recipient-form').hidden=true;
-    get('record-recipient-result').hidden=false;
-    orderStatus.textContent='Recipient added. No additional charge. Copy the private record link to let them open it with their verified email.';
+    renderRecipientNotice(owned);
+    orderStatus.textContent=result.recipientNotice==='accepted'?'Recipient added. Invitation accepted for email delivery. No additional charge.':'Recipient added. Email not confirmed; copy the private link or retry. No additional charge.';
   }catch(error){
     if(purchasedCard!==owned||!dialog.open)return;
     if(error.status===401)signIn(location.pathname+location.hash);
