@@ -265,3 +265,19 @@
 .music-gift-box:hover .music-box-lid,.music-gift-box:focus-visible .music-box-lid{border-color:#b9eeff;box-shadow:0 14px 35px #0009,0 0 18px #72cfff73,inset 0 0 8px #72cfff38}
 .is-unwrapping .music-box-lid::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.music-box-lid::after{animation:none!important}.music-box-lid{box-shadow:0 0 9px #72cfff66,inset 0 0 5px #72cfff33}}
+
+/* Comfortable contrast: distinguish the parcel without stark white or hot gold. */
+.music-gift-opening{background:radial-gradient(ellipse at 50% 52%,#52758b32 0%,#28476022 37%,transparent 71%)}
+.music-gift-title{color:#f1e9da}
+.music-gift-hint{color:#d0dce5}
+.music-box-body{border-color:#688495;box-shadow:0 14px 32px #0007,inset 0 1px 3px #c0e0ef28;background:repeating-linear-gradient(88deg,transparent 0 8px,#ffffff06 9px 10px),linear-gradient(145deg,#34566f,#223e57 55%,#1d354b)}
+.music-box-body::before{border-color:#aac3cf47}
+.music-box-ribbon{background:linear-gradient(90deg,#88704b,#c0a67a 16%,#d9c6a0 43%,#ad9266 83%,#796143)}
+.music-box-ribbon::after{background:linear-gradient(#9c825c,#d9c6a0 39%,#bda47b 79%,#8e7450)}
+.music-box-lid{border-color:#8ecbe9;background:linear-gradient(90deg,#385872 0 42%,#baa17a 43%,#e2d0ac 49%,#b29a72 58%,#385872 59% 100%);box-shadow:0 8px 24px #020c1688,inset 0 1px 2px #b9dff642,0 0 11px #72cfff36}
+.music-box-lid::before{border-color:#c3d9e260}
+.music-box-seal{background:#e8e0d4;border-color:#c7baa5;isolation:isolate;box-shadow:0 4px 12px #0006}
+.music-box-label-art{background:transparent;mix-blend-mode:multiply}
+.music-box-lid::after{filter:drop-shadow(0 0 2px #e8fbffa3) drop-shadow(0 0 4px #72cfff60)}
+.music-gift-box:hover .music-box-lid,.music-gift-box:focus-visible .music-box-lid{border-color:#c6e9fa;box-shadow:0 8px 24px #020c1688,0 0 14px #72cfff55,inset 0 0 6px #72cfff29}
+@media(prefers-reduced-motion:reduce){.music-box-lid{box-shadow:0 0 7px #72cfff55,inset 0 0 4px #72cfff22}}
