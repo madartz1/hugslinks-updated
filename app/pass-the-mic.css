@@ -245,3 +245,23 @@
 .music-listening-controls button{min-height:46px;padding:.8rem 1.15rem;border:1px solid #a0d9f2;background:#0d2339d9;border-radius:24px;color:#e7f6ff;font-weight:700;cursor:pointer}
 .music-listening-play{min-width:100px}
 @media(prefers-reduced-motion:reduce){.music-gift-revealed,.music-listening-ring,.music-listening-stars{animation:none!important}.music-box-body,.music-box-lid{transition:none!important}.music-listening-ring{opacity:.3}.music-listening-ring:nth-child(2){transform:translate(-50%,-50%) scale(.9)}.music-listening-ring:nth-child(3){transform:translate(-50%,-50%) scale(1.1)}.music-listening-ring:nth-child(4){transform:translate(-50%,-50%) scale(1.25)}}
+
+/* The original Love Louder label is printed on the sealed parcel. */
+.music-box-seal{width:72%;aspect-ratio:560/467;border:1px solid #e3d0a0;border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 5px 16px #0009;display:block}
+.music-box-label-art{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.music-gift-box{margin-bottom:1.5rem}
+.music-gift-hint{margin-top:.4rem}
+@property --music-lid-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.music-box-lid{--music-lid-angle:0deg;border-color:#72cfff99;box-shadow:0 14px 35px #0009,inset 0 0 5px #72cfff18,0 0 12px #2f9ee749}
+.music-box-lid::after{
+  content:"";position:absolute;inset:-3px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--music-lid-angle),transparent 0deg,transparent 310deg,rgba(47,158,231,.04) 316deg,rgba(47,158,231,.12) 324deg,rgba(47,158,231,.32) 332deg,#2f9ee7 339deg,#72cfff 344deg,#e8fbff 348deg,#fff 351deg,#e8fbff 354deg,#72cfff 357deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 3px #e8fbffd1) drop-shadow(0 0 6px #72cfff85);
+  animation:music-lid-current 4.8s linear infinite;
+}
+@keyframes music-lid-current{from{--music-lid-angle:0deg}to{--music-lid-angle:360deg}}
+.music-gift-box:hover .music-box-lid,.music-gift-box:focus-visible .music-box-lid{border-color:#b9eeff;box-shadow:0 14px 35px #0009,0 0 18px #72cfff73,inset 0 0 8px #72cfff38}
+.is-unwrapping .music-box-lid::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.music-box-lid::after{animation:none!important}.music-box-lid{box-shadow:0 0 9px #72cfff66,inset 0 0 5px #72cfff33}}

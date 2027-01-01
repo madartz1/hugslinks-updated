@@ -103,17 +103,17 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
     const lid=el('span','music-box-lid');
     const ribbon=el('span','music-box-ribbon');
     const badge=el('span','music-box-seal');
-    const heart=el('span','music-box-heart','♡');heart.setAttribute('aria-hidden','true');
-    badge.append(heart,el('span','music-box-brand','HUGS MUSIC'),el('span','music-box-small','A RECORD FOR YOU'));
+    const labelArt=el('img','music-box-label-art');
+    labelArt.src='/assets/music/pass-the-mic/hugs-package-love-louder-label.jpg';labelArt.alt='Love Louder · HUGS Lofi · Music, Art, A Kinder World';labelArt.width=560;labelArt.height=467;
+    badge.append(labelArt);
     box.append(ribbon,badge);seal.append(box,lid);
-    const caption=el('button','music-gift-cta','Tap to unwrap');caption.type='button';
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
-    gift.append(kicker,giftTitle,seal,caption,hint);
+    gift.append(kicker,giftTitle,seal,hint);
     if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
     wrap.prepend(gift);
     function unwrap(){
       if(opening||opened||disposed)return;
-      opening=true;seal.disabled=true;caption.disabled=true;gift.classList.add('is-unwrapping');
+      opening=true;seal.disabled=true;gift.classList.add('is-unwrapping');
       const complete=()=>{
         if(disposed)return;
         opened=true;opening=false;gift.remove();recordContent.hidden=false;
@@ -122,7 +122,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
       else giftTimer=setTimeout(complete,1050);
     }
-    seal.addEventListener('click',unwrap);caption.addEventListener('click',unwrap);
+    seal.addEventListener('click',unwrap);
   }
   // One continuous audio element; entering/exiting listening mode never
   // changes its source, playhead, or entitlement.
