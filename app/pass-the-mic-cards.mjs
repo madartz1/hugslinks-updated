@@ -12,7 +12,7 @@ export const cards = [
     "listeningArt": "/assets/music/pass-the-mic/knowledge-of-self.inside.webp",
     "listeningAlt": "A quiet record-room moment: the bears reflect and write in a journal beneath a warm lamp.",
     "listeningAccent": "#d8aa65",
-    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-archaeology-cover.webp",
+    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-archaeology-labeled.svg",
     "recordBack": "/assets/music/pass-the-mic/knowledge-of-self-album-back.svg"
   },
   {
@@ -39,7 +39,7 @@ export const cards = [
     "listeningArt": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap.inside.webp",
     "listeningAlt": "A rooftop hip-hop session under the city stars, with the bears, microphone and record deck.",
     "listeningAccent": "#819bff",
-    "recordFront": "/assets/music/pass-the-mic/bjed-album-cover.webp",
+    "recordFront": "/assets/music/pass-the-mic/bjed-album-labeled.svg",
     "recordBack": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album-back.svg"
   },
   {
