@@ -30,6 +30,7 @@ export const cards = [
   {
     "id": "jedi-bearz-first-story-rap",
     "title": "BJed",
+    "retired": true,
     "theme": "Original song",
     "verse": "Every storyteller remembers the first time someone leaned in to listen.",
     "message": "Here’s to telling your own story in your own voice.",

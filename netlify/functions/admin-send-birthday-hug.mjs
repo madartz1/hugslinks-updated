@@ -146,7 +146,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       return respond(403, { error: "Send from a HUGSLinks card page." });
     }
     if (requestingCatalog) return respond(200, { ok: true, collections: collections.map(({id,title,cards}) => ({
-      id, title, cards: cards.flatMap((card,index) => card?.title && card.cover ?
+      id, title, cards: cards.flatMap((card,index) => card?.title && card.cover && !(id==='pass-the-mic' && card.retired) ?
         [{ index, title: card.title, animated: Boolean(card.video) }] : [])
     })) });
     try {
@@ -171,6 +171,7 @@ export function makeBirthdayAdminHandler({ getStore, authorize, mail, secret = (
       if (typeof id !== "string" || !uuid.test(id) || !Number.isInteger(card) || !getDesign(collection, card) || !colors.includes(color)) {
         return respond(400, { error: "Select a card and envelope." });
       }
+      if(collection==="pass-the-mic" && getDesign(collection,card).retired) return respond(404,{error:"This record is temporarily unavailable for new sends."});
       if(collection==="pass-the-mic" && !(await musicReady())) return respond(503,{error:"Full music-card playback is not ready. No email was sent."});
       const payload = { card, color, collection, recipient: clean(body.recipient, 80), sender: clean(body.sender, 80), message: clean(body.message, 600) };
       const store = getStore({ name: "birthday-admin-sends", consistency: "strong" });
