@@ -28,7 +28,7 @@ export function applyMusicHold(root = '.', context = process.env.CONTEXT) {
     [/<section class="music-hero"[^>]*>[\s\S]*?<\/section>/i, ''],
     ['<ul class="collection" id="music-cards"', '<ul hidden style="display:none" class="collection" id="music-cards"'],
     ['<noscript>Turn on JavaScript to open a HUGS Music Card.</noscript>', '<noscript><a href="/app/">Return to HUGS Cards</a></noscript>'],
-    ['src="/app/pass-the-mic.js?v=6"', 'src="/app/pass-the-mic.js?v=6-music-hold"'],
+    [/src="\/app\/pass-the-mic\.js\?v=([^"]+)"/, 'src="/app/pass-the-mic.js?v=$1-music-hold"'],
   ]);
   edit('app/pass-the-mic.js', [
     ["const get = id => document.getElementById(id);", `const get = id => document.getElementById(id);
@@ -45,7 +45,7 @@ if (musicHold) {
     get('music-cards').style.removeProperty('display');
   }
 }`],
-    ["for (const [index, design] of cards.filter(item => !item.retired).entries()) {", "for (const [index, design] of cards.filter(item => !item.retired && (!musicHold || Boolean(window.HugsCardOwnerTest))).entries()) {"],
+    ["cards.filter(item => !item.retired)", "cards.filter(item => !item.retired && (!musicHold || Boolean(window.HugsCardOwnerTest)))"],
   ]);
   console.log('Production music storefront hidden; authenticated/owner reader retained.');
   return true;
