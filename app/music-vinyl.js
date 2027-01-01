@@ -106,14 +106,14 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
     const heart=el('span','music-box-heart','♡');heart.setAttribute('aria-hidden','true');
     badge.append(heart,el('span','music-box-brand','HUGS MUSIC'),el('span','music-box-small','A RECORD FOR YOU'));
     box.append(ribbon,badge);seal.append(box,lid);
-    const caption=el('span','music-gift-cta','Tap to unwrap');
+    const caption=el('button','music-gift-cta','Tap to unwrap');caption.type='button';
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
     gift.append(kicker,giftTitle,seal,caption,hint);
     if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
     wrap.prepend(gift);
-    seal.addEventListener('click',()=>{
+    function unwrap(){
       if(opening||opened||disposed)return;
-      opening=true;seal.disabled=true;gift.classList.add('is-unwrapping');
+      opening=true;seal.disabled=true;caption.disabled=true;gift.classList.add('is-unwrapping');
       const complete=()=>{
         if(disposed)return;
         opened=true;opening=false;gift.remove();recordContent.hidden=false;
@@ -121,7 +121,8 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
       };
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
       else giftTimer=setTimeout(complete,1050);
-    });
+    }
+    seal.addEventListener('click',unwrap);caption.addEventListener('click',unwrap);
   }
   // One continuous audio element; entering/exiting listening mode never
   // changes its source, playhead, or entitlement.
