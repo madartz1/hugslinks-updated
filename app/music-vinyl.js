@@ -123,9 +123,9 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
     const header=el('span','music-custom-header');
     header.append(el('span','','HUGS MUSIC'),el('span','','DIGITAL RECORD'));
     const printed=el('span','music-custom-print');
-    const printedArt=el('img');printedArt.src=ROOT+'love-louder-custom-package.webp';
-    printedArt.alt='Love Louder — HUGS Lofi, music, art, a kinder world';
-    printedArt.width=1374;printedArt.height=1145;printed.append(printedArt);
+    const printedArt=el('img');printedArt.src=ROOT+'love-louder.webp';
+    printedArt.alt='Love Louder — HUGS Music, music, art, a kinder world';
+    printedArt.width=1200;printedArt.height=1000;printed.append(printedArt);
     const footer=el('span','music-custom-footer');
     footer.append(el('span','','PRIVATE EDITION'),el('span','music-custom-catalog',meta.catalog||'ORIGINAL SINGLE'));
     const ns='http://www.w3.org/2000/svg';
