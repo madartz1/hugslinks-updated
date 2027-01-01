@@ -395,3 +395,9 @@
 @keyframes custom-sleeve-away{0%,10%{opacity:1;transform:none}40%{opacity:1;transform:translateX(-26%) rotateY(-7deg) rotateZ(-2deg)}68%{opacity:.75;transform:translateX(-65%) rotateY(-20deg) rotateZ(-6deg)}100%{opacity:0;transform:translateX(-112%) rotateY(-30deg) rotateZ(-9deg)}}
 @keyframes custom-record-out{0%,10%{opacity:0;transform:translateX(-3%) scale(.93)}32%{opacity:1;transform:translateX(28%) scale(.96)}65%{opacity:1;transform:translateX(15%) scale(1)}100%{opacity:1;transform:translateX(0) scale(1.02)}}
 @media(prefers-reduced-motion:reduce){.music-custom-pulse,.is-unwrapping .music-custom-sleeve,.is-unwrapping .music-custom-record{animation:none!important}}
+
+/* Love & Light: artwork is the experience, without decorative branding or title overlays. */
+.music-listening-pure-scene .music-listening-scene{grid-row:1/-1;grid-column:1;max-width:100%;height:100%;width:100%;object-fit:contain;filter:none;mask-image:none}
+.music-listening-pure-scene .music-listening-brand,.music-listening-pure-scene .music-listening-track{display:none}
+.music-listening-pure-scene .music-listening-top,.music-listening-pure-scene .music-listening-main{justify-content:flex-end;background:none}
+.music-listening-pure-scene .music-listening-atmosphere::after{background:linear-gradient(0deg,#04081470,transparent 16%,transparent 84%,#04081435)}

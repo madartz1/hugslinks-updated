@@ -155,7 +155,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   // One continuous audio element; entering/exiting listening mode never
   // changes its source, playhead, or entitlement.
   const screen=el('section','music-listening-screen');
-  screen.hidden=true;screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
+  screen.hidden=true;if(design.id===RECORD_ID)screen.classList.add('music-listening-pure-scene');screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
   // Separate song-specific artwork, never the album sleeve. A soft, matching
   // backdrop fills wide screens while the full illustration stays uncropped.
   screen.style.setProperty('--listening-accent',meta.listeningAccent);

@@ -54,8 +54,8 @@ export const cards = [
     "stillOnly": true,
     "coverCaption": true,
     "catalogId": "HMR-001",
-    "listeningArt": "/assets/music/pass-the-mic/they-cant-break-us-up.inside.webp",
-    "listeningAlt": "Moma and Poppa share a dance in a golden-lit room.",
+    "listeningArt": "/assets/music/pass-the-mic/love-light-nyc-listening.webp",
+    "listeningAlt": "Golden light streams through clouds over the New York skyline, bridge and rain-reflective rooftop.",
     "listeningAccent": "#d8aa65",
     "recordFront": "/assets/music/pass-the-mic/love-and-light-nyc-labeled.svg",
     "recordBack": "/assets/music/pass-the-mic/love-and-light-graffiti-back.webp"
