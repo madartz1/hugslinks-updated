@@ -11,8 +11,8 @@ export const cards = [
     "catalogId": "HMR-002",
     "listeningArt": "/assets/music/pass-the-mic/knowledge-of-self.inside.webp",
     "listeningAlt": "A quiet record-room moment: the bears reflect and write in a journal beneath a warm lamp.",
-    "listeningAccent": "#7bba9f",
-    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-album.svg",
+    "listeningAccent": "#d8aa65",
+    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-archaeology-cover.webp",
     "recordBack": "/assets/music/pass-the-mic/knowledge-of-self-album-back.svg"
   },
   {
@@ -28,7 +28,7 @@ export const cards = [
   },
   {
     "id": "jedi-bearz-first-story-rap",
-    "title": "Jedi Bearz First Story Rap",
+    "title": "BJed",
     "theme": "Original song",
     "verse": "Every storyteller remembers the first time someone leaned in to listen.",
     "message": "Here’s to telling your own story in your own voice.",
@@ -39,7 +39,7 @@ export const cards = [
     "listeningArt": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap.inside.webp",
     "listeningAlt": "A rooftop hip-hop session under the city stars, with the bears, microphone and record deck.",
     "listeningAccent": "#819bff",
-    "recordFront": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album.svg",
+    "recordFront": "/assets/music/pass-the-mic/bjed-album-cover.webp",
     "recordBack": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album-back.svg"
   },
   {
