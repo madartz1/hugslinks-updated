@@ -114,7 +114,11 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
     badge.classList.add('music-box-seal--'+labelChoice.kind);
     labelArt.src='/assets/music/pass-the-mic/'+labelChoice.file;labelArt.alt=labelChoice.alt;labelArt.width=560;labelArt.height=labelChoice.height;
     badge.append(labelArt);
-    box.append(ribbon,badge);seal.append(box,lid);
+    const rim=el('span','music-box-opening-rim');rim.setAttribute('aria-hidden','true');
+    const risingRecord=el('span','music-box-rising-record');risingRecord.setAttribute('aria-hidden','true');
+    const risingArt=el('img');risingArt.src=RECORD_ART;risingArt.alt='';risingArt.width=1254;risingArt.height=1254;
+    risingRecord.append(risingArt);
+    box.append(ribbon,badge);seal.append(rim,risingRecord,box,lid);
     const hint=el('p','music-gift-hint','A moment of love, wrapped in sound.');
     gift.append(kicker,giftTitle,seal,hint);
     if(purchase?.note)gift.append(el('p','music-gift-dedication',purchase.note));
@@ -128,7 +132,7 @@ export function mountRecord(host, {purchase, request, onUnauthorized, onBuy, gif
         recordContent.classList.add('music-gift-revealed');play.focus({preventScroll:true});
       };
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)complete();
-      else giftTimer=setTimeout(complete,1050);
+      else giftTimer=setTimeout(complete,1680);
     }
     seal.addEventListener('click',unwrap);
   }
