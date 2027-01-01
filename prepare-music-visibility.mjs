@@ -24,10 +24,10 @@ export function applyMusicHold(root = '.', context = process.env.CONTEXT) {
   // The visitor sees no public catalog, even before JavaScript initializes.
   edit('app/pass-the-mic.html', [
     ['<html lang="en">', '<html lang="en" data-music-hold>'],
-    ['<title>Pass the Mic · HUGSLinks Music Cards</title>', '<title>HUGS Cards · HUGSLinks</title>'],
+    ['<title>Pass the Mic · HUGS Music</title>', '<title>HUGS Cards · HUGSLinks</title>'],
     [/<section class="music-hero"[^>]*>[\s\S]*?<\/section>/i, ''],
     ['<ul class="collection" id="music-cards"', '<ul hidden style="display:none" class="collection" id="music-cards"'],
-    ['<noscript>Turn on JavaScript to open a HUGS Music Card.</noscript>', '<noscript><a href="/app/">Return to HUGS Cards</a></noscript>'],
+    ['<noscript>Turn on JavaScript to open a HUGS Music record.</noscript>', '<noscript><a href="/app/">Return to HUGS Cards</a></noscript>'],
     [/src="\/app\/pass-the-mic\.js\?v=([^"]+)"/, 'src="/app/pass-the-mic.js?v=$1-music-hold"'],
   ]);
   edit('app/pass-the-mic.js', [

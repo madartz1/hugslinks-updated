@@ -7,7 +7,13 @@ export const cards = [
     "message": "For someone learning to trust their own voice.",
     "priceCents": 444,
     "fullTrack": true,
-    "previewSeconds": 30
+    "previewSeconds": 30,
+    "catalogId": "HMR-002",
+    "listeningArt": "/assets/music/pass-the-mic/knowledge-of-self.inside.webp",
+    "listeningAlt": "A quiet record-room moment: the bears reflect and write in a journal beneath a warm lamp.",
+    "listeningAccent": "#7bba9f",
+    "recordFront": "/assets/music/pass-the-mic/knowledge-of-self-album.svg",
+    "recordBack": "/assets/music/pass-the-mic/knowledge-of-self-album-back.svg"
   },
   {
     "id": "hugscard-right-away",
@@ -28,7 +34,13 @@ export const cards = [
     "message": "Here’s to telling your own story in your own voice.",
     "priceCents": 444,
     "fullTrack": true,
-    "previewSeconds": 30
+    "previewSeconds": 30,
+    "catalogId": "HMR-003",
+    "listeningArt": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap.inside.webp",
+    "listeningAlt": "A rooftop hip-hop session under the city stars, with the bears, microphone and record deck.",
+    "listeningAccent": "#819bff",
+    "recordFront": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album.svg",
+    "recordBack": "/assets/music/pass-the-mic/jedi-bearz-first-story-rap-album-back.svg"
   },
   {
     "id": "they-cant-break-us-up",
@@ -40,6 +52,10 @@ export const cards = [
     "fullTrack": true,
     "previewSeconds": 30,
     "stillOnly": true,
-    "coverCaption": true
+    "coverCaption": true,
+    "catalogId": "HMR-001",
+    "listeningArt": "/assets/music/pass-the-mic/they-cant-break-us-up.inside.webp",
+    "listeningAlt": "Moma and Poppa share a dance in a golden-lit room.",
+    "listeningAccent": "#d8aa65"
   }
 ];

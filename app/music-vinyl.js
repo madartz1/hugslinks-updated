@@ -6,6 +6,7 @@ export const RECORD_TITLE = 'Love & Light (They Can’t Break Us Up)';
 export const RECORD_CATALOG = 'HMR-001';
 export const RECORD_BACK_ART = '/assets/music/pass-the-mic/they-cant-break-us-up-record-back.jpg';
 const ROOT='/assets/music/pass-the-mic/';
+function metaFallback(design){return ROOT+design.id+'.inside.webp';}
 export function musicRecordMeta(design){
   const first=design.id===RECORD_ID;
   return {title:first?'Love & Light':design.title,subtitle:first?'They Can’t Break Us Up':design.theme||'Original HUGS Music',
@@ -13,7 +14,7 @@ export function musicRecordMeta(design){
     back:design.recordBack|| (first?RECORD_BACK_ART:'/assets/hugs-signature-back.webp'),
     catalog:design.catalogId||(first?RECORD_CATALOG:''),duration:design.duration||(first?'4:02':''),
     credit:design.credit||(first?'Written by John Rivera':''),
-    preview:ROOT+design.id+'.preview.mp3'};
+    preview:ROOT+design.id+'.preview.mp3',listeningArt:design.listeningArt||metaFallback(design),listeningAlt:design.listeningAlt||design.title+' listening artwork',listeningAccent:design.listeningAccent||'#8bd8ff'};
 }
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -155,18 +156,27 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   // changes its source, playhead, or entitlement.
   const screen=el('section','music-listening-screen');
   screen.hidden=true;screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
+  // Separate song-specific artwork, never the album sleeve. A soft, matching
+  // backdrop fills wide screens while the full illustration stays uncropped.
+  screen.style.setProperty('--listening-accent',meta.listeningAccent);
   const atmosphere=el('div','music-listening-atmosphere');atmosphere.setAttribute('aria-hidden','true');
-  for(let i=0;i<4;i++)atmosphere.append(el('span','music-listening-ring'));
-  const stars=el('div','music-listening-stars');atmosphere.append(stars);
+  const ambience=el('img','music-listening-ambience');ambience.alt='';ambience.src=meta.listeningArt;
+  const scene=el('img','music-listening-scene');scene.src=meta.listeningArt;scene.alt=meta.listeningAlt;scene.decoding='async';
+  const stars=el('div','music-listening-stars');atmosphere.append(ambience,stars);
+  const top=el('div','music-listening-top');
+  const brand=el('span','music-listening-brand');
+  const mark=el('img');mark.src='/assets/music/pass-the-mic/hugs-music-package-emblem.webp';mark.alt='';
+  brand.append(mark,el('span','','HUGS MUSIC'));
+  const exit=el('button','music-listening-exit','×');exit.type='button';exit.setAttribute('aria-label','Back to record');
+  top.append(brand,exit);
   const screenMain=el('div','music-listening-main');
-  const mark=el('img','music-listening-logo');mark.src='/assets/HUGS_Header_Logo_Transparent.png';mark.alt='HUGSLinks';
-  screenMain.append(el('p','music-listening-kicker','HUGS MUSIC · PRIVATE LISTENING'),mark,el('h3','music-listening-title',meta.title),el('p','music-listening-subtitle',meta.subtitle));
-  if(meta.credit)screenMain.append(el('p','music-listening-credit',meta.credit));
+  const track=el('div','music-listening-track');
+  track.append(el('h3','music-listening-title',meta.title),el('p','music-listening-subtitle',meta.subtitle));
   const screenTime=el('p','music-listening-time');
   const screenPlay=el('button','music-listening-play','Pause');screenPlay.type='button';
-  const exit=el('button','music-listening-exit','Back to record');exit.type='button';
-  const screenControls=el('div','music-listening-controls');screenControls.append(screenPlay,exit);
-  screenMain.append(screenTime,screenControls);screen.append(atmosphere,screenMain);
+  const screenControls=el('div','music-listening-controls');screenControls.append(screenTime,screenPlay);
+  screenMain.append(track,screenControls);
+  screen.append(atmosphere,scene,top,screenMain);
   const videoScreen=el('section','music-video-screen');videoScreen.hidden=true;videoScreen.setAttribute('aria-label','Private music video');
   const videoTitle=el('h3','music-video-title',meta.title+' · Music video');
   const video=el('video','music-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.setAttribute('controlsList','nodownload');video.setAttribute('aria-label',meta.title+' music video');video.poster=meta.front;
@@ -208,7 +218,7 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   }
   function openScreen(){
     if(!opened||disposed||!screen.hidden)return;
-    screen.hidden=false;syncScreen();
+    screen.hidden=false;recordContent.inert=true;syncScreen();
     exit.focus({preventScroll:true});
     if(typeof screen.requestFullscreen==='function'){
       try{const task=screen.requestFullscreen();Promise.resolve(task).then(()=>{if(!screen.hidden&&document.fullscreenElement===screen)nativeFull=true;else if(document.fullscreenElement===screen)void document.exitFullscreen?.().catch(()=>{});}).catch(()=>{});}catch{}
@@ -216,14 +226,21 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   }
   function closeScreen(){
     if(screen.hidden)return;
-    screen.hidden=true;nativeFull=false;
+    screen.hidden=true;nativeFull=false;recordContent.inert=false;
     if(document.fullscreenElement===screen)void document.exitFullscreen?.().catch(()=>{});
     if(!disposed)cinema.focus({preventScroll:true});
   }
   cinema.addEventListener('click',openScreen);
   exit.addEventListener('click',closeScreen);
   screenPlay.addEventListener('click',()=>{if(!audio.paused)audio.pause();else{if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{});}});
-  screen.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}});
+  screen.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeScreen();}
+    if(event.key==='Tab'){
+      const first=exit,last=screenPlay;
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  });
 
   const format=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
   const paint=()=>{

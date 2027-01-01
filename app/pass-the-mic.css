@@ -338,3 +338,32 @@
 .music-video-player{width:min(100%,1100px);height:100%;max-height:70vh;object-fit:contain;background:#02050a;border:1px solid #709ebd55;border-radius:12px}
 .music-video-status{margin:0;color:#c5dceb;min-height:1.1em}
 .music-video-exit{color:#d9f2ff;background:#142d46;border:1px solid #80b8d6;border-radius:20px;padding:.8rem 1.2rem;min-height:46px;cursor:pointer;font-weight:700}
+
+/* HUGS Music records, not greeting-card frames. */
+#music-cards .music-record-choice{display:grid;gap:.6rem;width:100%;padding:0 0 .7rem;border:1px solid #b99b6660;border-radius:10px;overflow:hidden;background:#081322;color:#f9e7c1;cursor:pointer;text-align:center;box-shadow:0 9px 22px #0004}
+.music-record-choice:focus-visible{outline:3px solid #9bdfff;outline-offset:3px}
+.music-record-name{font-size:clamp(.95rem,3vw,1.25rem);padding:0 .75rem;line-height:1.25}
+.record-catalog-cover .record-sleeve{border-radius:0}
+#buy-music-card[hidden]{display:none!important}
+#music-send-controls[hidden],#record-recipient-form[hidden]{display:none!important}
+/* A cinematic music lounge: full uncropped artwork, no greeting, no album text over the picture. */
+.music-listening-screen{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);place-items:stretch;overflow:hidden;height:100%;height:100dvh;min-height:0;max-height:none;background:#050b15}
+.music-listening-atmosphere{z-index:-2;background:#081324}
+.music-listening-ambience{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(35px) brightness(.48) saturate(1.1)}
+.music-listening-atmosphere::after{background:linear-gradient(0deg,#040814c9,transparent 34%,transparent 64%,#040814b0)}
+.music-listening-stars{opacity:.20;z-index:1;animation-duration:55s}
+.music-listening-scene{grid-row:2;grid-column:1;align-self:center;justify-self:center;display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 34px #0005);mask-image:linear-gradient(to right,#000 0%,#000 100%)}
+.music-listening-top{grid-column:1;grid-row:1;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:clamp(.4rem,1.5vh,1rem) clamp(.8rem,3vw,2rem);background:linear-gradient(#050b15b0,#050b1500)}
+.music-listening-brand{display:flex;align-items:center;gap:.5rem;color:#f6edda;font-size:.78rem;font-weight:800;letter-spacing:.18em}
+.music-listening-brand img{width:32px;height:32px;object-fit:contain}
+.music-listening-exit{color:#f6f0dc;border:1px solid #d2e4ff66;background:#081624bb;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:1.5rem;cursor:pointer}
+.music-listening-main{grid-column:1;grid-row:3;width:100%;max-width:none;display:flex;justify-content:space-between;align-items:center;gap:.75rem;text-align:left;padding:clamp(.6rem,2vh,1.4rem) clamp(.8rem,3vw,2rem);background:linear-gradient(#080f1a15,#080f1ae6);text-shadow:0 1px 5px #0008}
+.music-listening-track{min-width:0}
+.music-listening-title{font:700 clamp(1.05rem,3.5vw,1.65rem)/1.16 Arial,sans-serif;color:#faf1dc;margin:0}
+.music-listening-subtitle{color:var(--listening-accent);font-size:clamp(.68rem,2vw,.85rem);margin:.25rem 0 0}
+.music-listening-controls{flex-wrap:nowrap;align-items:center;margin:0;gap:.6rem}
+.music-listening-controls button{background:#0c1d30bb;min-width:80px;border-color:var(--listening-accent);min-height:44px;padding:.55rem .8rem}
+.music-listening-time{white-space:nowrap;margin:0;font-variant-numeric:tabular-nums;font-size:.78rem}
+.music-listening-screen.is-playing .music-listening-stars{animation-play-state:running}
+@media (max-width:480px){.music-listening-main{gap:.5rem}.music-listening-controls{flex-direction:column;gap:.2rem}.music-listening-controls button{min-height:44px}.music-listening-brand{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.music-listening-stars{animation:none!important}}
