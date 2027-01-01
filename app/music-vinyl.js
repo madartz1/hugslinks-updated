@@ -14,7 +14,7 @@ export function musicRecordMeta(design){
     back:design.recordBack|| (first?RECORD_BACK_ART:'/assets/hugs-signature-back.webp'),
     catalog:design.catalogId||(first?RECORD_CATALOG:''),duration:design.duration||(first?'4:02':''),
     credit:design.credit||(first?'Written by John Rivera':''),
-    preview:ROOT+design.id+'.preview.mp3',listeningArt:design.listeningArt||metaFallback(design),listeningAlt:design.listeningAlt||design.title+' listening artwork',listeningAccent:design.listeningAccent||'#8bd8ff'};
+    preview:ROOT+design.id+'.preview.mp3',listeningArt:design.listeningArt||metaFallback(design),listeningPortrait:design.listeningPortrait||'',listeningAlt:design.listeningAlt||design.title+' listening artwork',listeningAccent:design.listeningAccent||'#8bd8ff'};
 }
 // A seek to the end is not a completed listen. Use the media element's
 // played ranges (including paused/resumed segments), allowing only rounding
@@ -287,14 +287,14 @@ export function mountRecord(host, {design,purchase, request, onUnauthorized, onB
   // One continuous audio element; entering/exiting listening mode never
   // changes its source, playhead, or entitlement.
   const screen=el('section','music-listening-screen');
-  screen.hidden=true;if(design.id===RECORD_ID)screen.classList.add('music-listening-pure-scene');screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
+  screen.hidden=true;if(design.id===RECORD_ID||design.id==='knowledge-of-self')screen.classList.add('music-listening-pure-scene');screen.setAttribute('role','group');screen.setAttribute('aria-label','Full screen listening');
   // Separate song-specific artwork, never the album sleeve. A soft, matching
   // backdrop fills wide screens while the full illustration stays uncropped.
   screen.style.setProperty('--listening-accent',meta.listeningAccent);
   const atmosphere=el('div','music-listening-atmosphere');atmosphere.setAttribute('aria-hidden','true');
   const ambience=el('img','music-listening-ambience');ambience.alt='';ambience.src=meta.listeningArt;
   const picture=el('picture','music-listening-picture');
-  if(design.id===RECORD_ID){const portrait=el('source');portrait.media='(orientation: portrait)';portrait.srcset=ROOT+'love-light-nyc-portrait.webp';picture.append(portrait);}
+  if(meta.listeningPortrait){const portrait=el('source');portrait.media='(orientation: portrait)';portrait.srcset=meta.listeningPortrait;picture.append(portrait);}
   const scene=el('img','music-listening-scene');scene.src=meta.listeningArt;scene.alt=meta.listeningAlt;scene.decoding='async';picture.append(scene);
   const stars=el('div','music-listening-stars');atmosphere.append(ambience,stars);
   const top=el('div','music-listening-top');
