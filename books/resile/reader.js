@@ -41,14 +41,14 @@ async function show(i,{offset=0,anchor}={}){
   $('chapter').replaceChildren(...Array.from(doc.body.childNodes).map(n=>document.importNode(n,true)));
   index=i;save({index,offset});$('chapter-label').textContent=chapters[i].label;
   const max=chapters.length,percent=Math.round((i+1)/max*100);$('progress').value=percent;$('position').textContent=percent+'%';$('progress-text').textContent='Section '+(i+1)+' of '+max;
-  $('prev').disabled=i===0;$('next').disabled=i===max-1;[...$('toc').children].forEach((el,n)=>{el.classList.toggle('active',n===i);if(n===i)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});
+  $('prev').disabled=$('prev-top').disabled=i===0;$('next').disabled=$('next-top').disabled=i===max-1;[...$('toc').children].forEach((el,n)=>{el.classList.toggle('active',n===i);if(n===i)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});
   $('contents').classList.remove('open');$('toc-toggle').setAttribute('aria-expanded','false');
   const go=()=>{if(anchor){try{document.getElementById(decodeURIComponent(anchor))?.scrollIntoView({block:'center'})}catch{}}else if(offset>0)window.scrollTo({top:offset,behavior:'instant'});else $('paper').scrollIntoView({block:'start',behavior:'instant'})};requestAnimationFrame(go);
  }catch(e){$('chapter').textContent=e.message}finally{loading=false;$('paper').classList.remove('turn')}
 }
 $('buy').onclick=()=>{if(checkout)location.assign(checkout)};
 $('open-book').onclick=openBook;$('close-book').onclick=()=>{$('reader').hidden=true;$('landing').hidden=false;window.scrollTo(0,0)};
-$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+$('prev').onclick=$('prev-top').onclick=()=>show(index-1);$('next').onclick=$('next-top').onclick=()=>show(index+1);
 $('chapter').addEventListener('click',navigateByLink);
 $('toc-toggle').onclick=()=>{let open=$('contents').classList.toggle('open');$('toc-toggle').setAttribute('aria-expanded',String(open))};
 $('theme').onclick=()=>save({night:document.body.classList.toggle('night')});
