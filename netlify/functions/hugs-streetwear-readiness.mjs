@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {STREETWEAR_KEYS,STREETWEAR_PINS,streetwearApi,streetwearSupplier} from '../function-libs/streetwear-supplier.mjs';
+import {STREETWEAR_KEYS,streetwearSupplier} from '../function-libs/streetwear-supplier.mjs';
 export function makeStreetwearReadiness({env=process.env,supplierFactory=streetwearSupplier}={}){
  return async(req,ctx)=>{
  const json=(status,body)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
@@ -16,11 +16,6 @@ export function makeStreetwearReadiness({env=process.env,supplierFactory=streetw
  await Promise.all(Object.entries(byProduct).map(async ([product,lines])=>{
  try{const items=await supplier.resolveVariants(lines);results[product]={verified:items.length,expected:lines.length};}catch(e){results[product]={verified:0,expected:lines.length,error:e.code??'unverified'};}
  }));
- const capFiles={};
- const api=streetwearApi({token:env.PRINTFUL_API_TOKEN});
- for(const [product,pin] of Object.entries(STREETWEAR_PINS))if(results[product]?.error==='SUPPLIER_ARTWORK_NOT_VERIFIED'){
-  const r=await api('/store/products/'+pin.product);capFiles[product]=r.sync_variants.flatMap(v=>v.files.map(({id,filename,type,status})=>({id,filename,type,status})));
- }
  const shippingLines=Object.values(byProduct).filter(x=>results[x[0].variantId.split(':')[0]]?.verified>0).map(x=>x[0]);
  let shipping;
  try{
@@ -29,7 +24,7 @@ export function makeStreetwearReadiness({env=process.env,supplierFactory=streetw
  const est=await supplier.estimate({lines:shippingLines,destination,method:'STANDARD'});
  shipping={standard:true,quoteCents:q.shippingCents,estimateShippingCents:est.shippingCents,supplierCostCents:est.totalCents};
  }catch(e){shipping={standard:false,error:e.code??'unverified'};}
- return json(200,{products:results,capFiles,shipping,checkoutOrOrderCreated:false});
+ return json(200,{products:results,shipping,checkoutOrOrderCreated:false});
  }catch{return json(503,{error:'supplier_unavailable'});}
  };
 }

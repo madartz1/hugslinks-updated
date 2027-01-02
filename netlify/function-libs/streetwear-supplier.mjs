@@ -51,7 +51,7 @@ export async function verifiedStreetwearVariants(lines,api){
       s.availability_status!=='active'||(s.currency&&s.currency!=='USD')||s.retail_price!==(RETAIL_CENTS[detail.product.id]/100).toFixed(2)||
       !/^[A-Za-z0-9_-]{6,50}$/.test(s.external_id??''))error('SUPPLIER_VARIANT_UNAVAILABLE');
    const file=s.files?.filter(f=>f.id===pin.file&&f.filename===pin.filename&&f.status==='ok'&&
-     (pin.kind==='embroidery'?['embroidery_front','embroidery','front','default'].includes(f.type):['front','default'].includes(f.type)));
+     (pin.kind==='embroidery'?f.type==='embroidery_front_large':['front','default'].includes(f.type)));
    if(file?.length!==1)error('SUPPLIER_ARTWORK_NOT_VERIFIED');
    return {sku:l.variantId,quantity:l.quantity,syncVariantId:s.id,externalId:s.external_id};
  });
