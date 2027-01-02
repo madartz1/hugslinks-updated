@@ -11,7 +11,7 @@
  function selectedVoice(){return voices.find(v=>v.voiceURI===$('narrator-voice').value)||null}
  function voiceNotice(){
   const selected=selectedVoice();
-  $('narrator-disclosure').textContent=selected&&!selected.localService?'Online voice: your browser may send the spoken text to its voice provider. Choose a device voice to avoid that.':'Uses the voices available on your device or browser. The book is not sent to a HUGSLinks narration server.';
+  $('narrator-disclosure').textContent=(selected&&!selected.localService||!selected&&voices.length>0&&!voices.some(v=>v.localService))?'Online voice: your browser may send the spoken text to its voice provider. Choose a device voice to avoid that.':'Uses the voices available on your device or browser. The book is not sent to a HUGSLinks narration server.';
  }
  function refreshVoices(){
   if(!supported)return;

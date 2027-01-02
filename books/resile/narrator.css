@@ -19,3 +19,9 @@ body.reading #listen-toggle[aria-expanded=true]{background:#d9e7ef;color:#17354d
 @media(min-width:761px){.narrator-panel #narrator-hide{margin-left:auto}}
 @media(max-width:760px){body.reading .narrator-panel{grid-template-columns:1fr;padding:7px 10px;gap:5px}.narrator-panel button,.narrator-panel select{min-height:30px;padding:4px 7px;font-size:.72rem}.narrator-heading small{font-size:.65rem}.narrator-bottom{font-size:.68rem}.narrator-disclosure{font-size:.61rem}.narrator-player{gap:5px}.narrator-settings{gap:5px}.narrator-settings label:first-child{max-width:60%}}
 @media(max-height:530px){body.reading .narrator-panel{max-height:35vh;overflow-y:auto}.narrator-disclosure{display:none}}
+/* Keep voice, speed and preview as independent, non-overlapping controls. */
+.narrator-settings{display:grid;grid-template-columns:minmax(0,1fr) 76px max-content;align-items:end;gap:8px}
+.narrator-settings label{min-width:0;max-width:none!important;width:100%}
+.narrator-settings select{width:100%;min-width:0}
+.narrator-settings button{white-space:nowrap}
+@media(max-width:420px){.narrator-settings{grid-template-columns:minmax(0,1fr) 68px;gap:5px}.narrator-settings button{grid-column:1/-1;justify-self:start}}

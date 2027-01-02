@@ -97,7 +97,7 @@ let touchStart=null;const pw=$('page-window');
 pw.addEventListener('touchstart',e=>{if(scrollMode()||e.touches.length!==1||e.target.closest('a'))return;touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 pw.addEventListener('touchend',e=>{if(!touchStart||scrollMode())return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){swipeAt=Date.now();turn(dx<0?1:-1)}},{passive:true});
 pw.addEventListener('click',e=>{if(scrollMode()||Date.now()-swipeAt<400||e.target.closest('a')||String(getSelection()).length)return;const r=pw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.18)turn(-1);else if(x>.82)turn(1)});
-addEventListener('keydown',e=>{if($('reader').hidden||/INPUT|TEXTAREA|BUTTON|A/.test(document.activeElement?.tagName||''))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
+addEventListener('keydown',e=>{if($('reader').hidden||/^(INPUT|TEXTAREA|BUTTON|A|SELECT)$/.test(document.activeElement?.tagName||''))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
 window.ResileReader=Object.freeze({
  get state(){return {index,chapter:chapters[index]?.name,label:chapters[index]?.label,chapterCount:chapters.length,pageNo,pageCount,scrollMode:scrollMode(),open:!$('reader').hidden}},
  nextChapter:()=>index+1<chapters.length?show(index+1,{fromNarrator:true}):null,
