@@ -1,6 +1,6 @@
 'use strict';
 const api='/.netlify/functions/resile-library', $=id=>document.getElementById(id);
-let chapters=[],index=0,pageNo=0,pageCount=1,stride=0,unlocked=false,checkout=null,loading=false,swipeAt=0;
+let chapters=[],index=0,pageNo=0,pageCount=1,stride=0,unlocked=false,checkout=null,loading=false,swipeAt=0,arrivalOpening=false;
 const prefs=()=>{try{return JSON.parse(localStorage.getItem('resile-reading-v2')||'{}')}catch{return {}}};
 function save(extra={}){try{localStorage.setItem('resile-reading-v2',JSON.stringify({...prefs(),...extra}))}catch{}}
 const scrollMode=()=>$('reader').classList.contains('scroll-mode');
@@ -16,9 +16,28 @@ async function start(){
   const s=await(await request('status')).json();unlocked=s.unlocked;checkout=s.checkout;
   $('buy').disabled=!checkout;$('buy').hidden=unlocked;$('open-book').hidden=!unlocked;
   say(unlocked?'Your book is unlocked.':checkout?'Secure checkout · $9.99 USD':'Digital edition is being prepared. Purchases are not open yet.');
-  if(unlocked&&(Object.keys(body).length||hash.has('library')))await openBook();
+  if(unlocked&&hash.has('library'))await openBook();
+  else if(unlocked&&Object.keys(body).length){
+   if(body.preview||!prefs().arrivalSeen)showArrival(!!body.preview);
+   else await openBook();
+  }
  }catch(e){say(e.message)}
 }
+function showArrival(ownerPreview=false){
+ $('landing').hidden=true;$('reader').hidden=true;$('arrival').hidden=false;
+ $('arrival').classList.remove('is-opening');$('arrival-open').disabled=false;
+ $('arrival-note').textContent=ownerPreview?'Private owner preview. No payment was taken.':'Take a moment for yourself. A new chapter is waiting.';
+ $('arrival-status').textContent='';window.scrollTo(0,0);$('arrival-title').focus({preventScroll:true});
+}
+async function revealBook(){
+ if(!unlocked||arrivalOpening)return;
+ arrivalOpening=true;$('arrival-open').disabled=true;$('arrival-status').textContent='Opening your book…';
+ $('arrival').classList.add('is-opening');
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>setTimeout(resolve,680));
+ $('arrival').hidden=true;$('arrival').classList.remove('is-opening');
+ save({arrivalSeen:true});arrivalOpening=false;$('arrival-open').disabled=false;await openBook();
+}
+$('arrival-open').onclick=revealBook;
 function updateProgress(){
  const scroll=$('page-window');const within=scrollMode()?scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight):(pageNo+1)/Math.max(1,pageCount);
  const pct=Math.min(100,Math.round((index+Math.max(0,Math.min(1,within)))/chapters.length*100));
@@ -51,7 +70,7 @@ async function openBook(){
   if(!chapters.length)throw Error('Book content is not ready.');
   $('toc').replaceChildren(...chapters.map((c,i)=>{const b=document.createElement('button');b.textContent=c.label;b.onclick=()=>show(i);return b}));
   let p=prefs();index=Math.min(Math.max(0,Number(p.index)||0),chapters.length-1);
-  $('landing').hidden=true;$('reader').hidden=false;document.body.classList.add('reading');document.body.classList.toggle('night',!!p.night);$('reader').classList.toggle('scroll-mode',!!p.scroll);$('mode').textContent=p.scroll?'Pages':'Scroll';document.documentElement.style.setProperty('--size',Math.min(28,Math.max(15,Number(p.size)||19))+'px');
+  $('landing').hidden=true;$('arrival').hidden=true;$('reader').hidden=false;document.body.classList.add('reading');document.body.classList.toggle('night',!!p.night);$('reader').classList.toggle('scroll-mode',!!p.scroll);$('mode').textContent=p.scroll?'Pages':'Scroll';document.documentElement.style.setProperty('--size',Math.min(28,Math.max(15,Number(p.size)||19))+'px');
   await show(index,{page:Number(p.pageNo)||0,offset:Number(p.offset)||0});
  }catch(e){say(e.message);$('landing').hidden=false;$('reader').hidden=true;document.body.classList.remove('reading')}
 }
@@ -99,4 +118,5 @@ pw.addEventListener('touchend',e=>{if(!touchStart||scrollMode())return;const dx=
 pw.addEventListener('click',e=>{if(scrollMode()||Date.now()-swipeAt<400||e.target.closest('a')||String(getSelection()).length)return;const r=pw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.18)turn(-1);else if(x>.82)turn(1)});
 addEventListener('keydown',e=>{if($('reader').hidden||/INPUT|TEXTAREA|BUTTON|A/.test(document.activeElement?.tagName||''))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
 start();
+
 

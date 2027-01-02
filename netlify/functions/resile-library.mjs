@@ -81,10 +81,33 @@ async function saleReady(){
  const link=await stripeClient().paymentLinks.retrieve(LINK);return link.livemode===true&&link.active===true&&link.after_completion?.type==='redirect'&&link.after_completion?.redirect?.url===SITE+'/books/resile/?session_id={CHECKOUT_SESSION_ID}';
 }
 function mailConfig(){const e=process.env;const key=e.HUGS_CARDS_RESEND_API_KEY||e.HL_STUDIO_RESEND_API_KEY||e.RESEND_API_KEY;const from=e.HUGS_MEMBER_FROM_EMAIL||e.HUGS_CARDS_EMAIL_FROM||e.HL_STUDIO_EMAIL_FROM;return key&&from?{key,from}:null}
+const escapeMail=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// The approved artwork is public; the complete book stays behind the signed private access link.
+function bookDeliveryEmail(url,ownerTest=false,artOrigin=SITE){
+ const subject=ownerTest?'RESILE private no-payment reading test':'Your RESILE book has arrived | HUGSLinks Books';
+ const lead=ownerTest?'Your private reading test is ready. No payment was taken.':'Thank you for purchasing RESILE. Your illustrated digital edition is ready to open.';
+ const library=SITE+'/app/?books=1#saved';
+ const cover=artOrigin+'/books/resile/email-cover.jpg';
+ const safeUrl=escapeMail(url),safeCover=escapeMail(cover),safeLibrary=escapeMail(library);
+ const testNote=ownerTest?'<p style="margin:0 0 18px;color:#f0d39b;font-size:12px;letter-spacing:1px">PRIVATE OWNER TEST · NO PAYMENT</p>':'';
+ const libraryText=ownerTest?'After a real purchase, the book will also be available in My Books.':'Your book is also available in My Books. Sign in with the email used at checkout.';
+ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeMail(subject)}</title></head><body style="margin:0;padding:0;background:#eee9df;color:#f7f0df;font-family:Arial,Helvetica,sans-serif"><div style="display:none;font-size:1px;color:#eee9df;max-height:0;max-width:0;opacity:0;overflow:hidden">Your private access to RESILE by John Rivera, ready to read.</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#eee9df"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;border:1px solid #bb9857;border-radius:16px;background:#091b30;color:#f7f0df;overflow:hidden"><tr><td align="center" bgcolor="#091b30" style="padding:30px 24px 24px;border-bottom:1px solid #6b583a"><img src="${escapeMail(artOrigin)}/assets/HUGS_Header_Logo_Transparent.png" width="42" height="42" alt="HUGSLinks" style="display:block;margin:0 auto 12px;object-fit:contain"><p style="margin:0;color:#dfbd7c;font-size:12px;letter-spacing:3px;font-weight:bold">HUGSLINKS · BOOKS</p></td></tr><tr><td align="center" bgcolor="#10263d" style="padding:30px 22px 10px"><p style="margin:0 0 12px;color:#e6c88e;font-size:11px;letter-spacing:2.4px;font-weight:bold">YOUR DIGITAL EDITION</p>${testNote}<a href="${safeUrl}" style="display:inline-block;text-decoration:none"><img src="${safeCover}" width="202" alt="RESILE: Human Origins, Ancient Writings, and the Power to Begin Again by John Rivera" style="display:block;width:202px;max-width:100%;height:auto;border:1px solid #bb9857;border-radius:3px 7px 7px 3px"></a></td></tr><tr><td align="center" bgcolor="#10263d" style="padding:18px 26px 32px"><h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:1.18;color:#f6e8c8;font-weight:normal">Your book has arrived.</h1><p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#e4e7e9">${escapeMail(lead)}</p><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#e2c58d" style="border-radius:8px"><a href="${safeUrl}" style="display:inline-block;padding:15px 32px;min-width:156px;color:#0a1b2e;font-size:16px;font-weight:bold;text-decoration:none;text-align:center">Open your book &nbsp;→</a></td></tr></table><p style="margin:16px 0 0;font-size:12px;color:#c7d7e4">Read online · PDF · EPUB</p></td></tr><tr><td align="center" bgcolor="#091b30" style="padding:20px 24px;border-top:1px solid #6b583a"><h2 style="margin:0 0 8px;color:#e2c58d;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:normal">Your next chapter is waiting.</h2><p style="margin:0 0 12px;color:#c7d7e4;font-size:13px;line-height:1.55">${escapeMail(libraryText)}</p><a href="${safeLibrary}" style="color:#e2c58d;font-size:14px;font-weight:bold;text-decoration:underline">My Books in HUGS</a><p style="margin:19px 0 0;color:#aebdcc;font-size:11px;line-height:1.5">Keep this email. Your access link is private.<br>HUGSLinks · Every feeling deserves a HUG.</p></td></tr></table></td></tr></table></body></html>`;
+ const text=`HUGSLINKS · BOOKS
+Your book has arrived.
+RESILE by John Rivera
+${lead}
+
+Open your book: ${url}
+
+Read online, save your reading position, or download PDF and EPUB.
+${libraryText}
+My Books: ${library}
+Keep this email and your access link private.`;
+ return {subject,html,text};
+}
 async function sendAccessEmail(email,url,config,idempotencyKey,ownerTest=false){
- const subject=ownerTest?'RESILE private no-payment reading test':'Your RESILE ebook is ready';
- const lead=ownerTest?'Private owner test. No payment was taken.':'Thank you for purchasing RESILE.';
- return fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from:config.from,to:[email],subject,html:'<h1>'+lead+'</h1><p>Your illustrated ebook by John Rivera is ready. Read online, save your reading position, or download PDF and EPUB.</p><p><a href="'+url+'">Open your book</a></p><p>Keep this email. It contains your private access link.</p><p>Find RESILE again in <a href="https://hugslinks.com/app/?books=1#saved">My Books in the HUGS app</a>. Sign in with the email used at checkout.</p>',text:lead+' Open your book: '+url+'\nKeep this private access link. Find your purchased book in My Books: https://hugslinks.com/app/?books=1#saved (sign in with your checkout email).'})});
+ const content=bookDeliveryEmail(url,ownerTest);
+ return fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from:config.from,to:[email],...content})});
 }
 async function webhook(req){
  if(!production()||!configured())return err(503,'Not accepting payment events');
@@ -112,6 +135,11 @@ export default async function handler(req){
  try{
   if(production()&&!['hugslinks.com','www.hugslinks.com'].includes(u.hostname))return err(404,'Open the book on HUGSLinks.com');
   if(op==='webhook'&&req.method==='POST')return await webhook(req);
+  // Public preview contains only the approved cover and demo copy, never a real receipt token.
+  if(op==='email-preview'&&req.method==='GET'&&!production()){
+   const demo=bookDeliveryEmail(u.origin+'/books/resile/',false,u.origin);
+   return new Response(demo.html,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; img-src 'self' https://hugslinks.com; style-src 'unsafe-inline'; frame-ancestors 'none'"}});
+  }
   if(op==='status'&&req.method==='GET')return json({unlocked:!!access(req),checkout:await saleReady()?CHECKOUT:null,preview:!production()});
   if(op==='library'&&req.method==='GET'||op==='library-open'&&req.method==='POST'){
    if(!production()||!configured())return err(503,'Book library unavailable');
@@ -221,4 +249,5 @@ export default async function handler(req){
   return err(404,'Not found');
  }catch(e){console.error('RESILE request failed',op,e?.name||'Error');return err(503,'Book service temporarily unavailable')}
 }
+
 
