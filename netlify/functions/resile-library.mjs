@@ -5,8 +5,9 @@ import {createHmac,timingSafeEqual,createHash} from 'node:crypto';
 const PRICE='price_1UtK9fAgUYqcdQzusZx444Qs', LINK='plink_1UtK9oAgUYqcdQzuxKdYrmm4';
 const CHECKOUT='https://buy.stripe.com/7sY5kC0uw5Mk8KzcQU8ww0a', SITE='https://hugslinks.com';
 const COOKIE='resile_access_v1', VERSION='2027-01-01-v1';
-const KEY=(process.env.CONTEXT==='production'?process.env.RESILE_BOOK_PRODUCTION_KEY_V1:process.env.RESILE_BOOK_ACCESS_KEY_V1)||'';
-const production=()=>process.env.CONTEXT==='production';
+// Netlify runtime does not expose the build-time CONTEXT consistently. Use only the dedicated production-scoped credential to identify production.
+const production=()=>Boolean(process.env.RESILE_BOOK_PRODUCTION_KEY_V1);
+const KEY=(production()?process.env.RESILE_BOOK_PRODUCTION_KEY_V1:process.env.RESILE_BOOK_ACCESS_KEY_V1)||'';
 const store=()=>getStore({name:production()?'resile-library-v1':'resile-library-preview-v1',consistency:'strong'});
 const headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{...headers,...extra}});
@@ -80,6 +81,7 @@ async function webhook(req){
 export default async function handler(req){
  const u=new URL(req.url),op=u.searchParams.get('op')||'status',name=u.searchParams.get('name')||'';
  try{
+  if(production()&&!['hugslinks.com','www.hugslinks.com'].includes(u.hostname))return err(404,'Open the book on HUGSLinks.com');
   if(op==='webhook'&&req.method==='POST')return await webhook(req);
   if(op==='status'&&req.method==='GET')return json({unlocked:!!access(req),checkout:await saleReady()?CHECKOUT:null,preview:!production()});
   if(op==='upload'&&req.method==='POST'){
