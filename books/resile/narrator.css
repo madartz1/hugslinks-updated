@@ -1,0 +1,21 @@
+body.reading .narrator-panel{flex:none;color:var(--ink);background:var(--paper);border-bottom:1px solid #78746c45;padding:10px clamp(12px,4vw,38px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 24px;z-index:9}
+.narrator-panel[hidden]{display:none!important}
+.narrator-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;grid-column:1/-1}
+.narrator-heading strong{display:block;font:600 1rem Georgia,serif;line-height:1.25}.narrator-heading small{display:block;font-size:.73rem;opacity:.74}
+.narrator-settings,.narrator-player,.narrator-bottom{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.narrator-settings label{font-size:.67rem;display:flex;flex-direction:column;line-height:1.3;gap:3px;min-width:0}
+.narrator-settings label:first-child{flex:1}.narrator-settings label:last-of-type{flex:0}
+.narrator-panel button,.narrator-panel select{color:var(--ink);background:transparent;border:1px solid #8886;border-radius:6px;padding:5px 9px;min-height:35px;font-size:.77rem}
+.narrator-settings select{max-width:100%;min-width:68px}.narrator-settings button{align-self:end}
+.narrator-panel button.narrator-play{font-weight:750;color:#fff;background:#284d69;border-color:#284d69;min-width:94px}
+.night .narrator-panel button.narrator-play{background:#487da4;border-color:#487da4}
+.narrator-panel button:disabled{opacity:.4}
+.narrator-bottom{grid-column:1/-1;justify-content:space-between;font-size:.72rem}
+.narrator-bottom label{display:flex;align-items:center;gap:4px}
+.narrator-disclosure{grid-column:1/-1;font-size:.65rem;opacity:.64;line-height:1.25}
+.paper ::highlight(resile-narration){background:#e9d48e;color:#262521}.night .paper ::highlight(resile-narration){background:#4d6477;color:#fff}
+.resile-narrating{background:rgba(205,174,97,.19)}
+body.reading #listen-toggle[aria-expanded=true]{background:#d9e7ef;color:#17354d;border-color:#5583a3}
+@media(min-width:761px){.narrator-panel #narrator-hide{margin-left:auto}}
+@media(max-width:760px){body.reading .narrator-panel{grid-template-columns:1fr;padding:7px 10px;gap:5px}.narrator-panel button,.narrator-panel select{min-height:30px;padding:4px 7px;font-size:.72rem}.narrator-heading small{font-size:.65rem}.narrator-bottom{font-size:.68rem}.narrator-disclosure{font-size:.61rem}.narrator-player{gap:5px}.narrator-settings{gap:5px}.narrator-settings label:first-child{max-width:60%}}
+@media(max-height:530px){body.reading .narrator-panel{max-height:35vh;overflow-y:auto}.narrator-disclosure{display:none}}
