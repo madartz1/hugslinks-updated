@@ -20,7 +20,13 @@ export const PRODUCTS = [
     '11 oz · White glossy')
 ];
 // Approved retail in this private draft only; supplier quotes and live pricing are separate.
-export const RETAIL_CENTS = Object.freeze({ 'noodle-tee': 2499, 'hugs-mug': 1899, 'fluff-mug': 1899 });
+export const STREETWEAR_PRODUCTS = [
+  product('golden-new-york-hoodie','Golden Old New York Hoodie','Hoodies','Vintage gilded typography. Soft fleece, 100% cotton face, 65% ring-spun cotton / 35% polyester.', 'streetwear-gold-ny', ['Black'], ['XS','S','M','L','XL','2XL','3XL','4XL'], 'Cotton Heritage M2580 · DTG'),
+  product('my-own-bread-hoodie','My Own Bread Hoodie','Hoodies','Original bread and growth artwork on cozy black fleece.', 'streetwear-my-bread', ['Black'], ['XS','S','M','L','XL','2XL','3XL','4XL'], 'Cotton Heritage M2580 · DTG'),
+  product('hugs-heart-snapback','HUGSLinks House Heart Snapback','Caps','Electric-blue house-heart and gold ring embroidery.', 'streetwear-house-cap', ['Black'], ['One size'], 'Yupoong 6089M · flat embroidery'),
+  product('golden-ny-snapback','Golden NY Signature Snapback','Caps','Custom vintage gold NY monogram embroidered on a structured straight-brim cap.', 'streetwear-ny-cap', ['Black'], ['One size'], 'Otto 125-978 · flat embroidery')
+];
+export const RETAIL_CENTS = Object.freeze({ 'noodle-tee': 2499, 'hugs-mug': 1899, 'fluff-mug': 1899, 'golden-new-york-hoodie':4999, 'my-own-bread-hoodie':4999, 'hugs-heart-snapback':3299, 'golden-ny-snapback':3299 });
 export function bundleSubtotal(cart, cards) {
   const products = (cart?.lines || []).reduce((sum, row) => {
     const detail = lineDetail(row);
@@ -34,7 +40,7 @@ export const NEXT_DROP = Object.freeze({
   details:'Vanilla Cream with cherry-red artwork and white trim · short-sleeve top + matching shorts · XS–2XL',
   label:'In development. Not available in this draft cart.'
 });
-const lookup = new Map(PRODUCTS.flatMap(p => p.variants.map(v => [v.id, { product: p, variant: v }])));
+const lookup = new Map([...PRODUCTS,...STREETWEAR_PRODUCTS].flatMap(p => p.variants.map(v => [v.id, { product: p, variant: v }])));
 const safePreviewPath = value => typeof value === 'string' && /^\/(?:app\/|hugs-cards\.html(?:[?#]|$)|[a-z0-9-]+\.html(?:[?#]|$))/.test(value) && !/[\\\r\n]/.test(value) && !value.startsWith('//');
 const isPublicCardId = value => typeof value === 'string' && /^[a-z0-9-]+:[a-z0-9-]+$/.test(value) && value.length < 80;
 export function makeCards(raw) {

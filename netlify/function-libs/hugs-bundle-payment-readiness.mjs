@@ -53,7 +53,7 @@ export async function getBundlePaymentDraft({cart,destination,quote,checkCard,ca
       !Number.isSafeInteger(rate.quotedAt) || rate.quotedAt < now - MAX_QUOTE_MS || rate.quotedAt > now + 60_000)
     fail('UNVERIFIED_SHIPPING');
   const lines = draft.lines.map(({productId, ...row}) => ({
-    ...row, taxCode:productId === 'noodle-tee' ? 'txcd_30011000' : 'txcd_99999999'
+    ...row, taxCode:['noodle-tee','golden-new-york-hoodie','my-own-bread-hoodie'].includes(productId) ? 'txcd_30011000' : ['hugs-heart-snapback','golden-ny-snapback'].includes(productId) ? 'txcd_30060006' : 'txcd_99999999'
   }));
   if (draft.card?.price > 0) lines.push({title:draft.card.title + ' (digital card)',
     quantity:1,unitAmount:draft.card.price,taxCode:cardTaxCode});

@@ -129,6 +129,11 @@ export async function handOffBundleDraft({
 }) {
   if (!order || typeof order !== 'object') reject('INVALID_ORDER');
   const recipient = verifyCheckout(event, session, stripeLines, order, mode);
+  if(session.metadata?.hugslinks_merch==='streetwear_v1'){
+    const email=session.customer_details?.email?.toLowerCase();
+    if(!email||email!==order.recipientEmail||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))reject('RECIPIENT_EMAIL_NOT_VERIFIED');
+    recipient.email=email;
+  }
   const externalId = supplierReference(order.id);
   const resolved = await resolveVariants(order.lines);
   const ids = new Set();
