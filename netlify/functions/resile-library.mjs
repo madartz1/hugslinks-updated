@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import {getStore} from '@netlify/blobs';
 import {createHmac,timingSafeEqual,createHash} from 'node:crypto';
+import {readSession} from './_shared/hugs-card-links.mjs';
 
 const PRICE='price_1UtK9fAgUYqcdQzusZx444Qs', LINK='plink_1UtK9oAgUYqcdQzuxKdYrmm4';
 const CHECKOUT='https://buy.stripe.com/7sY5kC0uw5Mk8KzcQU8ww0a', SITE='https://hugslinks.com';
@@ -44,6 +45,30 @@ async function paidSession(id,stripe=stripeClient()){
  if(items.has_more||items.data.length!==1||items.data[0].price?.id!==PRICE||items.data[0].quantity!==1)return null;
  return s;
 }
+// The existing verified HUGS account is the identity; Stripe is the source of truth for paid book ownership.
+function verifiedAccount(req){
+ const secret=process.env.HUGS_CARDS_AUTH_SECRET||process.env.HL_STUDIO_AUTH_SECRET;
+ const raw=req.headers.get('authorization')||'';
+ if(!secret||raw.length>2048||!raw.startsWith('Bearer '))return null;
+ return readSession(raw.slice(7),secret);
+}
+const purchaserEmail=s=>String(s?.customer_details?.email||s?.customer_email||'').trim().toLowerCase();
+async function ownedBook(email){
+ const stripe=stripeClient();let after;
+ // Stripe allows filtering by customer email OR payment link, not both.
+ // Fetch only the verified account's completed sessions, then validate this exact product.
+ for(let page=0;page<20;page++){
+  const rows=await stripe.checkout.sessions.list({customer_details:{email},status:'complete',limit:100,...(after?{starting_after:after}:{})});
+  for(const candidate of rows.data||[]){
+   if(candidate.payment_link!==LINK||candidate.payment_status!=='paid'||purchaserEmail(candidate)!==email)continue;
+   const sale=await paidSession(candidate.id,stripe);
+   if(sale&&purchaserEmail(sale)===email)return sale;
+  }
+  if(!rows.has_more)return null;
+  after=rows.data?.at(-1)?.id;if(!after)throw Error('Incomplete checkout results');
+ }
+ throw Error('Purchase lookup has more pages');
+}
 async function readiness(full=false,edition){
  const e=edition||await activeEdition(),target=editionStore(e),m=await manifest(e);
  if(!m||m.version!==EDITIONS[e]||!m.files||!m.chapters?.length||!m.downloads?.pdf||!m.downloads?.epub)return false;
@@ -59,7 +84,7 @@ function mailConfig(){const e=process.env;const key=e.HUGS_CARDS_RESEND_API_KEY|
 async function sendAccessEmail(email,url,config,idempotencyKey,ownerTest=false){
  const subject=ownerTest?'RESILE private no-payment reading test':'Your RESILE ebook is ready';
  const lead=ownerTest?'Private owner test. No payment was taken.':'Thank you for purchasing RESILE.';
- return fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from:config.from,to:[email],subject,html:'<h1>'+lead+'</h1><p>Your illustrated ebook by John Rivera is ready. Read online, save your reading position, or download PDF and EPUB.</p><p><a href="'+url+'">Open your book</a></p><p>Keep this email. It contains your private access link.</p>',text:lead+' Open your book: '+url+'\nKeep this private access link.'})});
+ return fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(9000),headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json','Idempotency-Key':idempotencyKey},body:JSON.stringify({from:config.from,to:[email],subject,html:'<h1>'+lead+'</h1><p>Your illustrated ebook by John Rivera is ready. Read online, save your reading position, or download PDF and EPUB.</p><p><a href="'+url+'">Open your book</a></p><p>Keep this email. It contains your private access link.</p><p>Find RESILE again in <a href="https://hugslinks.com/app/?books=1#saved">My Books in the HUGS app</a>. Sign in with the email used at checkout.</p>',text:lead+' Open your book: '+url+'\nKeep this private access link. Find your purchased book in My Books: https://hugslinks.com/app/?books=1#saved (sign in with your checkout email).'})});
 }
 async function webhook(req){
  if(!production()||!configured())return err(503,'Not accepting payment events');
@@ -88,6 +113,16 @@ export default async function handler(req){
   if(production()&&!['hugslinks.com','www.hugslinks.com'].includes(u.hostname))return err(404,'Open the book on HUGSLinks.com');
   if(op==='webhook'&&req.method==='POST')return await webhook(req);
   if(op==='status'&&req.method==='GET')return json({unlocked:!!access(req),checkout:await saleReady()?CHECKOUT:null,preview:!production()});
+  if(op==='library'&&req.method==='GET'||op==='library-open'&&req.method==='POST'){
+   if(!production()||!configured())return err(503,'Book library unavailable');
+   if(!sameOrigin(req))return err(403,'Open your book from HUGSLinks');
+   const account=verifiedAccount(req);if(!account)return err(401,'Verify your email to open My Books');
+   const sale=await ownedBook(account);
+   if(op==='library')return json({owned:!!sale});
+   if(!sale)return err(403,'No completed RESILE purchase was found for this email');
+   if(!await readiness())return err(503,'Book not ready');
+   return json({ok:true},200,{'Set-Cookie':cookie(token('paid',sale.id,60*60*24*30))});
+  }
   if(op==='upload'&&req.method==='POST'){
    if(!admin(req))return err(401,'Unauthorized');
    if(!validName(name))return err(400,'Invalid asset');
@@ -186,3 +221,4 @@ export default async function handler(req){
   return err(404,'Not found');
  }catch(e){console.error('RESILE request failed',op,e?.name||'Error');return err(503,'Book service temporarily unavailable')}
 }
+

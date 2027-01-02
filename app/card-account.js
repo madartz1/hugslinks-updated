@@ -62,7 +62,7 @@
   location.replace(path);return true;
  }
  const say=text=>get('accountStatus').textContent=text;
- function clearSession(){session=null;welcomeLink='';welcomeMessage('','');version++;vipMembership=null;vipMembershipUnavailable=false;cards=[];anniversaries=[];animations=[];musicCards=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
+ function clearSession(){bookOwned=null;bookError='';bookLoading=false;bookRequest++;session=null;welcomeLink='';welcomeMessage('','');version++;vipMembership=null;vipMembershipUnavailable=false;cards=[];anniversaries=[];animations=[];musicCards=[];traditional=[];complimentary=[];nextOffset=null;anniversaryOffset=null;loaded=false;synced=false;try{sessionStorage.removeItem('hugs-card-sender')}catch{}update();render();}
  function update(){
   updateWelcome();const signed=!!session;get('accountLogin').hidden=signed;get('accountSignedIn').hidden=!signed;get('librarySignedOut').hidden=signed;get('cardLibrary').hidden=!signed;
   get('accountIdentity').textContent=signed?session.email:'';let test=get('ownerLiveTestLink');if(!test){test=document.createElement('a');test.id='ownerLiveTestLink';test.className='button navy';test.href='/app/birthday-hugs.html?card=18&owner-live-test=1';test.textContent='Start $0.50 live animated card test';get('accountIdentity').after(test);}test.hidden=!(signed&&session.email?.toLowerCase()==='hugslinks@gmail.com');test.style.display=test.hidden?'none':'inline-flex';get('libraryIdentity').textContent=signed?session.email:'';
@@ -83,10 +83,10 @@
  get('accountEmail').addEventListener('input',()=>{challenge=null;get('cardCodeForm').hidden=true;get('accountCode').value='';});
  get('cardCodeForm').onsubmit=async event=>{
   event.preventDefault();if(!challenge||!get('cardCodeForm').reportValidity())return;const button=get('accountVerifyCode');button.disabled=true;
-  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;vipMembership=null;vipMembershipUnavailable=false;renderMembership();try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeMusic())return;if(resumeWinter())return;if(resumeOwnerTest())return;location.hash='saved';if(welcomeIntent())await claimWelcome();else await load();}catch(e){say(e.message);}finally{button.disabled=false;}
+  try{session=await request('verify-code',{body:{challenge,code:get('accountCode').value.trim()}});version++;bookOwned=null;bookError='';bookLoading=false;bookRequest++;vipMembership=null;vipMembershipUnavailable=false;renderMembership();try{sessionStorage.setItem('hugs-card-sender',JSON.stringify(session))}catch{}get('accountCode').value='';get('cardCodeForm').hidden=true;loaded=false;synced=false;update();say(t('Signed in. Your cards are ready below.','Sesión iniciada. Tus tarjetas están listas.'));if(resumeMusic())return;if(resumeWinter())return;if(resumeOwnerTest())return;location.hash='saved';if(welcomeIntent())await claimWelcome();else await load();}catch(e){say(e.message);}finally{button.disabled=false;}
  };
  if(ownerMode){if(!resumeOwnerTest()){get('accountEmail').value='hugslinks@gmail.com';say('Sign in as the owner to return automatically to your $0.50 live card test.');}}
- get('cardSignOut').onclick=()=>{welcomeIntent('clear');clearSession();location.hash='account';say(t('Signed out of this tab. Your online cards are still saved.','Se cerró la sesión de esta pestaña. Tus tarjetas siguen guardadas en línea.'));};
+ get('cardSignOut').onclick=()=>{fetch('/.netlify/functions/resile-library?op=logout',{method:'POST',credentials:'same-origin',cache:'no-store'}).catch(()=>{});welcomeIntent('clear');clearSession();location.hash='account';say(t('Signed out of this tab. Your online cards are still saved.','Se cerró la sesión de esta pestaña. Tus tarjetas siguen guardadas en línea.'));};
  async function restoreLinks(){
   if(synced||!session)return;synced=true;
   const previous=read('hugs-private-card-links',localStorage);if(!Array.isArray(previous))return;
@@ -198,9 +198,44 @@
   catch(e){get('libraryStatus').textContent=e.message;}
   finally{busy=false;get('refreshLibrary').disabled=false;get('moreLibrary').disabled=false;}
  }
- get('refreshLibrary').onclick=()=>load();get('moreLibrary').onclick=()=>{if(nextOffset!==null||anniversaryOffset!==null)load(true);};
- let musicTab=new URLSearchParams(location.search).get('music')==='1';
- function setMusicTab(active){musicTab=active;get('library-all-tab')?.setAttribute('aria-pressed',String(!active));get('library-music-tab')?.setAttribute('aria-pressed',String(active));render();}
+ get('refreshLibrary').onclick=()=>{if(booksTab)loadBooks();else load();};get('moreLibrary').onclick=()=>{if(nextOffset!==null||anniversaryOffset!==null)load(true);};
+ let booksTab=new URLSearchParams(location.search).get('books')==='1',musicTab=!booksTab&&new URLSearchParams(location.search).get('music')==='1';
+ let bookOwned=null,bookError='',bookLoading=false,bookRequest=0;
+ const bookApi='/.netlify/functions/resile-library?op=';
+ function renderBooks(){
+  const panel=get('bookLibrary');if(!panel)return;
+  panel.hidden=!booksTab||!session;
+  get('resileLibraryBook').hidden=bookOwned!==true||!session;
+  get('browseResileBook').hidden=bookOwned!==false||!session;
+  get('bookLibraryStatus').textContent=bookError|| (bookLoading?t('Finding your books…','Buscando tus libros…'):bookOwned===false?t('No purchased books yet. Use the same email you used at checkout.','Aún no tienes libros comprados. Usa el correo de tu compra.'):bookOwned===true?'':t('Loading your books…','Cargando tus libros…'));
+ }
+ async function loadBooks(){
+  if(!session?.session||bookLoading)return;
+  const active=session,requestId=++bookRequest;bookLoading=true;bookError='';bookOwned=null;renderBooks();
+  try{
+   const r=await fetch(bookApi+'library',{headers:{Authorization:'Bearer '+active.session},cache:'no-store',referrerPolicy:'no-referrer'});
+   if(active!==session||requestId!==bookRequest)return;
+   if(r.status===401){clearSession();location.hash='account';say(t('Verify your email again to open My Books.','Verifica tu correo para abrir Mis libros.'));return;}
+   if(!r.ok)throw Error(t('My Books is temporarily unavailable. Try Refresh.','Mis libros no está disponible. Pulsa Actualizar.'));
+   const data=await r.json();if(typeof data.owned!=='boolean')throw Error(t('Could not check your books.','No se pudieron comprobar tus libros.'));
+   if(active===session&&requestId===bookRequest)bookOwned=data.owned;
+  }catch(e){if(active===session&&requestId===bookRequest)bookError=e.message;}
+  finally{if(active===session&&requestId===bookRequest){bookLoading=false;renderBooks();}}
+ }
+ get('openResileBook')?.addEventListener('click',async()=>{
+  if(!session?.session||bookOwned!==true)return;
+  const active=session,button=get('openResileBook');button.disabled=true;
+  try{
+   const r=await fetch(bookApi+'library-open',{method:'POST',headers:{Authorization:'Bearer '+active.session},cache:'no-store',referrerPolicy:'no-referrer'});
+   if(active!==session)return;if(r.status===401){clearSession();location.hash='account';return;}
+   if(!r.ok){if(r.status===403){bookOwned=false;renderBooks();}throw Error(t('Unable to open the book. Refresh your library and try again.','No se pudo abrir el libro. Actualiza tu biblioteca.'));}
+   location.assign('/app/books/resile/#library');
+  }catch(e){if(active===session){bookError=e.message;renderBooks();}}
+  finally{button.disabled=false;}
+ });
+ function setMusicTab(active){booksTab=false;musicTab=active;render();}
+ function setBooksTab(){booksTab=true;musicTab=false;render();loadBooks();}
+ get('library-books-tab')?.addEventListener('click',setBooksTab);
  get('library-all-tab')?.addEventListener('click',()=>setMusicTab(false));get('library-music-tab')?.addEventListener('click',()=>setMusicTab(true));
  get('libraryFilter').onchange=render;
  const date=value=>new Date(value).toLocaleDateString(document.documentElement.lang==='es'?'es':'en-US');
@@ -243,8 +278,9 @@
   const grid=get('onlineCardGrid');grid.replaceChildren();get('moreLibrary').hidden=(nextOffset===null&&anniversaryOffset===null)||!session;
   if(!session)return;
   const filter=get('libraryFilter').value;
-  get('library-all-tab')?.setAttribute('aria-pressed',String(!musicTab));get('library-music-tab')?.setAttribute('aria-pressed',String(musicTab));
-  if(musicTab)get('moreLibrary').hidden=true;
+  get('library-all-tab')?.setAttribute('aria-pressed',String(!musicTab&&!booksTab));get('library-music-tab')?.setAttribute('aria-pressed',String(musicTab&&!booksTab));get('library-books-tab')?.setAttribute('aria-pressed',String(booksTab));
+  grid.hidden=booksTab;get('libraryFilterLabel').hidden=booksTab;get('libraryStatus').hidden=booksTab;renderBooks();
+  if(booksTab||musicTab)get('moreLibrary').hidden=true;if(booksTab)return;
   const entries=[
    ...cards,
    ...complimentary.map(a=>({...a,collection:({birthday:"birthday-hugs"}[a.collection]||a.collection),state:"ready",received:a.direction!=="sent",complimentary:true})),
@@ -297,7 +333,8 @@
    };actions.append(remove);article.append(state,title,recipient,dates,actions);grid.append(article);
   }
  }
- document.addEventListener('cards:route',()=>{update();if(session&&location.hash==='#saved'&&!loaded)load();else if(loaded)render();});
- update();if(session)load();
+ document.addEventListener('cards:route',()=>{update();if(session&&location.hash==='#saved'&&booksTab&&bookOwned===null&&!bookLoading)loadBooks();if(session&&location.hash==='#saved'&&!loaded)load();else if(loaded||booksTab)render();});
+ update();if(session){if(booksTab){render();loadBooks();}load();}
 })();
+
 

@@ -20,3 +20,7 @@
 /api/prodigi-catalog  /.netlify/functions/prodigi-catalog  200
 /api/card-catalog  /.netlify/functions/card-catalog  200
 /app/winter-holidays.html  /app/christmas-2026.html  200
+
+
+/app/books/resile/  /books/resile/index.html  200
+/app/books/resile/*  /books/resile/:splat  200
