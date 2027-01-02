@@ -16,7 +16,7 @@ async function start(){
   const s=await(await request('status')).json();unlocked=s.unlocked;checkout=s.checkout;
   $('buy').disabled=!checkout;$('buy').hidden=unlocked;$('open-book').hidden=!unlocked;
   say(unlocked?'Your book is unlocked.':checkout?'Secure checkout · $9.99 USD':'Digital edition is being prepared. Purchases are not open yet.');
-  if(unlocked&&Object.keys(body).length)await openBook();
+  if(unlocked&&(Object.keys(body).length||hash.has('library')))await openBook();
  }catch(e){say(e.message)}
 }
 function updateProgress(){
@@ -99,3 +99,4 @@ pw.addEventListener('touchend',e=>{if(!touchStart||scrollMode())return;const dx=
 pw.addEventListener('click',e=>{if(scrollMode()||Date.now()-swipeAt<400||e.target.closest('a')||String(getSelection()).length)return;const r=pw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.18)turn(-1);else if(x>.82)turn(1)});
 addEventListener('keydown',e=>{if($('reader').hidden||/INPUT|TEXTAREA|BUTTON|A/.test(document.activeElement?.tagName||''))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
 start();
+
