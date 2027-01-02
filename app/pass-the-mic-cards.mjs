@@ -60,7 +60,7 @@ export const cards = [
     "listeningPortrait": "/assets/music/pass-the-mic/love-light-nyc-portrait.webp",
     "listeningAlt": "Golden light streams through clouds over the New York skyline, bridge and rain-reflective rooftop.",
     "listeningAccent": "#d8aa65",
-    "recordFront": "/assets/music/pass-the-mic/love-and-light-90s-front.webp",
+    "recordFront": "/assets/music/pass-the-mic/they-cant-break-us-up-black-and-gold.webp",
     "recordBack": "/assets/music/pass-the-mic/love-and-light-graffiti-back.webp"
   }
 ];
