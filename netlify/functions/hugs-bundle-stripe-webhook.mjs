@@ -79,7 +79,7 @@ export function makeBundleWebhook({ env = process.env, stripeFactory = stripeIns
     }
     const summary = event?.data?.object;
     if (event?.livemode !== true || !supported.has(event.type) ||
-        summary?.metadata?.hugslinks_source !== 'bundle_checkout') return reply(200, { received: true });
+        summary?.metadata?.hugslinks_source !== 'bundle_checkout' || summary?.metadata?.hugslinks_merch==='streetwear_v1') return reply(200, { received: true });
     if (!/^cs_live_[A-Za-z0-9]{6,150}$/.test(summary.id ?? '') ||
         !/^[A-Za-z0-9_-]{10,80}$/.test(summary.client_reference_id ?? '')) {
       return reply(400, { error: 'invalid_checkout_reference' });
