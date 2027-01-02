@@ -111,6 +111,10 @@ async function show(i,{page=0,offset=0,anchor}={}){
   const doc=new DOMParser().parseFromString(text,'text/html');for(const node of doc.querySelectorAll('script,iframe,object,embed,form,link,style'))node.remove();
   for(const el of doc.querySelectorAll('*'))for(const a of [...el.attributes])if(a.name.startsWith('on')||['srcdoc','style'].includes(a.name))el.removeAttribute(a.name);
   $('chapter').replaceChildren(...Array.from(doc.body.childNodes).map(n=>document.importNode(n,true)));
+  for(const img of $('chapter').querySelectorAll('figure img')){
+   img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Enlarge illustration: '+(img.alt||'Book figure'));
+  }
+
   index=i;pageNo=0;$('page-window').scrollLeft=0;$('page-window').scrollTop=0;$('chapter-label').textContent=chapters[i].label;
   [...$('toc').children].forEach((el,n)=>{el.classList.toggle('active',n===i);if(n===i)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});
   $('contents').classList.remove('open');$('toc-toggle').setAttribute('aria-expanded','false');
@@ -132,6 +136,19 @@ $('buy').onclick=()=>{if(checkout)location.assign(checkout)};
 $('open-book').onclick=openBook;$('close-book').onclick=()=>{settingsUI(false);$('reader').hidden=true;$('landing').hidden=false;document.body.classList.remove('reading');window.scrollTo(0,0)};
 $('prev').onclick=$('prev-top').onclick=()=>turn(-1);$('next').onclick=$('next-top').onclick=()=>turn(1);
 $('chapter').addEventListener('click',navigateByLink);
+const illustrationDialog=$('illustration-viewer');
+function openIllustration(img){
+ if(!img||!unlocked||loading||Date.now()-swipeAt<400)return;
+ const out=$('illustration-image');out.src=img.currentSrc||img.src;out.alt=img.alt||'Book illustration';
+ $('illustration-title').textContent=img.alt||'Book illustration';
+ $('illustration-caption').textContent=img.closest('figure')?.querySelector('figcaption')?.textContent||'';
+ illustrationDialog.showModal();$('illustration-close').focus();
+}
+$('chapter').addEventListener('click',e=>{const img=e.target.closest('figure img');if(img){e.preventDefault();openIllustration(img);}});
+$('chapter').addEventListener('keydown',e=>{if(e.target.matches('figure img')&&['Enter',' '].includes(e.key)){e.preventDefault();openIllustration(e.target);}});
+$('illustration-close').onclick=()=>illustrationDialog.close();
+illustrationDialog.addEventListener('close',()=>{$('illustration-image').removeAttribute('src');});
+
 $('toc-toggle').onclick=()=>{settingsUI(false);let open=$('contents').classList.toggle('open');$('toc-toggle').setAttribute('aria-expanded',String(open))};
 $('theme').onclick=()=>{const night=!document.body.classList.contains('night');themeUI(night);save({night});};
 $('settings-toggle').onclick=()=>{const open=$('reading-settings').hidden;$('contents').classList.remove('open');$('toc-toggle').setAttribute('aria-expanded','false');settingsUI(open,true);};
@@ -148,7 +165,7 @@ let resizeTimer;addEventListener('resize',()=>{if($('reader').hidden||loading)re
 let touchStart=null;const pw=$('page-window');
 pw.addEventListener('touchstart',e=>{if(scrollMode()||e.touches.length!==1||e.target.closest('a'))return;touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 pw.addEventListener('touchend',e=>{if(!touchStart||scrollMode())return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3){swipeAt=Date.now();turn(dx<0?1:-1)}},{passive:true});
-pw.addEventListener('click',e=>{if(scrollMode()||Date.now()-swipeAt<400||e.target.closest('a')||String(getSelection()).length)return;const r=pw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.18)turn(-1);else if(x>.82)turn(1)});
+pw.addEventListener('click',e=>{if(scrollMode()||Date.now()-swipeAt<400||e.target.closest('a,figure img')||String(getSelection()).length)return;const r=pw.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.18)turn(-1);else if(x>.82)turn(1)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reading-settings').hidden){settingsUI(false,true);return;}if($('reader').hidden||!$('reading-settings').hidden||/INPUT|TEXTAREA|BUTTON|A|SELECT/.test(document.activeElement?.tagName||''))return;if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();turn(1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
 start();
 
